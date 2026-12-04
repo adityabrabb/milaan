@@ -1,0 +1,108 @@
+/**
+ * Demo workspace.
+ *
+ * Purpose: a ready-to-run client for the live demo: last month's
+ * purchase register and GSTR-2B from the synthetic generator (every
+ * error type planted), a sales summary for the return, and demo
+ * supplier contacts on the reserved .test domain.
+ */
+import { roundRupees } from '@/domain/gst/money';
+import {
+   periodOfDate,
+   previousPeriod,
+   todayInIndia,
+} from '@/domain/gst/period';
+import { localProfile } from '@/firm/suppliers';
+import type { MonthInputs, SupplierProfile, Workspace } from '@/firm/types';
+import { generateMonth } from '@/synth/generate';
+
+export const DEMO_SEED = 2026;
+const DEMO_BILLS = 240;
+const DEMO_SUPPLIERS = 28;
+// ----- Sales run above purchases; most sales are within the state.
+const SALES_MARKUP = 1.35;
+const SALES_GST_RATE = 0.18;
+const SALES_INTERSTATE_SHARE = 0.2;
+// ----- Every n-th supplier gets a demo contact address.
+const CONTACT_EVERY = 2;
+
+/**
+ * Purpose: a fresh demo workspace for the month before today (IST).
+ */
+export function demoWorkspace(now: Date): Workspace {
+   const period = previousPeriod(periodOfDate(todayInIndia(now)));
+   const month = generateMonth({
+      seed: DEMO_SEED,
+      period,
+      bills: DEMO_BILLS,
+      suppliers: DEMO_SUPPLIERS,
+      mode: 'hard',
+   });
+   const at = now.toISOString();
+   const inputs: MonthInputs = {
+      register: month.register,
+      portal: month.portal,
+      nextPortal: month.nextPortal,
+      outward: salesFor(month.register),
+      sources: [
+         {
+            kind: 'demo',
+            name: `Synthetic month (seed ${DEMO_SEED})`,
+            rows:
+               month.register.length +
+               month.portal.length +
+               month.nextPortal.length,
+            at,
+            notes: ['Generated data with known answers; no real business.'],
+         },
+      ],
+   };
+   return {
+      version: 1,
+      business: month.business,
+      period,
+      inputs,
+      suppliers: demoContacts(month.register, at),
+      timesAsked: {},
+      runs: [],
+      proposals: [],
+      outbox: [],
+      filings: [],
+      audit: [],
+   };
+}
+
+/**
+ * Purpose: a plausible month of sales tax from the purchases.
+ */
+function salesFor(register: MonthInputs['register']) {
+   const bought = register.reduce((s, b) => s + b.tax.taxable, 0);
+   const taxable = roundRupees(bought * SALES_MARKUP);
+   const tax = taxable * SALES_GST_RATE;
+   const igst = roundRupees(tax * SALES_INTERSTATE_SHARE);
+   const half = roundRupees((tax - igst) / 2);
+   return { taxable, tax: { igst, cgst: half, sgst: half, cess: 0 } };
+}
+
+/**
+ * Purpose: demo contacts for some suppliers (.test is reserved and
+ * never delivers), so the queue shows email and manual follow-ups.
+ */
+function demoContacts(
+   register: MonthInputs['register'],
+   at: string,
+): Record<string, SupplierProfile> {
+   const profiles: Record<string, SupplierProfile> = {};
+   const seen = [...new Map(register.map((b) => [b.gstin, b])).values()];
+   seen.forEach((bill, index) => {
+      if (index % CONTACT_EVERY !== 0) return;
+      const profile = localProfile(bill.gstin, bill.supplierName, at);
+      const handle = bill.supplierName.toLowerCase().replace(/[^a-z]+/g, '.');
+      profiles[profile.gstin] = {
+         ...profile,
+         email: `accounts@${handle.replace(/^\.|\.$/g, '')}.test`,
+         contactSource: 'demo data',
+      };
+   });
+   return profiles;
+}

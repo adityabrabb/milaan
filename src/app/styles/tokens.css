@@ -1,0 +1,58 @@
+/* Design tokens.
+   Purpose: the ledger look in one place. The ground is a ledger's
+   blue-grey; the chrome is ink; the only hues are the two inks of an
+   Indian account book: blue for credit you can claim, red for credit
+   at risk. Nothing else carries colour. */
+:root {
+   --ground: #f2f4f7;
+   --surface: #ffffff;
+   --raised: #eceff3;
+   --active: #e3e7ed;
+   --border: #e1e5ea;
+   --rule: #edf0f3;
+   --control: #cdd3db;
+   --text: #0a0a0a;
+   --muted: #565d69;
+   --faint: #5f6672;
+   --primary: #141414;
+   --primary-ink: #ffffff;
+
+   /* the two inks */
+   --blue-ink: #1d5fbf;
+   --red-ink: #c4242a;
+   --clear-cell: #c9ced6;
+   --books-cell: #141414;
+
+   --positive: #247b50;
+   --negative: var(--red-ink);
+   --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+   --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
+   --pill-warning-bg: #fffbeb; --pill-warning-ink: #92400e;
+   --pill-neutral-bg: #eceff3; --pill-neutral-ink: #3d434d;
+   --pill-ink-bg: #141414; --pill-ink-ink: #ffffff;
+   --pill-blue-bg: #e7effb; --pill-blue-ink: #123d7d;
+
+   --font: var(--font-anek), var(--font-anek-deva), system-ui, sans-serif;
+   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+   --fs-title: 24px;
+   --fs-section: 16px;
+   --fs-kpi: 24px;
+   --fs-lead: 34px;
+   --fs-body: 15px;
+   --fs-small: 13px;
+
+   --sidebar-width: 240px;
+   --pad: 32px;
+   --gap: 12px;
+   --card-pad: 20px;
+   --radius-card: 8px;
+   --radius-control: 6px;
+   --control-height: 36px;
+   --row-height: 44px;
+   --nav-row: 32px;
+
+   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+   --t-press: 120ms;
+   --t-hover: 150ms;
+   --t-ui: 200ms;
+}

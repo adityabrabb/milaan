@@ -1,0 +1,330 @@
+/**
+ * Monthly pipeline.
+ *
+ * Purpose: do the month's GST job end to end, as logged steps: check
+ * the inputs, reconcile, verify suppliers, plan follow-ups, draft the
+ * return, and queue proposals for approval. A run's id is a hash of
+ * everything it reads, so running again on unchanged inputs returns
+ * the earlier run instead of redoing (and re-proposing) the work.
+ */
+import { planFollowUps, type FollowUp } from '@/domain/chase/followups';
+import { followUpMessage } from '@/domain/chase/messages';
+import { cleanGstin } from '@/domain/gst/gstin';
+import {
+   addDays,
+   gstr1DueDate,
+   gstr3bDueDate,
+   periodLabel,
+   todayInIndia,
+} from '@/domain/gst/period';
+import type { DueDateNotice } from '@/integrations/olostep';
+import { reconcile } from '@/domain/recon/reconcile';
+import { summarise } from '@/domain/recon/summary';
+import type { Finding } from '@/domain/recon/types';
+import { draftGstr3b } from '@/domain/returns/gstr3b';
+import { audit } from '@/firm/audit';
+import { planCorrections } from '@/firm/corrections';
+import { shortHash } from '@/firm/hash';
+import { buildProposals } from '@/firm/proposals';
+import { enqueue } from '@/firm/queue';
+import { runStep, type StepResult } from '@/firm/steps';
+import {
+   enrichedProfile,
+   localProfile,
+   type SupplierIntel,
+} from '@/firm/suppliers';
+import type {
+   PlannedFollowUp,
+   RunRecord,
+   StepLog,
+   SupplierProfile,
+   Workspace,
+} from '@/firm/types';
+
+export interface PipelineDeps {
+   now: () => Date;
+   intel: SupplierIntel | null;
+   watchDueDate?: DueDateWatcher | null;
+   sleep?: (ms: number) => Promise<void>;
+}
+
+export type DueDateWatcher = (
+   periodName: string,
+   normalDue: string,
+) => Promise<DueDateNotice>;
+
+const RUNS_KEPT = 10;
+const INTEL_RETRIES = 2;
+const INTEL_FRESH_DAYS = 30;
+// ----- Outside lookups per run, largest exposure first: bounds the
+// run's time and the credits it spends.
+export const MAX_LOOKUPS_PER_RUN = 5;
+const MS_PER_DAY = 86_400_000;
+// ----- When the supplier's GSTR-1 date has passed, ask for this soon.
+const LATE_FILE_BY_DAYS = 3;
+
+/**
+ * Purpose: run the month (or return the identical earlier run).
+ */
+export async function runMonth(
+   ws: Workspace,
+   deps: PipelineDeps,
+   trigger: string,
+   force = false,
+): Promise<RunRecord> {
+   const now = deps.now();
+   const today = todayInIndia(now);
+   const id = runId(ws, today);
+   const previous = ws.runs.find((r) => r.id === id && r.status === 'ok');
+   if (previous && !force) return previous;
+
+   const steps: StepLog[] = [];
+   const log = <T>(result: StepResult<T>): T | null => {
+      steps.push(result.log);
+      return result.value;
+   };
+   const { register, portal, nextPortal, outward } = ws.inputs;
+
+   log(await runStep('Check inputs', () => checkInputs(ws)));
+   const findings = log(
+      await runStep('Reconcile purchase register with GSTR-2B', () =>
+         reconcile({ register, portal, nextPortal }),
+      ),
+   );
+   if (!findings) return record(ws, id, trigger, now, steps, null);
+   const summary = log(
+      await runStep('Summarise credit', () =>
+         summarise(findings, register, portal),
+      ),
+   );
+   const chase = planFollowUps(findings, ws.timesAsked);
+   log(await runStep('Verify suppliers', () =>
+      verifySuppliers(ws, chase, deps, now),
+   ));
+   const followUps = log(
+      await runStep('Plan supplier follow-ups', () =>
+         withMessages(ws, chase, today),
+      ),
+   ) ?? [];
+   if (deps.watchDueDate) {
+      const watch = deps.watchDueDate;
+      log(
+         await runStep(
+            'Check due-date notices',
+            () => watchNotices(ws, watch, now),
+            { retries: INTEL_RETRIES, sleep: deps.sleep },
+         ),
+      );
+   }
+   const notice = ws.dueNotice;
+   const extendedDue =
+      notice?.period === ws.period && notice.extended ? notice.dueDate : null;
+   const draft = log(
+      await runStep('Draft GSTR-3B', () =>
+         draftGstr3b(ws.period, findings, outward, today, extendedDue),
+      ),
+   );
+   const run = record(ws, id, trigger, now, steps, {
+      findings,
+      summary,
+      followUps,
+      draft,
+   });
+   if (draft) {
+      const queued = log(
+         await runStep('Queue actions for approval', () =>
+            propose(ws, run.id, findings, followUps, draft, now),
+         ),
+      );
+      run.proposalIds = queued ?? [];
+      run.steps = steps;
+   }
+   return run;
+}
+
+/**
+ * Purpose: refresh the due-date notice at most once a day per period.
+ */
+async function watchNotices(
+   ws: Workspace,
+   watch: DueDateWatcher,
+   now: Date,
+): Promise<string> {
+   const last = ws.dueNotice;
+   const age = last ? now.getTime() - Date.parse(last.checkedAt) : Infinity;
+   if (last?.period === ws.period && age < MS_PER_DAY) return 'checked today';
+   const found = await watch(periodLabel(ws.period), gstr3bDueDate(ws.period));
+   ws.dueNotice = { period: ws.period, checkedAt: now.toISOString(), ...found };
+   return found.extended ? `extended to ${found.dueDate}` : 'no extension';
+}
+
+/**
+ * Purpose: the run id for the workspace's current inputs and date.
+ */
+export function runId(ws: Workspace, today: string): string {
+   return `RUN-${shortHash([ws.period, ws.inputs, ws.timesAsked, today])}`;
+}
+
+/**
+ * Purpose: input sanity notes; throws only when nothing can be done.
+ */
+function checkInputs(ws: Workspace): string[] {
+   const { register, portal } = ws.inputs;
+   if (register.length === 0 && portal.length === 0) {
+      throw new Error('No purchase register or GSTR-2B loaded.');
+   }
+   const notes = [`${register.length} booked, ${portal.length} in 2B`];
+   const otherPeriod = register.filter((b) => b.period !== ws.period).length;
+   if (otherPeriod > 0) {
+      notes.push(`${otherPeriod} booked bill(s) dated outside the period`);
+   }
+   return notes;
+}
+
+/**
+ * Purpose: profile every supplier being chased. Outside lookups are
+ * cached for INTEL_FRESH_DAYS and fall back to the local check.
+ */
+async function verifySuppliers(
+   ws: Workspace,
+   chase: FollowUp[],
+   deps: PipelineDeps,
+   now: Date,
+): Promise<string[]> {
+   const checkedAt = now.toISOString();
+   const looked: string[] = [];
+   let lookups = 0;
+   for (const f of chase) {
+      const gstin = cleanGstin(f.supplierGstin);
+      const known = ws.suppliers[gstin];
+      if (known && isFresh(known, now)) continue;
+      const base = localProfile(gstin, f.supplierName, checkedAt);
+      let profile: SupplierProfile = { ...base, ...pickContact(known) };
+      if (deps.intel && lookups < MAX_LOOKUPS_PER_RUN) {
+         lookups += 1;
+         const intel = deps.intel;
+         const result = await runStep(
+            `lookup ${gstin}`,
+            () => enrichedProfile(intel, base),
+            {
+               retries: INTEL_RETRIES,
+               fallback: () => profile,
+               sleep: deps.sleep,
+            },
+         );
+         profile = result.value ?? profile;
+      }
+      ws.suppliers[gstin] = profile;
+      looked.push(gstin);
+   }
+   return looked;
+}
+
+/**
+ * Purpose: a profile checked by an outside source recently enough.
+ */
+function isFresh(profile: SupplierProfile, now: Date): boolean {
+   if (profile.verifiedBy === 'checksum') return false;
+   const age = now.getTime() - Date.parse(profile.checkedAt);
+   return age < INTEL_FRESH_DAYS * MS_PER_DAY;
+}
+
+/**
+ * Purpose: keep a contact someone already entered by hand.
+ */
+function pickContact(known: SupplierProfile | undefined) {
+   if (!known) return {};
+   const { website, email, phone, contactSource } = known;
+   return { website, email, phone, contactSource };
+}
+
+/**
+ * Purpose: attach both language messages to each follow-up.
+ */
+function withMessages(
+   ws: Workspace,
+   chase: FollowUp[],
+   today: string,
+): PlannedFollowUp[] {
+   const due = gstr1DueDate(ws.period);
+   const fileBy = due > today ? due : addDays(today, LATE_FILE_BY_DAYS);
+   return chase.map((f) => ({
+      ...f,
+      message: followUpMessage(f, {
+         businessName: ws.business.legalName,
+         period: ws.period,
+         fileBy,
+      }),
+   }));
+}
+
+/**
+ * Purpose: build and queue the run's proposals; returns their ids.
+ */
+function propose(
+   ws: Workspace,
+   id: string,
+   findings: Finding[],
+   followUps: PlannedFollowUp[],
+   draft: NonNullable<RunRecord['draft']>,
+   now: Date,
+): string[] {
+   const drafts = buildProposals({
+      period: ws.period,
+      followUps,
+      corrections: planCorrections(
+         findings,
+         ws.inputs.register,
+         ws.inputs.portal,
+      ),
+      draft,
+      suppliers: ws.suppliers,
+   });
+   const filed = ws.filings.some((f) => f.period === ws.period);
+   const open = filed
+      ? drafts.filter((d) => d.kind !== 'FILE_GSTR3B')
+      : drafts;
+   const result = enqueue(ws, open, {
+      runId: id,
+      proposedBy: 'pipeline',
+      now,
+   });
+   return result.added.map((p) => p.id);
+}
+
+/**
+ * Purpose: store a run (newest first, capped) and audit it.
+ */
+function record(
+   ws: Workspace,
+   id: string,
+   trigger: string,
+   started: Date,
+   steps: StepLog[],
+   result: Pick<
+      RunRecord,
+      'findings' | 'summary' | 'followUps' | 'draft'
+   > | null,
+): RunRecord {
+   const run: RunRecord = {
+      id,
+      period: ws.period,
+      startedAt: started.toISOString(),
+      finishedAt: new Date().toISOString(),
+      status: result ? 'ok' : 'failed',
+      trigger,
+      steps,
+      summary: result?.summary ?? null,
+      findings: result?.findings ?? [],
+      followUps: result?.followUps ?? [],
+      draft: result?.draft ?? null,
+      proposalIds: [],
+   };
+   ws.runs = [run, ...ws.runs.filter((r) => r.id !== id)].slice(0, RUNS_KEPT);
+   audit(
+      ws,
+      { actor: trigger, action: 'run', target: id, detail: run.status },
+      started,
+   );
+   return run;
+}

@@ -1,0 +1,196 @@
+/**
+ * Firm state.
+ *
+ * Purpose: everything the AI firm keeps for one client business: its
+ * inputs for the month, every run of the pipeline with its step log,
+ * the approval queue, what was sent and filed, and an audit trail.
+ * Stored as one JSON document.
+ */
+import type { FollowUp } from '@/domain/chase/followups';
+import type { FollowUpMessage } from '@/domain/chase/messages';
+import type { Bill, Business } from '@/domain/gst/types';
+import type { ReconSummary } from '@/domain/recon/summary';
+import type { Finding } from '@/domain/recon/types';
+import type { Gstr3bDraft, OutwardSupplies } from '@/domain/returns/gstr3b';
+
+// ----- One uploaded or generated input file.
+export interface InputSource {
+   kind: 'register' | 'gstr2b' | 'gstr2b-next' | 'sales' | 'photo' | 'demo';
+   name: string;
+   rows: number;
+   at: string; // ISO time
+   notes: string[]; // import warnings and skipped rows
+}
+
+export interface MonthInputs {
+   register: Bill[];
+   portal: Bill[];
+   nextPortal: Bill[];
+   outward: OutwardSupplies;
+   sources: InputSource[];
+}
+
+// ----- What the firm knows about a supplier beyond its bills.
+export interface SupplierProfile {
+   gstin: string;
+   name: string;
+   gstinValid: boolean;
+   entityType: string; // from the PAN's fourth letter
+   stateCode: string;
+   verifiedBy: string; // 'checksum' or the outside source's name
+   website: string | null;
+   email: string | null;
+   phone: string | null;
+   contactSource: string | null; // URL the contact was found on
+   checkedAt: string;
+}
+
+export type StepStatus = 'ok' | 'fallback' | 'failed' | 'skipped';
+
+export interface StepLog {
+   name: string;
+   status: StepStatus;
+   attempts: number;
+   ms: number;
+   note: string;
+}
+
+export interface PlannedFollowUp extends FollowUp {
+   message: FollowUpMessage;
+}
+
+export interface RunRecord {
+   id: string; // hash of period + inputs: same inputs, same id
+   period: string;
+   startedAt: string;
+   finishedAt: string;
+   status: 'ok' | 'failed';
+   trigger: string; // who or what started it
+   steps: StepLog[];
+   summary: ReconSummary | null;
+   findings: Finding[];
+   followUps: PlannedFollowUp[];
+   draft: Gstr3bDraft | null;
+   proposalIds: string[];
+}
+
+export const PROPOSAL_KINDS = [
+   'SEND_FOLLOWUP',
+   'FIX_BOOKS',
+   'BOOK_FROM_2B',
+   'FILE_GSTR3B',
+] as const;
+export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
+
+export type ProposalStatus =
+   | 'pending'
+   | 'rejected'
+   | 'executed'
+   | 'failed'
+   | 'superseded';
+
+// ----- One change to the purchase register, checked against the
+// value it expects to replace so a stale proposal cannot clobber a
+// newer edit.
+export interface BookCorrection {
+   findingId: string;
+   registerId: string | null;
+   change: 'set-gstin' | 'set-heads' | 'remove' | 'add';
+   reason: string;
+   before: Bill | null;
+   after: Bill | null;
+}
+
+export interface FollowUpPayload {
+   supplierGstin: string;
+   supplierName: string;
+   stage: FollowUp['stage'];
+   channel: 'whatsapp' | 'email' | 'manual';
+   to: string | null;
+   message: FollowUpMessage;
+   invoiceNos: string[];
+   creditAtRisk: number;
+}
+
+export interface FilingPayload {
+   period: string;
+   cashTotal: number;
+   itcClaimed: number;
+   draft: Gstr3bDraft;
+}
+
+export type ProposalPayload =
+   | { kind: 'SEND_FOLLOWUP'; followUp: FollowUpPayload }
+   | { kind: 'FIX_BOOKS' | 'BOOK_FROM_2B'; corrections: BookCorrection[] }
+   | { kind: 'FILE_GSTR3B'; filing: FilingPayload };
+
+export interface Proposal {
+   id: string;
+   key: string; // idempotency key: one execution per key, ever
+   target: string; // what it acts on; a newer proposal supersedes
+   kind: ProposalKind;
+   title: string;
+   detail: string;
+   creditImpact: number; // rupees of credit this protects or unlocks
+   payload: ProposalPayload;
+   status: ProposalStatus;
+   runId: string;
+   proposedBy: string; // 'pipeline' or 'mcp:<client>'
+   createdAt: string;
+   decidedAt: string | null;
+   decidedBy: string | null;
+   note: string | null;
+   result: string | null;
+}
+
+export interface OutboxMessage {
+   id: string;
+   proposalId: string;
+   supplierGstin: string;
+   channel: FollowUpPayload['channel'];
+   to: string | null;
+   body: string;
+   sentAt: string;
+   delivery: 'simulated';
+}
+
+export interface Filing {
+   period: string;
+   reference: string;
+   filedAt: string;
+   cashTotal: number;
+   itcClaimed: number;
+   mode: 'simulated';
+}
+
+// ----- What the due-date watcher last found for the period.
+export interface DueNotice {
+   period: string;
+   checkedAt: string;
+   extended: boolean;
+   dueDate: string | null;
+   source: string | null;
+}
+
+export interface AuditEntry {
+   at: string;
+   actor: string;
+   action: string;
+   target: string;
+   detail: string;
+}
+
+export interface Workspace {
+   version: 1;
+   business: Business;
+   period: string;
+   inputs: MonthInputs;
+   suppliers: Record<string, SupplierProfile>; // by clean GSTIN
+   timesAsked: Record<string, number>; // by clean GSTIN, this period
+   runs: RunRecord[]; // newest first
+   proposals: Proposal[]; // newest first
+   outbox: OutboxMessage[];
+   filings: Filing[];
+   audit: AuditEntry[]; // newest first
+   dueNotice?: DueNotice | null;
+}

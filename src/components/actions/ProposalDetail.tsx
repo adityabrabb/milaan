@@ -1,0 +1,129 @@
+/**
+ * Proposal detail.
+ *
+ * Purpose: one action in full: what it will do (the message, the book
+ * edits or the filing), why, and the decision, or the record of the
+ * decision once made.
+ */
+import Link from 'next/link';
+import { decideAction } from '@/server/actions';
+import { CorrectionTable } from '@/components/actions/CorrectionTable';
+import { FollowUpPreview } from '@/components/actions/FollowUpPreview';
+import { Money, Pill } from '@/components/Money';
+import type { Proposal } from '@/firm/types';
+import {
+   PROPOSAL_LABEL,
+   STATUS_LABEL,
+   STATUS_TONE,
+   formatDate,
+   formatInstant,
+} from '@/lib/labels';
+
+/**
+ * Purpose: the body that shows what the action does.
+ */
+function Body({ proposal }: { proposal: Proposal }) {
+   const payload = proposal.payload;
+   if (payload.kind === 'SEND_FOLLOWUP') {
+      return <FollowUpPreview followUp={payload.followUp} />;
+   }
+   if (payload.kind === 'FILE_GSTR3B') {
+      const f = payload.filing;
+      return (
+         <dl className="facts">
+            <div>
+               <dt>Credit used</dt>
+               <dd>
+                  <Money value={f.itcClaimed} ink="blue" />
+               </dd>
+            </div>
+            <div>
+               <dt>Cash to pay</dt>
+               <dd>
+                  <Money value={f.cashTotal} />
+               </dd>
+            </div>
+            <div>
+               <dt>Due</dt>
+               <dd>{formatDate(f.draft.dueDate)}</dd>
+            </div>
+            <div>
+               <dt>Draft</dt>
+               <dd>
+                  <Link className="card-link" href="/return">
+                     Open GSTR-3B
+                  </Link>
+               </dd>
+            </div>
+         </dl>
+      );
+   }
+   return <CorrectionTable corrections={payload.corrections} />;
+}
+
+/**
+ * Purpose: approve or reject, with an optional note.
+ */
+function Decision({ id }: { id: string }) {
+   return (
+      <form action={decideAction} className="decision">
+         <input type="hidden" name="id" value={id} />
+         <div className="field">
+            <label htmlFor="note">Note (optional)</label>
+            <input className="input" id="note" name="note" maxLength={280} />
+         </div>
+         <div className="decision-buttons">
+            <button
+               className="btn"
+               type="submit"
+               name="decision"
+               value="reject"
+            >
+               Reject
+            </button>
+            <button
+               className="btn primary"
+               type="submit"
+               name="decision"
+               value="approve"
+            >
+               Approve and do it
+            </button>
+         </div>
+      </form>
+   );
+}
+
+export function ProposalDetail({ proposal }: { proposal: Proposal }) {
+   return (
+      <section className="panel stack" aria-labelledby="detail-title">
+         <header>
+            <div>
+               <h2 id="detail-title">{proposal.title}</h2>
+               <p className="muted">{proposal.detail}</p>
+            </div>
+            <Pill tone={STATUS_TONE[proposal.status]}>
+               {STATUS_LABEL[proposal.status]}
+            </Pill>
+         </header>
+         {proposal.status === 'pending' ? (
+            <Decision id={proposal.id} />
+         ) : (
+            <p className="record">
+               {STATUS_LABEL[proposal.status]}
+               {proposal.decidedBy ? ` by ${proposal.decidedBy}` : ''}
+               {proposal.decidedAt
+                  ? `, ${formatInstant(proposal.decidedAt)}`
+                  : ''}
+               . {proposal.result ?? proposal.note ?? ''}
+            </p>
+         )}
+         <Body proposal={proposal} />
+         <p className="meta">
+            {PROPOSAL_LABEL[proposal.kind]} proposed by {proposal.proposedBy},{' '}
+            {formatInstant(proposal.createdAt)} · key{' '}
+            <span className="mono">{proposal.key.slice(0, 40)}</span>
+         </p>
+      </section>
+   );
+}
