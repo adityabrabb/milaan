@@ -146,6 +146,21 @@ describe('approval rules', () => {
 });
 
 describe('supplier intel', () => {
+   it('never looks up the made-up demo suppliers', async () => {
+      let calls = 0;
+      const counting: SupplierIntel = {
+         name: 'counting',
+         lookup: async () => {
+            calls += 1;
+            return {};
+         },
+      };
+      const ws = demoWorkspace(NOW);
+      ws.suppliers = {};
+      await runMonth(ws, { ...deps, intel: counting }, 'test');
+      expect(calls).toBe(0);
+   });
+
    it('falls back to the local check when the source keeps failing', async () => {
       let calls = 0;
       const flaky: SupplierIntel = {
@@ -157,6 +172,7 @@ describe('supplier intel', () => {
       };
       const ws = demoWorkspace(NOW);
       ws.suppliers = {};
+      ws.syntheticGstins = [];
       const run = await runMonth(ws, { ...deps, intel: flaky }, 'test');
       expect(run.status).toBe('ok');
       const chased = run.followUps.length;

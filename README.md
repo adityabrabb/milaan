@@ -131,12 +131,16 @@ font for Devanagari messages.
 ```bash
 npm install
 npm run dev          # http://localhost:3000, opens on a demo client
-npm run check        # lint + typecheck + 95 tests
+npm run check        # lint + typecheck + 96 tests
 npm run eval         # writes eval/report.md and eval/report.json
 ```
 
 Copy `.env.example` to `.env.local` to turn on the outside sources. Every
-key is optional.
+key is optional. `npx tsx scripts/live-check.ts bill.png` calls each
+service once (Gemini reads the bill, Crustdata and Olostep look up a
+company, Olostep checks for a due-date extension) and prints what came
+back. The demo client's suppliers are made up, so outside lookups skip
+them; they run for suppliers from your own files.
 
 **MCP server.** Add this to any MCP client (Claude Desktop, Claude Code,
 Cursor):

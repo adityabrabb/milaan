@@ -6,6 +6,7 @@
  * error type planted), a sales summary for the return, and demo
  * supplier contacts on the reserved .test domain.
  */
+import { cleanGstin } from '@/domain/gst/gstin';
 import { roundRupees } from '@/domain/gst/money';
 import {
    periodOfDate,
@@ -63,6 +64,13 @@ export function demoWorkspace(now: Date): Workspace {
       period,
       inputs,
       suppliers: demoContacts(month.register, at),
+      syntheticGstins: [
+         ...new Set(
+            [...month.register, ...month.portal, ...month.nextPortal].map(
+               (b) => cleanGstin(b.gstin),
+            ),
+         ),
+      ],
       timesAsked: {},
       runs: [],
       proposals: [],

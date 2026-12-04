@@ -193,4 +193,8 @@ export interface Workspace {
    filings: Filing[];
    audit: AuditEntry[]; // newest first
    dueNotice?: DueNotice | null;
+   // ----- Suppliers the demo generator made up. Outside lookups skip
+   // them, so a made-up "Royal Enterprises" never picks up a real
+   // company's contact details.
+   syntheticGstins?: string[];
 }

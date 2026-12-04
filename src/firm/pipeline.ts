@@ -200,7 +200,8 @@ async function verifySuppliers(
       if (known && isFresh(known, now)) continue;
       const base = localProfile(gstin, f.supplierName, checkedAt);
       let profile: SupplierProfile = { ...base, ...pickContact(known) };
-      if (deps.intel && lookups < MAX_LOOKUPS_PER_RUN) {
+      const synthetic = ws.syntheticGstins?.includes(gstin) ?? false;
+      if (deps.intel && !synthetic && lookups < MAX_LOOKUPS_PER_RUN) {
          lookups += 1;
          const intel = deps.intel;
          const result = await runStep(
