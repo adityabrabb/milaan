@@ -5,13 +5,22 @@
  * how far each follow-up has gone, with every message already sent.
  */
 import { Money, Pill } from '@/components/Money';
+import { RepliesPanel } from '@/components/RepliesPanel';
 import { TitleRow } from '@/components/TitleRow';
+import { latestReply } from '@/firm/replies';
+import type { SupplierReply } from '@/firm/types';
+import { replyStamp } from '@/lib/replies';
 import { STAGE_LABEL, formatInstant, plural } from '@/lib/labels';
 import { getFirm } from '@/server/view';
 
 const OUTBOX_SHOWN = 10;
 
-export default async function SuppliersPage() {
+export default async function SuppliersPage({
+   searchParams,
+}: {
+   searchParams: Promise<{ gstin?: string; reply?: string; error?: string }>;
+}) {
+   const { gstin, reply, error } = await searchParams;
    const { ws, run } = await getFirm();
    const total = run.followUps.reduce((s, f) => s + f.creditAtRisk, 0);
    return (
@@ -21,6 +30,7 @@ export default async function SuppliersPage() {
             sub={`${plural(run.followUps.length, 'supplier')} hold up credit this month. Each is asked, reminded, then told the GST part of their payment is on hold.`}
          />
          <div className="grid top">
+            <RepliesPanel ws={ws} gstin={gstin} freshId={reply} error={error} />
             <section className="panel span-12" aria-labelledby="chase-title">
                <header>
                   <h2 id="chase-title">To chase</h2>
@@ -83,6 +93,12 @@ export default async function SuppliersPage() {
                                     </td>
                                     <td className="nowrap">
                                        {STAGE_LABEL[f.stage]}
+                                       <ReplyLine
+                                          reply={latestReply(
+                                             ws,
+                                             f.supplierGstin,
+                                          )}
+                                       />
                                     </td>
                                     <td className="n">
                                        <Money
@@ -135,4 +151,12 @@ export default async function SuppliersPage() {
          </div>
       </>
    );
+}
+
+/**
+ * Purpose: the supplier's latest reply, under the follow-up step.
+ */
+function ReplyLine({ reply }: { reply: SupplierReply | null }) {
+   if (!reply) return null;
+   return <span className="sub">Replied: {replyStamp(reply)}</span>;
 }

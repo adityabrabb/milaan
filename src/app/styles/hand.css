@@ -104,3 +104,29 @@ body::after {
 /* ----- a passed filing check is ticked, not labelled */
 .check-mark { display: inline-flex; flex: none; }
 .check-mark .ink-tick { width: 26px; height: 26px; }
+
+/* ----- supplier replies: what came back, as slips */
+.reply-form { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: 16px; align-items: start; }
+.reply-form label { display: grid; gap: 6px; font-weight: 600; }
+.reply-form select, .reply-form textarea {
+   min-height: 44px; padding: 8px 12px; font-weight: 400;
+   border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface);
+}
+.reply-form textarea { resize: vertical; }
+.reply-buttons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.reply-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+.reply {
+   padding: 16px 18px; background: #fbf8f0; border: 1px solid var(--border);
+   border-top: 2px solid var(--cloth); box-shadow: 0 8px 18px -14px rgba(40, 24, 8, 0.45);
+}
+.reply.fresh { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+.reply-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.reply-head .stamp-ink { order: -1; }
+.reply-text {
+   margin: 12px 0 8px; padding: 0 0 0 12px; border-left: 3px solid var(--ruled);
+   font-family: var(--font-hand), var(--font); font-size: 18px; line-height: 24px; color: #253a8a;
+}
+.reply-note { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-small); }
+.reply-effect { margin: 0; font-weight: 600; }
+.reply-actions { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+@media (max-width: 760px) { .reply-form { grid-template-columns: minmax(0, 1fr); } }

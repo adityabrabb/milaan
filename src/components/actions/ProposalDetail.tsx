@@ -131,6 +131,17 @@ export function ProposalDetail({ proposal }: { proposal: Proposal }) {
                   ? `, ${formatInstant(proposal.decidedAt)}`
                   : ''}
                . {proposal.result ?? proposal.note ?? ''}
+               {proposal.status === 'executed' &&
+               proposal.payload.kind === 'SEND_FOLLOWUP' ? (
+                  <>
+                     {' '}
+                     <Link
+                        href={`/suppliers?gstin=${proposal.payload.followUp.supplierGstin}#replies`}
+                     >
+                        Supplier replied? Log it
+                     </Link>
+                  </>
+               ) : null}
             </p>
          )}
          <Body proposal={proposal} />

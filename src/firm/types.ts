@@ -8,6 +8,7 @@
  */
 import type { FollowUp } from '@/domain/chase/followups';
 import type { FollowUpMessage } from '@/domain/chase/messages';
+import type { ReplyReading } from '@/domain/chase/replies';
 import type { Bill, Business } from '@/domain/gst/types';
 import type { ReconSummary } from '@/domain/recon/summary';
 import type { Finding } from '@/domain/recon/types';
@@ -154,6 +155,17 @@ export interface OutboxMessage {
    delivery: 'simulated';
 }
 
+// ----- A supplier's answer to a follow-up, as Milaan read it.
+export interface SupplierReply extends ReplyReading {
+   id: string;
+   period: string;
+   supplierGstin: string;
+   text: string; // exactly what the supplier wrote
+   receivedAt: string;
+   readBy: 'gemini' | 'rules';
+   overruled?: boolean; // the owner chose to keep chasing a dispute
+}
+
 export interface Filing {
    period: string;
    reference: string;
@@ -197,4 +209,5 @@ export interface Workspace {
    // them, so a made-up "Royal Enterprises" never picks up a real
    // company's contact details.
    syntheticGstins?: string[];
+   replies?: SupplierReply[]; // newest first
 }

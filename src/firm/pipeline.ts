@@ -27,6 +27,7 @@ import { planCorrections } from '@/firm/corrections';
 import { shortHash } from '@/firm/hash';
 import { buildProposals } from '@/firm/proposals';
 import { enqueue } from '@/firm/queue';
+import { replyHolds } from '@/firm/replies';
 import { runStep, type StepResult } from '@/firm/steps';
 import {
    enrichedProfile,
@@ -268,7 +269,8 @@ function withMessages(
 
 /**
  * Purpose: the follow-ups whose supplier is due a message: never
- * messaged, or last messaged at least REMIND_GAP_DAYS ago.
+ * messaged, or last messaged at least REMIND_GAP_DAYS ago, and not
+ * held back by their reply (a promise, "it is filed", a dispute).
  */
 function dueForMessage(
    ws: Workspace,
@@ -283,7 +285,9 @@ function dueForMessage(
       }
    }
    const gap = REMIND_GAP_DAYS * MS_PER_DAY;
+   const today = todayInIndia(now);
    return followUps.filter((f) => {
+      if (replyHolds(ws, f.supplierGstin, today)) return false;
       const at = lastSent.get(f.supplierGstin);
       return at === undefined || now.getTime() - at >= gap;
    });
