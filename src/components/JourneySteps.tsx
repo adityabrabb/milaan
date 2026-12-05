@@ -6,14 +6,27 @@
  * that stands out, so the next move is never a search.
  */
 import Link from 'next/link';
+import { InkTick, Note } from '@/components/Hand';
 import type { JourneyStep, StepState } from '@/lib/journey';
 
+// ----- Step numbers as a khata numbers its pages.
+const DEVANAGARI_DIGITS = ['१', '२', '३', '४'];
+
 const STATE_LABEL: Record<StepState, string> = {
-   done: 'Done',
-   yours: 'Your turn',
-   waiting: 'Waiting',
-   locked: 'Not yet',
+   done: 'done',
+   yours: 'your turn',
+   waiting: 'waiting',
+   locked: 'not yet',
 };
+
+/**
+ * Purpose: the ink of a step's margin note.
+ */
+function noteTone(state: StepState): 'blue' | 'red' | 'ink' {
+   if (state === 'done') return 'blue';
+   if (state === 'yours') return 'red';
+   return 'ink';
+}
 
 /**
  * Purpose: the link each step offers, worded for its state.
@@ -60,12 +73,16 @@ export function JourneySteps({
                   aria-current={current ? 'step' : undefined}
                >
                   <div className="step-head">
-                     <span className="step-n" aria-hidden="true">
-                        {step.state === 'done' ? '✓' : i + 1}
-                     </span>
-                     <span className="step-state">
-                        {STATE_LABEL[step.state]}
-                     </span>
+                     {step.state === 'done' ? (
+                        <InkTick className="step-tick" />
+                     ) : (
+                        <span className="step-n" aria-hidden="true">
+                           {DEVANAGARI_DIGITS[i]}
+                        </span>
+                     )}
+                     <Note tone={current ? 'paper' : noteTone(step.state)}>
+                        {current ? 'start here' : STATE_LABEL[step.state]}
+                     </Note>
                   </div>
                   <h2 className="step-title">{step.title}</h2>
                   <p className="step-line">{step.line}</p>

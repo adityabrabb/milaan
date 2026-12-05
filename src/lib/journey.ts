@@ -71,7 +71,7 @@ export function buildJourney(
       pending: 0,
       line:
          bills > 0
-            ? `${count(bills, 'bill')} matched against GSTR-2B.`
+            ? `${count(bills, 'bill')} from your books, checked against GSTR-2B.`
             : 'Upload the purchase register and GSTR-2B.',
    };
    const booksStep: JourneyStep = {

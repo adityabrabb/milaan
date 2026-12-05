@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { ProposalDetail } from '@/components/actions/ProposalDetail';
 import { ProposalList } from '@/components/actions/ProposalList';
 import { StepDone } from '@/components/actions/StepDone';
+import { Stamp } from '@/components/Hand';
 import { TitleRow } from '@/components/TitleRow';
 import { approveAllMessages } from '@/server/actions';
 import {
@@ -66,13 +67,18 @@ export default async function ActionsPage({
          />
          {justDone ? (
             <p className="notice done-notice" role="status">
-               {STATUS_LABEL[justDone.status]}: {justDone.title}.{' '}
-               {justDone.result ?? ''}
+               <Stamp tone={justDone.status === 'executed' ? 'blue' : 'ink'}>
+                  {STATUS_LABEL[justDone.status]}
+               </Stamp>
+               <span>
+                  {justDone.title}. {justDone.result ?? ''}
+               </span>
             </p>
          ) : null}
          {sent > 0 ? (
             <p className="notice done-notice" role="status">
-               {plural(sent, 'message')} approved and sent.
+               <Stamp>Sent</Stamp>
+               <span>{plural(sent, 'message')} approved and sent.</span>
             </p>
          ) : null}
          <nav className="tabs" aria-label="Steps">

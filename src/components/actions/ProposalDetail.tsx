@@ -9,15 +9,23 @@ import Link from 'next/link';
 import { decideAction } from '@/server/actions';
 import { CorrectionTable } from '@/components/actions/CorrectionTable';
 import { FollowUpPreview } from '@/components/actions/FollowUpPreview';
-import { Money, Pill } from '@/components/Money';
+import { Note, Stamp, type StampTone } from '@/components/Hand';
+import { Money } from '@/components/Money';
 import type { Proposal } from '@/firm/types';
 import {
    PROPOSAL_LABEL,
    STATUS_LABEL,
-   STATUS_TONE,
    formatDate,
    formatInstant,
 } from '@/lib/labels';
+
+// ----- The stamp each decision gets.
+const STAMP: Record<string, { text: string; tone: StampTone }> = {
+   executed: { text: 'Approved', tone: 'blue' },
+   rejected: { text: 'Rejected', tone: 'ink' },
+   failed: { text: 'Failed', tone: 'red' },
+   superseded: { text: 'Replaced', tone: 'ink' },
+};
 
 /**
  * Purpose: the body that shows what the action does.
@@ -105,9 +113,13 @@ export function ProposalDetail({ proposal }: { proposal: Proposal }) {
                <h2 id="detail-title">{proposal.title}</h2>
                <p className="muted">{proposal.detail}</p>
             </div>
-            <Pill tone={STATUS_TONE[proposal.status]}>
-               {STATUS_LABEL[proposal.status]}
-            </Pill>
+            {proposal.status === 'pending' ? (
+               <Note>needs your yes</Note>
+            ) : (
+               <Stamp tone={STAMP[proposal.status]?.tone}>
+                  {STAMP[proposal.status]?.text} · मिलान
+               </Stamp>
+            )}
          </header>
          {proposal.status === 'pending' ? (
             <Decision id={proposal.id} />

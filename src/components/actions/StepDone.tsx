@@ -6,6 +6,7 @@
  * back to the month when nothing else waits).
  */
 import Link from 'next/link';
+import { InkTick, Note } from '@/components/Hand';
 import type { JourneyStep, StepId } from '@/lib/journey';
 
 const DONE_LINE: Record<StepId, string> = {
@@ -28,9 +29,8 @@ export function StepDone({
 }) {
    return (
       <section className="panel step-done" aria-labelledby="done-title">
-         <span className="step-n big" aria-hidden="true">
-            ✓
-         </span>
+         <InkTick className="big-tick" />
+         <Note tone="blue">all clear</Note>
          <h2 id="done-title">Nothing waiting here</h2>
          <p>{DONE_LINE[step]}</p>
          {next ? (

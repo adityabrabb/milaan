@@ -5,6 +5,7 @@
  * (the lead, in blue ink), credit the portal does not back (red ink),
  * credit that moves to next month, and the GST left to pay in cash.
  */
+import { Ringed } from '@/components/Hand';
 import { Money } from '@/components/Money';
 import { nextPeriod, periodLabel } from '@/domain/gst/period';
 import type { ReconSummary } from '@/domain/recon/summary';
@@ -26,7 +27,9 @@ export function CreditStrip({
          <div className="kpi lead">
             <div className="kpi-label">Credit you can claim now</div>
             <div className="kpi-value">
-               <Money value={summary.creditClaimable} ink="blue" />
+               <Ringed>
+                  <Money value={summary.creditClaimable} ink="blue" />
+               </Ringed>
             </div>
             <div className="kpi-note">
                of <Money value={summary.creditInBooks} /> in your books

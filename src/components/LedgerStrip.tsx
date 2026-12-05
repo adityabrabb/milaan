@@ -45,9 +45,11 @@ export function LedgerStrip({ findings }: { findings: Finding[] }) {
                         {group.label}
                         <span>{plural(rows.length, 'bill')}</span>
                      </Link>
-                     <div className="cells" role="img" aria-label={
-                        `${group.label}: ${plural(rows.length, 'bill')}`
-                     }>
+                     <div
+                        className="cells"
+                        role="img"
+                        aria-label={`${group.label}: ${plural(rows.length, 'bill')}`}
+                     >
                         {rows.map((f) => (
                            <span
                               key={f.id}

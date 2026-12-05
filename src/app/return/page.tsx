@@ -6,6 +6,7 @@
  * checks that must pass before it can be filed.
  */
 import Link from 'next/link';
+import { InkTick } from '@/components/Hand';
 import { Money, Pill } from '@/components/Money';
 import { LeftOut } from '@/components/LeftOut';
 import { TitleRow } from '@/components/TitleRow';
@@ -141,9 +142,18 @@ export default async function ReturnPage() {
                   {draft.checks.map((c) => (
                      <li className="row check" key={c.id}>
                         <div className="row-main">{c.message}</div>
-                        <Pill tone={CHECK_TONE[c.status]}>
-                           {CHECK_WORD[c.status]}
-                        </Pill>
+                        {c.status === 'pass' ? (
+                           <span className="check-mark">
+                              <InkTick />
+                              <span className="visually-hidden">
+                                 {CHECK_WORD[c.status]}
+                              </span>
+                           </span>
+                        ) : (
+                           <Pill tone={CHECK_TONE[c.status]}>
+                              {CHECK_WORD[c.status]}
+                           </Pill>
+                        )}
                      </li>
                   ))}
                </ul>

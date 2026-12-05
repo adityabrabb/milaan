@@ -217,11 +217,11 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--border); }
 .step + .step { border-left: 1px solid var(--border); }
 .step-head { display: flex; align-items: center; gap: 10px; }
 .step-n {
-   display: inline-grid; place-items: center; width: 28px; height: 28px;
-   border-radius: 50%; font-weight: 700; font-size: 14px;
+   display: inline-grid; place-items: center; width: 30px; height: 30px;
+   border-radius: 50%; font-family: var(--font-anek-deva), var(--font);
+   font-weight: 700; font-size: 17px; line-height: 1;
    box-shadow: inset 0 0 0 1.5px var(--control); color: var(--muted);
 }
-.step-state { font-size: var(--fs-small); color: var(--muted); }
 .step-title {
    font-size: 20px; line-height: 26px; font-weight: 750;
    font-variation-settings: var(--wide); margin-top: 6px;
@@ -232,17 +232,19 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--border); }
    text-underline-offset: 3px;
 }
 .step .btn { align-self: flex-start; margin-top: 8px; }
-.step.done .step-n { background: var(--blue-ink); color: #fff; box-shadow: none; }
-.step.done .step-state { color: var(--blue-ink); }
 .step.locked { opacity: 0.72; }
+/* the step waiting on the owner is the red cloth of the binding */
 .step.current {
-   background: var(--primary); color: var(--primary-ink);
-   border-radius: var(--radius-card); margin: -1px;
-   box-shadow: inset 0 4px 0 var(--cloth);
+   position: relative; margin: -1px; border-radius: var(--radius-card);
+   background-color: var(--cloth); color: var(--cloth-ink);
+   background-image:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 3px);
+   box-shadow: 0 14px 28px -16px rgba(120, 10, 14, 0.6);
 }
 .step.current + .step { border-left-color: transparent; }
-.step.current .step-n { background: var(--cloth); color: var(--cloth-ink); box-shadow: none; }
-.step.current .step-state, .step.current .step-line { color: #d9d3c6; }
+.step.current .step-n { background: var(--cloth-ink); color: var(--cloth); box-shadow: none; }
+.step.current .step-line { color: #f6dcd6; }
 .step.current .btn.primary {
    background: var(--cloth-ink); color: var(--primary); height: 40px;
 }
@@ -268,14 +270,10 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--border); }
 .note-fold[open] summary { margin-bottom: 8px; }
 .decision { align-items: center; }
 .step-done {
-   display: grid; justify-items: center; gap: 12px; text-align: center;
+   display: grid; justify-items: center; gap: 10px; text-align: center;
    padding: 48px var(--card-pad);
 }
 .step-done p { color: var(--muted); max-width: 52ch; }
-.step-n.big {
-   width: 48px; height: 48px; font-size: 22px;
-   background: var(--blue-ink); color: #fff; box-shadow: none;
-}
 .check-form { display: flex; align-items: center; gap: 8px; }
 
 @media (max-width: 1100px) {

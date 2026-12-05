@@ -6,7 +6,7 @@
  * sidebar folds behind a menu that works without script.
  */
 import type { Metadata, Viewport } from 'next';
-import { Anek_Devanagari, Anek_Latin } from 'next/font/google';
+import { Anek_Devanagari, Anek_Latin, Kalam } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/Icons';
 import { Tick } from '@/components/Mark';
@@ -16,11 +16,18 @@ import { getFirm } from '@/server/view';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/parts.css';
+import './styles/hand.css';
 
 const anek = Anek_Latin({
    subsets: ['latin'],
    axes: ['wdth'],
    variable: '--font-anek',
+});
+// ----- The munim's hand: margin notes, in Latin and Devanagari.
+const kalam = Kalam({
+   subsets: ['latin', 'devanagari'],
+   weight: ['400', '700'],
+   variable: '--font-hand',
 });
 const anekDeva = Anek_Devanagari({
    subsets: ['devanagari'],
@@ -46,7 +53,10 @@ export default async function RootLayout({
    const { ws } = await getFirm();
    const pending = ws.proposals.filter((p) => p.status === 'pending').length;
    return (
-      <html lang="en-IN" className={`${anek.variable} ${anekDeva.variable}`}>
+      <html
+         lang="en-IN"
+         className={`${anek.variable} ${anekDeva.variable} ${kalam.variable}`}
+      >
          <body>
             <a className="skip" href="#main">
                Skip to content
@@ -77,6 +87,7 @@ export default async function RootLayout({
                      <div className="binding-line">
                         Milaan · the AI GST firm
                      </div>
+                     <div className="stitches" aria-hidden="true" />
                   </div>
                   <div className="client">
                      <div className="client-name">{ws.business.legalName}</div>

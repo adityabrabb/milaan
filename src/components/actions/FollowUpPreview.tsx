@@ -2,7 +2,8 @@
  * Follow-up preview.
  *
  * Purpose: exactly what the supplier will receive, in English and
- * Hindi, where it goes, and the bills it asks about.
+ * Hindi, where it goes, and the bills it asks about. Each message is
+ * shown as a carbon slip torn from a bill book.
  */
 import type { FollowUpPayload } from '@/firm/types';
 import { STAGE_LABEL } from '@/lib/labels';
@@ -44,12 +45,18 @@ export function FollowUpPreview({ followUp }: { followUp: FollowUpPayload }) {
             </div>
          </dl>
          <div className="messages">
-            <figure className="message">
-               <figcaption>English</figcaption>
+            <figure className="message slip">
+               <figcaption>
+                  <span>English copy</span>
+                  <span>To {followUp.supplierName}</span>
+               </figcaption>
                <p>{followUp.message.en}</p>
             </figure>
-            <figure className="message" lang="hi">
-               <figcaption>हिन्दी</figcaption>
+            <figure className="message slip" lang="hi">
+               <figcaption>
+                  <span>हिन्दी प्रति</span>
+                  <span>{followUp.supplierName} को</span>
+               </figcaption>
                <p>{followUp.message.hi}</p>
             </figure>
          </div>
