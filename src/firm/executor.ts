@@ -7,6 +7,7 @@
  * and files through a GST Suvidha Provider, which need licences.
  * Each idempotency key executes at most once.
  */
+import { noRule37 } from '@/domain/returns/rule37';
 import { applyCorrections } from '@/firm/corrections';
 import { shortHash } from '@/firm/hash';
 import { plural } from '@/lib/text';
@@ -120,5 +121,16 @@ function fileReturn(
       itcClaimed: filing.itcClaimed,
       mode: 'simulated',
    });
+   // ----- Rule 37: keep what this return reversed, mark what it took back.
+   const { reverse, reclaim } = filing.draft.rule37 ?? noRule37();
+   const back = new Set(reclaim.map((r) => r.key));
+   ws.reversals = [
+      ...reverse,
+      ...(ws.reversals ?? []).map((r) =>
+         back.has(r.key) && !r.reclaimedIn
+            ? { ...r, reclaimedIn: filing.period }
+            : r,
+      ),
+   ];
    return { ok: true, message: `Filed (simulated), reference ${reference}.` };
 }

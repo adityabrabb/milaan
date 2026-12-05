@@ -15,7 +15,7 @@ import {
    previousPeriod,
    todayInIndia,
 } from '@/domain/gst/period';
-import { ruleBills } from '@/firm/plantedRules';
+import { demoPayables, ruleBills } from '@/firm/plantedRules';
 import { localProfile } from '@/firm/suppliers';
 import type { MonthInputs, SupplierProfile, Workspace } from '@/firm/types';
 import { generateMonth } from '@/synth/generate';
@@ -50,11 +50,17 @@ export function demoWorkspace(now: Date): Workspace {
    );
    month.register.push(...rules.register);
    month.portal.push(...rules.portal);
+   const owed = demoPayables(
+      month.register,
+      period,
+      month.business.gstin.slice(0, 2),
+   );
    const inputs: MonthInputs = {
       register: month.register,
       portal: month.portal,
       nextPortal: month.nextPortal,
       outward: salesFor(month.register),
+      payables: owed.payables,
       sources: [
          {
             kind: 'demo',
@@ -86,6 +92,7 @@ export function demoWorkspace(now: Date): Workspace {
       proposals: [],
       outbox: [],
       filings: [],
+      reversals: owed.reversals,
       audit: [],
    };
 }

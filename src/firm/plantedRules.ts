@@ -5,10 +5,14 @@
  * the rules show on screen: a lawyer's bill under reverse charge (the
  * shop pays the tax itself and claims it back) and a supplier's bill
  * from last financial year that reached 2B only after the 30 November
- * limit of section 16(4), so its credit is lost.
+ * limit of section 16(4), so its credit is lost. Also the demo's unpaid
+ * bills, for the 180-day rule (rule 37).
  */
-import { gstinCheckChar } from '@/domain/gst/gstin';
+import { cleanGstin, gstinCheckChar } from '@/domain/gst/gstin';
+import { normaliseInvoiceNo } from '@/domain/gst/invoiceNo';
+import { addDays, previousPeriod } from '@/domain/gst/period';
 import type { Bill, TaxAmounts } from '@/domain/gst/types';
+import { periodEnd, type Reversal } from '@/domain/returns/rule37';
 
 // ----- CGST and SGST at 9% each on an intra-state bill.
 const HALF_RATE = 0.09;
@@ -88,4 +92,104 @@ export function ruleBills(
       register: [rcm.register, barred.register],
       portal: [rcm.portal, barred.portal],
    };
+}
+
+// ----- Unpaid bills for the demo: three past 180 days (one part paid),
+// ----- a few recent ones still in time, and one reversed last month
+// ----- that has been paid since.
+const OLD_BILL_DAYS = [205, 230, 262];
+const OLD_TAXABLE = [64000, 38500, 51000];
+const PART_PAID_SHARE = 0.4;
+const RECENT_UNPAID = 6;
+const PAID_SINCE_DAYS = 214;
+const PAID_SINCE_TAXABLE = 29000;
+
+/**
+ * Purpose: an old bill from a supplier that also sold this month.
+ */
+function oldBill(
+   from: Bill,
+   date: string,
+   taxable: number,
+   n: number,
+   period: string,
+   state: string,
+): Bill {
+   const gstin = cleanGstin(from.gstin);
+   const local = intraState(taxable);
+   // ----- A supplier from another state charges IGST instead.
+   const tax = gstin.startsWith(state)
+      ? local
+      : { ...local, igst: local.cgst + local.sgst, cgst: 0, sgst: 0 };
+   const value = taxable + tax.igst + tax.cgst + tax.sgst;
+   return {
+      id: `PAY-${n}`,
+      source: 'register',
+      gstin,
+      supplierName: from.supplierName,
+      invoiceNo: `${from.invoiceNo.replace(/[^A-Za-z]+$/, '')}-${n}${date.slice(5, 7)}`,
+      date,
+      value,
+      tax,
+      period,
+      itcAvailable: true,
+      unpaid: value,
+   };
+}
+
+/**
+ * Purpose: the demo's outstanding payables and last month's reversal.
+ */
+export function demoPayables(
+   register: Bill[],
+   period: string,
+   state: string,
+): { payables: Bill[]; reversals: Reversal[] } {
+   const end = periodEnd(period);
+   const old = OLD_BILL_DAYS.map((days, i) => {
+      const from = register[(i + 1) * 7] ?? register[0];
+      if (!from) throw new Error('empty register');
+      const bill = oldBill(
+         from,
+         addDays(end, -days),
+         OLD_TAXABLE[i] ?? 0,
+         i + 1,
+         period,
+         state,
+      );
+      return i === 1
+         ? { ...bill, unpaid: Math.round(bill.value * PART_PAID_SHARE) }
+         : bill;
+   });
+   const recent = register
+      .filter((b) => !b.reverseCharge)
+      .slice(0, RECENT_UNPAID)
+      .map((b) => ({ ...b, unpaid: b.value }));
+   const paidFrom = register[3] ?? register[0];
+   if (!paidFrom) throw new Error('empty register');
+   const paid = oldBill(
+      paidFrom,
+      addDays(end, -PAID_SINCE_DAYS),
+      PAID_SINCE_TAXABLE,
+      9,
+      period,
+      state,
+   );
+   const reversal: Reversal = {
+      key: `${paid.gstin}|${normaliseInvoiceNo(paid.invoiceNo)}`,
+      gstin: paid.gstin,
+      supplierName: paid.supplierName,
+      invoiceNo: paid.invoiceNo,
+      date: paid.date,
+      unpaid: paid.value,
+      credit: {
+         igst: paid.tax.igst,
+         cgst: paid.tax.cgst,
+         sgst: paid.tax.sgst,
+         cess: 0,
+      },
+      reversedIn: previousPeriod(period),
+      reclaimedIn: null,
+   };
+   return { payables: [...old, ...recent], reversals: [reversal] };
 }

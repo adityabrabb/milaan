@@ -17,6 +17,7 @@ const SAMPLES = [
    ['purchase-register.csv', 'Purchase register (Tally layout)'],
    ['gstr2b.json', 'GSTR-2B, this month (portal JSON)'],
    ['gstr2b-next-month.json', 'GSTR-2B, next month'],
+   ['unpaid-bills.csv', 'Unpaid bills (outstanding payables)'],
 ] as const;
 
 const SALES_FIELDS = [
@@ -104,6 +105,23 @@ export default async function UploadPage({
                         />
                         <span className="hint">
                            Finds bills your suppliers filed late.
+                        </span>
+                     </div>
+                     <div className="field">
+                        <label htmlFor="payables">
+                           Unpaid bills (CSV, optional)
+                        </label>
+                        <input
+                           className="input"
+                           id="payables"
+                           name="payables"
+                           type="file"
+                           accept=".csv,text/csv"
+                        />
+                        <span className="hint">
+                           Tally&apos;s outstanding payables, with an unpaid
+                           column. Credit on bills unpaid after 180 days is paid
+                           back (rule 37) and claimed again once paid.
                         </span>
                      </div>
                      <div className="field">

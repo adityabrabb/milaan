@@ -15,6 +15,7 @@ export interface NewInputs {
    portal?: Bill[];
    nextPortal?: Bill[];
    outward?: OutwardSupplies;
+   payables?: Bill[];
    buyerGstin?: string | null;
    period?: string | null;
    legalName?: string;
@@ -30,6 +31,7 @@ export function replaceInputs(ws: Workspace, next: NewInputs, now: Date): void {
    if (next.portal) inputs.portal = next.portal;
    if (next.nextPortal) inputs.nextPortal = next.nextPortal;
    if (next.outward) inputs.outward = next.outward;
+   if (next.payables) inputs.payables = next.payables;
    if (next.buyerGstin) {
       ws.business.gstin = next.buyerGstin;
       ws.business.stateCode = next.buyerGstin.slice(0, 2);

@@ -10,7 +10,9 @@
  * the section 16(4) time limit, or that 2B marks unavailable, is shown
  * as ineligible (4D). Simplification (stated in the UI): Table 4 is
  * built from bill-level reconciliation, so blocked credit is shown in
- * 4D rather than claimed and reversed (4A then 4B).
+ * 4D rather than claimed and reversed (4A then 4B). Credit on bills
+ * unpaid after 180 days is reversed in 4(B)(2) and claimed back once
+ * paid (rule 37).
  */
 import {
    addCredit,
@@ -18,10 +20,17 @@ import {
    roundRupees,
    zeroCredit,
 } from '@/domain/gst/money';
+import { formatRupees } from '@/domain/gst/format';
 import { daysBetween, gstr3bDueDate } from '@/domain/gst/period';
 import type { TaxCredit } from '@/domain/gst/types';
 import type { Finding } from '@/domain/recon/types';
 import { plural } from '@/lib/text';
+import {
+   creditOfAll,
+   noRule37,
+   rupeesOf,
+   type Rule37Result,
+} from '@/domain/returns/rule37';
 import { setOff, type SetOffResult } from '@/domain/returns/setoff';
 
 // ----- Outward supplies of the month (from the sales register).
@@ -46,6 +55,10 @@ export interface Gstr3bDraft {
    inwardRcm: OutwardSupplies; // Table 3.1(d), paid in cash
    itcAvailable: TaxCredit; // Table 4A, every head claimed
    itcRcm: TaxCredit; // Table 4A(3), part of itcAvailable
+   itcReversed: TaxCredit; // Table 4(B)(2): unpaid after 180 days
+   itcReclaimed: TaxCredit; // paid since: claimed back in 4A(5)
+   itcNet: TaxCredit; // Table 4C, what the set-off uses
+   rule37: Rule37Result; // the bills behind the two lines above
    itcIneligible: TaxCredit; // Table 4D
    itcDeferred: number; // moves to next month, not in this return
    setOff: SetOffResult;
@@ -63,6 +76,7 @@ export function draftGstr3b(
    outward: OutwardSupplies,
    todayIso: string,
    dueOverride: string | null = null,
+   unpaid: Rule37Result = noRule37(),
 ): Gstr3bDraft {
    let available = zeroCredit();
    let ineligible = zeroCredit();
@@ -80,9 +94,24 @@ export function draftGstr3b(
          rcmTaxable += finding.taxableValue;
       }
    }
-   const result = setOff(outward.tax, available);
+   // ----- Rule 37: unpaid credit comes off, paid-up credit comes back.
+   // ----- A head that goes below zero is paid back in cash.
+   const reversed = creditOfAll(unpaid.reverse);
+   const reclaimed = creditOfAll(unpaid.reclaim);
+   const heads = ['igst', 'cgst', 'sgst', 'cess'] as const;
+   const net = zeroCredit();
+   let payBack = 0;
+   for (const h of heads) {
+      const value = available[h] - reversed[h] + reclaimed[h];
+      net[h] = roundRupees(Math.max(0, value));
+      payBack += Math.max(0, -value);
+   }
+   const result = setOff(outward.tax, net);
    const dueDate = dueOverride ?? gstr3bDueDate(period);
-   const checks = filingChecks(findings, dueDate, todayIso);
+   const checks = [
+      ...filingChecks(findings, dueDate, todayIso),
+      ...unpaidChecks(unpaid),
+   ];
    return {
       period,
       dueDate,
@@ -91,14 +120,47 @@ export function draftGstr3b(
       inwardRcm: { taxable: roundRupees(rcmTaxable), tax: rcm },
       itcAvailable: available,
       itcRcm: rcm,
+      itcReversed: reversed,
+      itcReclaimed: reclaimed,
+      itcNet: net,
+      rule37: unpaid,
       itcIneligible: ineligible,
       itcDeferred: roundRupees(deferred),
       setOff: result,
       // ----- Reverse-charge tax is paid in cash on top of the set-off.
-      cashTotal: creditOf(result.cashPayable) + creditOf(rcm),
+      cashTotal:
+         creditOf(result.cashPayable) + creditOf(rcm) + roundRupees(payBack),
       checks,
       canFile: checks.every((c) => c.status !== 'block'),
    };
+}
+
+/**
+ * Purpose: what rule 37 changes in this return, as checks.
+ */
+function unpaidChecks(unpaid: Rule37Result): FilingCheck[] {
+   const checks: FilingCheck[] = [];
+   if (unpaid.reverse.length > 0) {
+      checks.push({
+         id: 'rule-37',
+         status: 'warn',
+         message:
+            `${plural(unpaid.reverse.length, 'bill')} unpaid for over 180 ` +
+            `days: ${formatRupees(rupeesOf(unpaid.reverse))} of credit ` +
+            'reversed (rule 37, Table 4(B)(2)).',
+      });
+   }
+   if (unpaid.reclaim.length > 0) {
+      checks.push({
+         id: 'rule-37-paid',
+         status: 'pass',
+         message:
+            `${plural(unpaid.reclaim.length, 'bill')} paid since its ` +
+            `credit was reversed: ${formatRupees(rupeesOf(unpaid.reclaim))} ` +
+            'claimed back.',
+      });
+   }
+   return checks;
 }
 
 /**

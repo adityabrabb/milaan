@@ -68,6 +68,22 @@ async function readFiles(form: FormData): Promise<NewInputs> {
          source('register', register.name, parsed.bills.length, notes),
       );
    }
+   const payables = await fileText(form, 'payables');
+   if (payables) {
+      const parsed = parseRegisterCsv(await payables.text());
+      if (!parsed.bills.some((b) => b.unpaid !== undefined)) {
+         throw new Error(
+            `${payables.name} has no unpaid (pending) amount column.`,
+         );
+      }
+      next.payables = parsed.bills;
+      next.sources.push(
+         source('payables', payables.name, parsed.bills.length, [
+            ...parsed.errors.map((e) => `Row ${e.row}: ${e.message}`),
+            ...parsed.warnings,
+         ]),
+      );
+   }
    for (const [field, kind, prefix] of [
       ['gstr2b', 'gstr2b', 'P'],
       ['gstr2bNext', 'gstr2b-next', 'N'],

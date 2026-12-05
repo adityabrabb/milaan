@@ -8,7 +8,7 @@
  */
 import { nextPeriod } from '@/domain/gst/period';
 import { demoWorkspace } from '@/firm/seed';
-import { toGstr2bJson, toRegisterCsv } from '@/ingest/export';
+import { toGstr2bJson, toPayablesCsv, toRegisterCsv } from '@/ingest/export';
 import { activeClient, DEMO_CLIENT } from '@/server/clients';
 import { loadWorkspace } from '@/server/store';
 
@@ -16,6 +16,7 @@ const FILES = {
    'purchase-register.csv': 'text/csv; charset=utf-8',
    'gstr2b.json': 'application/json',
    'gstr2b-next-month.json': 'application/json',
+   'unpaid-bills.csv': 'text/csv; charset=utf-8',
 } as const;
 
 type FileName = keyof typeof FILES;
@@ -38,11 +39,13 @@ export async function GET(
          ? (await loadWorkspace(client.id)).business.gstin
          : ws.business.gstin;
    const body =
-      name === 'purchase-register.csv'
-         ? toRegisterCsv(ws.inputs.register)
-         : name === 'gstr2b.json'
-           ? toGstr2bJson(ws.inputs.portal, gstin, ws.period)
-           : toGstr2bJson(ws.inputs.nextPortal, gstin, nextPeriod(ws.period));
+      name === 'unpaid-bills.csv'
+         ? toPayablesCsv(ws.inputs.payables ?? [])
+         : name === 'purchase-register.csv'
+           ? toRegisterCsv(ws.inputs.register)
+           : name === 'gstr2b.json'
+             ? toGstr2bJson(ws.inputs.portal, gstin, ws.period)
+             : toGstr2bJson(ws.inputs.nextPortal, gstin, nextPeriod(ws.period));
    return new Response(body, {
       headers: {
          'Content-Type': FILES[name],

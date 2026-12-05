@@ -22,6 +22,7 @@ import { reconcile } from '@/domain/recon/reconcile';
 import { summarise } from '@/domain/recon/summary';
 import type { Finding } from '@/domain/recon/types';
 import { draftGstr3b } from '@/domain/returns/gstr3b';
+import { rule37 } from '@/domain/returns/rule37';
 import { audit } from '@/firm/audit';
 import { planCorrections } from '@/firm/corrections';
 import { shortHash } from '@/firm/hash';
@@ -129,7 +130,14 @@ export async function runMonth(
       notice?.period === ws.period && notice.extended ? notice.dueDate : null;
    const draft = log(
       await runStep('Draft GSTR-3B', () =>
-         draftGstr3b(ws.period, findings, outward, today, extendedDue),
+         draftGstr3b(
+            ws.period,
+            findings,
+            outward,
+            today,
+            extendedDue,
+            rule37(ws.inputs.payables ?? null, ws.reversals ?? [], ws.period),
+         ),
       ),
    );
    const run = record(ws, id, trigger, now, steps, {

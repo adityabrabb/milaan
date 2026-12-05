@@ -48,6 +48,28 @@ export function toGstr2bJson(
 }
 
 /**
+ * Purpose: outstanding payables CSV: the register layout plus the
+ * amount still owed on each bill.
+ */
+export function toPayablesCsv(bills: Bill[]): string {
+   const rows = bills.map((b) => ({
+      'Supplier GSTIN': b.gstin,
+      'Supplier Name': b.supplierName,
+      'Invoice No': b.invoiceNo,
+      'Invoice Date': toPortalDate(b.date),
+      'Taxable Value': b.tax.taxable,
+      IGST: b.tax.igst,
+      CGST: b.tax.cgst,
+      SGST: b.tax.sgst,
+      Cess: b.tax.cess,
+      'Invoice Value': b.value,
+      Pending: b.unpaid ?? 0,
+   }));
+   return `${Papa.unparse(rows)}
+`;
+}
+
+/**
  * Purpose: purchase register CSV with Tally-style headers.
  */
 export function toRegisterCsv(bills: Bill[]): string {

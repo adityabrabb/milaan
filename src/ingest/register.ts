@@ -34,7 +34,8 @@ type Field =
    | 'sgst'
    | 'cess'
    | 'value'
-   | 'reverseCharge';
+   | 'reverseCharge'
+   | 'unpaid';
 
 // ----- Header spellings per field, compared after squash().
 const HEADER_ALIASES: Record<Field, string[]> = {
@@ -58,6 +59,7 @@ const HEADER_ALIASES: Record<Field, string[]> = {
    cess: ['cess', 'cessamount', 'csamt'],
    value: ['invoicevalue', 'totalvalue', 'total', 'billvalue', 'val'],
    reverseCharge: ['reversecharge', 'rcm', 'rchrg', 'rev', 'reversechargeyn'],
+   unpaid: ['unpaid', 'pending', 'outstanding', 'balancedue', 'pendingamount'],
 };
 
 const REQUIRED: Field[] = ['gstin', 'invoiceNo', 'date', 'taxable'];
@@ -138,6 +140,7 @@ function toBill(read: (f: Field) => string, id: string): Bill | string {
       ...(/^(y|yes|true|1)$/i.test(read('reverseCharge'))
          ? { reverseCharge: true }
          : {}),
+      ...(read('unpaid') ? { unpaid: amount(read('unpaid')) ?? 0 } : {}),
    };
 }
 

@@ -10,6 +10,7 @@ import type { FollowUp } from '@/domain/chase/followups';
 import type { FollowUpMessage } from '@/domain/chase/messages';
 import type { ReplyReading } from '@/domain/chase/replies';
 import type { OwnerNote } from '@/firm/ownerNote';
+import type { Reversal } from '@/domain/returns/rule37';
 import type { Bill, Business } from '@/domain/gst/types';
 import type { ReconSummary } from '@/domain/recon/summary';
 import type { Finding } from '@/domain/recon/types';
@@ -17,7 +18,14 @@ import type { Gstr3bDraft, OutwardSupplies } from '@/domain/returns/gstr3b';
 
 // ----- One uploaded or generated input file.
 export interface InputSource {
-   kind: 'register' | 'gstr2b' | 'gstr2b-next' | 'sales' | 'photo' | 'demo';
+   kind:
+      | 'register'
+      | 'gstr2b'
+      | 'gstr2b-next'
+      | 'sales'
+      | 'payables'
+      | 'photo'
+      | 'demo';
    name: string;
    rows: number;
    at: string; // ISO time
@@ -29,6 +37,7 @@ export interface MonthInputs {
    portal: Bill[];
    nextPortal: Bill[];
    outward: OutwardSupplies;
+   payables?: Bill[] | null; // bills still owed to suppliers (rule 37)
    sources: InputSource[];
 }
 
@@ -85,11 +94,7 @@ export const PROPOSAL_KINDS = [
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
 export type ProposalStatus =
-   | 'pending'
-   | 'rejected'
-   | 'executed'
-   | 'failed'
-   | 'superseded';
+   'pending' | 'rejected' | 'executed' | 'failed' | 'superseded';
 
 // ----- One change to the purchase register, checked against the
 // value it expects to replace so a stale proposal cannot clobber a
@@ -213,4 +218,5 @@ export interface Workspace {
    syntheticGstins?: string[];
    replies?: SupplierReply[]; // newest first
    ownerNotes?: OwnerNote[]; // the morning notes sent, newest first
+   reversals?: Reversal[]; // credit reversed under rule 37, by filing
 }

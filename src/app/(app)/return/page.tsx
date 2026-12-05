@@ -34,7 +34,25 @@ export default async function ReturnPage() {
    }
    const filed = ws.filings.find((f) => f.period === draft.period);
    // ----- Reverse-charge tax: owed on purchases, always paid in cash.
-   const rcmTax = creditOf(draft.inwardRcm.tax);
+   const rcmTax = draft.inwardRcm ? creditOf(draft.inwardRcm.tax) : 0;
+   // ----- Rule 37: credit off for bills unpaid after 180 days, and back
+   // ----- for bills paid since.
+   const adjustments = [
+      {
+         label: 'Less: bills unpaid after 180 days',
+         sub: 'Rule 37, Table 4(B)(2): paid back until the supplier is paid',
+         sign: '− ',
+         value: draft.itcReversed ? creditOf(draft.itcReversed) : 0,
+         ink: 'red' as const,
+      },
+      {
+         label: 'Add: paid since, claimed back',
+         sub: 'Credit reversed earlier under rule 37',
+         sign: '+ ',
+         value: draft.itcReclaimed ? creditOf(draft.itcReclaimed) : 0,
+         ink: 'blue' as const,
+      },
+   ].filter((a) => a.value > 0);
    const status = filed
       ? `Filed ${formatInstant(filed.filedAt)} (simulated), reference ${filed.reference}.`
       : `Due ${formatDate(draft.dueDate)}, ${plural(Math.max(0, draft.daysLeft), 'day')} left.`;
@@ -128,6 +146,20 @@ export default async function ReturnPage() {
                               </td>
                            </tr>
                         ) : null}
+                        {adjustments.map((a) => (
+                           <tr key={a.label}>
+                              <td>
+                                 {a.label}
+                                 <div className="row-sub">{a.sub}</div>
+                              </td>
+                              <td className="n" />
+                              <td className="n">
+                                 {a.sign}
+                                 <Money value={a.value} ink={a.ink} />
+                              </td>
+                              <td className="n" colSpan={3} />
+                           </tr>
+                        ))}
                         <tr className="total">
                            <td>Total</td>
                            <td className="n">
@@ -137,7 +169,9 @@ export default async function ReturnPage() {
                            </td>
                            <td className="n">
                               <Money
-                                 value={creditOf(draft.itcAvailable)}
+                                 value={creditOf(
+                                    draft.itcNet ?? draft.itcAvailable,
+                                 )}
                                  ink="blue"
                               />
                            </td>

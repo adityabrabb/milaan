@@ -36,6 +36,7 @@ export interface Bill {
    period: string; // return period MMYYYY
    itcAvailable: boolean; // 2B flag; register rows default to true
    reverseCharge?: boolean; // the buyer pays this bill's tax (RCM)
+   unpaid?: number; // still owed to the supplier (payables report)
 }
 
 // ----- The business whose GST work is being done.
