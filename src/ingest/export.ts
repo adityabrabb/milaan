@@ -32,7 +32,7 @@ export function toGstr2bJson(
          dt: toPortalDate(b.date),
          val: b.value,
          pos: buyerGstin.slice(0, 2),
-         rev: 'N',
+         rev: b.reverseCharge ? 'Y' : 'N',
          itcavl: b.itcAvailable ? 'Y' : 'N',
          txval: b.tax.taxable,
          igst: b.tax.igst,
@@ -62,6 +62,7 @@ export function toRegisterCsv(bills: Bill[]): string {
       SGST: b.tax.sgst,
       Cess: b.tax.cess,
       'Invoice Value': b.value,
+      'Reverse Charge': b.reverseCharge ? 'Y' : 'N',
    }));
    return `${Papa.unparse(rows)}\n`;
 }

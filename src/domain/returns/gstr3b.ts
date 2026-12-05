@@ -5,9 +5,12 @@
  * outward tax (Table 3.1), eligible credit (Table 4), the set-off and
  * the cash to pay, plus the checks that must pass before filing.
  *
- * Simplification (stated in the UI): Table 4 is built from bill-level
- * reconciliation; ITC that 2B marks unavailable is shown as ineligible
- * (4D) rather than claimed and reversed (4A then 4B).
+ * Reverse-charge bills add their tax to Table 3.1(d), paid in cash
+ * (credit cannot pay it), and their credit to Table 4A(3). Credit past
+ * the section 16(4) time limit, or that 2B marks unavailable, is shown
+ * as ineligible (4D). Simplification (stated in the UI): Table 4 is
+ * built from bill-level reconciliation, so blocked credit is shown in
+ * 4D rather than claimed and reversed (4A then 4B).
  */
 import {
    addCredit,
@@ -40,7 +43,9 @@ export interface Gstr3bDraft {
    dueDate: string;
    daysLeft: number;
    outward: OutwardSupplies; // Table 3.1(a)
-   itcAvailable: TaxCredit; // Table 4A(5)
+   inwardRcm: OutwardSupplies; // Table 3.1(d), paid in cash
+   itcAvailable: TaxCredit; // Table 4A, every head claimed
+   itcRcm: TaxCredit; // Table 4A(3), part of itcAvailable
    itcIneligible: TaxCredit; // Table 4D
    itcDeferred: number; // moves to next month, not in this return
    setOff: SetOffResult;
@@ -61,12 +66,18 @@ export function draftGstr3b(
 ): Gstr3bDraft {
    let available = zeroCredit();
    let ineligible = zeroCredit();
+   let rcm = zeroCredit();
+   let rcmTaxable = 0;
    let deferred = 0;
    for (const finding of findings) {
       available = addCredit(available, finding.claimable);
       deferred += finding.creditDeferred;
-      if (finding.kind === 'ITC_BLOCKED') {
+      if (finding.kind === 'ITC_BLOCKED' || finding.kind === 'TIME_BARRED') {
          ineligible = addCredit(ineligible, finding.portalCredit);
+      }
+      if (finding.kind === 'REVERSE_CHARGE') {
+         rcm = addCredit(rcm, finding.claimable);
+         rcmTaxable += finding.taxableValue;
       }
    }
    const result = setOff(outward.tax, available);
@@ -77,11 +88,14 @@ export function draftGstr3b(
       dueDate,
       daysLeft: daysBetween(todayIso, dueDate),
       outward,
+      inwardRcm: { taxable: roundRupees(rcmTaxable), tax: rcm },
       itcAvailable: available,
+      itcRcm: rcm,
       itcIneligible: ineligible,
       itcDeferred: roundRupees(deferred),
       setOff: result,
-      cashTotal: creditOf(result.cashPayable),
+      // ----- Reverse-charge tax is paid in cash on top of the set-off.
+      cashTotal: creditOf(result.cashPayable) + creditOf(rcm),
       checks,
       canFile: checks.every((c) => c.status !== 'block'),
    };
@@ -99,6 +113,8 @@ export function filingChecks(
    const count = (kind: Finding['kind']) =>
       findings.filter((f) => f.kind === kind).length;
    const duplicates = count('DUPLICATE_IN_BOOKS');
+   const barred = count('TIME_BARRED');
+   const rcmBills = count('REVERSE_CHARGE');
    const unbooked = count('MISSING_IN_BOOKS');
    const missing = count('MISSING_IN_2B');
    const daysLeft = daysBetween(todayIso, dueDate);
@@ -134,6 +150,28 @@ export function filingChecks(
                ? `${plural(missing, 'bill')} not yet in 2B: their credit waits.`
                : 'Every booked bill is in 2B.',
       },
+      ...(barred > 0
+         ? [
+              {
+                 id: 'time-limit',
+                 status: 'warn' as const,
+                 message:
+                    `${plural(barred, 'bill')} past the section 16(4) time ` +
+                    'limit: their credit is left out.',
+              },
+           ]
+         : []),
+      ...(rcmBills > 0
+         ? [
+              {
+                 id: 'reverse-charge',
+                 status: 'pass' as const,
+                 message:
+                    `${plural(rcmBills, 'reverse-charge bill')}: tax paid in ` +
+                    'cash (3.1(d)) and claimed back (4A(3)).',
+              },
+           ]
+         : []),
       {
          id: 'deadline',
          status: daysLeft < 0 ? 'warn' : 'pass',

@@ -139,3 +139,4 @@ body::after {
 .morning .meta { margin-left: auto; color: var(--muted); font-size: var(--fs-small); }
 .morning-copies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 860px) { .morning-copies { grid-template-columns: minmax(0, 1fr); } }
+.cell.rcm { background: var(--blue-ink); }

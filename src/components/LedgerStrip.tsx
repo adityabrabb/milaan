@@ -17,6 +17,7 @@ const GROUP_AMOUNT: Record<GroupId, (f: Finding) => number> = {
    clear: (f) => f.creditClaimable,
    books: (f) => (f.registerId ? f.creditInBooks : f.creditInPortal),
    supplier: (f) => f.creditAtRisk,
+   rcm: (f) => f.creditClaimable,
    later: (f) => f.creditDeferred,
    blocked: (f) => f.creditAtRisk,
 };

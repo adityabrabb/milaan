@@ -67,6 +67,10 @@ export const PLANTED_RATES: Record<FindingKind, number> = {
    ITC_BLOCKED: 0.03,
    DUPLICATE_IN_BOOKS: 0.03,
    MISSING_IN_BOOKS: 0.04,
+   // ----- Rules checked by their own tests and the demo month, not
+   // ----- drawn here, so the scored months stay comparable.
+   TIME_BARRED: 0,
+   REVERSE_CHARGE: 0,
 };
 
 // ----- Harmless noise per mode: re-typed invoice numbers and GSTINs,

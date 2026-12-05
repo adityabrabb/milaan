@@ -17,14 +17,17 @@ export function LeftOut({
    summary: ReconSummary;
    findings: Finding[];
 }) {
-   const blocked = findings
-      .filter((f) => f.kind === 'ITC_BLOCKED')
-      .reduce((s, f) => s + f.creditAtRisk, 0);
+   const sumOf = (kind: string) =>
+      findings
+         .filter((f) => f.kind === kind)
+         .reduce((s, f) => s + f.creditAtRisk, 0);
+   const blocked = sumOf('ITC_BLOCKED');
+   const barred = sumOf('TIME_BARRED');
    const reasons = [
       {
          label: 'Not backed by GSTR-2B',
          sub: 'Supplier has not filed, amounts differ, or booked twice',
-         value: summary.creditAtRisk - blocked,
+         value: summary.creditAtRisk - blocked - barred,
          ink: 'red' as const,
       },
       {
@@ -32,6 +35,15 @@ export function LeftOut({
          sub: 'Table 4D: the law blocks this credit',
          value: blocked,
       },
+      ...(barred > 0
+         ? [
+              {
+                 label: 'Past the time limit',
+                 sub: 'Section 16(4): a past year’s bill, claimable only until 30 Nov',
+                 value: barred,
+              },
+           ]
+         : []),
       {
          label: 'Moves to next month',
          sub: 'Filed late by the supplier; claimed when it appears',

@@ -100,6 +100,24 @@ export function classifyMissingIn2B(register: Bill): Finding {
 }
 
 /**
+ * Purpose: a reverse-charge bill in the books. Its credit does not wait
+ * on the supplier: the buyer pays the tax in cash and claims it back.
+ */
+export function classifyReverseCharge(
+   register: Bill,
+   portal: Bill | null,
+): Finding {
+   return build(register, portal, 'REVERSE_CHARGE', 'PAY_RCM', {
+      claimable: scaleCredit(register.tax, 1),
+      reasons: [
+         'Reverse charge: you pay this tax in cash (Table 3.1(d)) and ' +
+            'claim it back (Table 4A(3)).',
+         ...(portal ? ['The supplier also reported it in 2B.'] : []),
+      ],
+   });
+}
+
+/**
  * Purpose: a 2B bill the business never booked.
  */
 export function classifyMissingInBooks(portal: Bill): Finding {
@@ -155,6 +173,7 @@ function build(
       supplierName: named?.supplierName ?? anchor.supplierName,
       invoiceNo: named?.invoiceNo ?? anchor.invoiceNo,
       date: named?.date ?? anchor.date,
+      taxableValue: named?.tax.taxable ?? anchor.tax.taxable,
       creditInBooks: register ? creditOf(register.tax) : 0,
       creditInPortal: portal ? creditOf(portal.tax) : 0,
       portalCredit: portal ? scaleCredit(portal.tax, 1) : zeroCredit(),

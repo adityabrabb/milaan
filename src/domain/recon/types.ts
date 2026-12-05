@@ -19,6 +19,8 @@ export const FINDING_KINDS = [
    'MISSING_IN_BOOKS',
    'DUPLICATE_IN_BOOKS',
    'ITC_BLOCKED',
+   'TIME_BARRED',
+   'REVERSE_CHARGE',
 ] as const;
 
 export type FindingKind = (typeof FINDING_KINDS)[number];
@@ -33,7 +35,8 @@ export type ActionCode =
    | 'CHASE_SUPPLIER'
    | 'VERIFY_AND_BOOK'
    | 'REMOVE_DUPLICATE'
-   | 'DO_NOT_CLAIM';
+   | 'DO_NOT_CLAIM'
+   | 'PAY_RCM';
 
 // ----- One reconciled bill (or bill pair).
 export interface Finding {
@@ -46,6 +49,7 @@ export interface Finding {
    supplierName: string;
    invoiceNo: string;
    date: string;
+   taxableValue: number; // of the books' bill, else the 2B bill
    creditInBooks: number;
    creditInPortal: number;
    portalCredit: TaxCredit; // the 2B bill's credit by head (zero if none)

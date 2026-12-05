@@ -93,7 +93,7 @@ export async function runMonth(
    if (!checked) return record(ws, id, trigger, now, steps, null);
    const findings = log(
       await runStep('Reconcile purchase register with GSTR-2B', () =>
-         reconcile({ register, portal, nextPortal }),
+         reconcile({ register, portal, nextPortal }, today),
       ),
    );
    if (!findings) return record(ws, id, trigger, now, steps, null);

@@ -103,6 +103,9 @@ function toBill(
       tax,
       period: period ?? periodOfDate(date),
       itcAvailable: String(invoice.itcavl ?? 'Y').toUpperCase() !== 'N',
+      ...(String(invoice.rev ?? 'N').toUpperCase() === 'Y'
+         ? { reverseCharge: true }
+         : {}),
    };
 }
 

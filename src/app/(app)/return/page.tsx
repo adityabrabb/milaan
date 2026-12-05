@@ -33,6 +33,8 @@ export default async function ReturnPage() {
       return <TitleRow title="GSTR-3B" sub="No draft: the last run failed." />;
    }
    const filed = ws.filings.find((f) => f.period === draft.period);
+   // ----- Reverse-charge tax: owed on purchases, always paid in cash.
+   const rcmTax = creditOf(draft.inwardRcm.tax);
    const status = filed
       ? `Filed ${formatInstant(filed.filedAt)} (simulated), reference ${filed.reference}.`
       : `Due ${formatDate(draft.dueDate)}, ${plural(Math.max(0, draft.daysLeft), 'day')} left.`;
@@ -56,14 +58,14 @@ export default async function ReturnPage() {
             <section className="panel span-8" aria-labelledby="setoff-title">
                <header>
                   <h2 id="setoff-title">Tax, credit and cash</h2>
-                  <span className="meta">Tables 3.1(a), 4 and 6.1</span>
+                  <span className="meta">Tables 3.1(a), 3.1(d), 4 and 6.1</span>
                </header>
                <div className="table-wrap">
                   <table>
                      <thead>
                         <tr>
                            <th>Head</th>
-                           <th className="n">Tax on sales</th>
+                           <th className="n">Tax due</th>
                            <th className="n">Credit available</th>
                            <th className="n">Credit used</th>
                            <th className="n">Cash to pay</th>
@@ -100,10 +102,38 @@ export default async function ReturnPage() {
                               </td>
                            </tr>
                         ))}
+                        {rcmTax > 0 ? (
+                           <tr>
+                              <td>
+                                 Reverse charge on purchases
+                                 <div className="row-sub">
+                                    Table 3.1(d): paid in cash, claimed back in
+                                    4A(3)
+                                 </div>
+                              </td>
+                              <td className="n">
+                                 <Money value={rcmTax} />
+                              </td>
+                              <td className="n">
+                                 <span className="muted">in heads above</span>
+                              </td>
+                              <td className="n">
+                                 <Money value={0} />
+                              </td>
+                              <td className="n">
+                                 <Money value={rcmTax} />
+                              </td>
+                              <td className="n">
+                                 <Money value={0} />
+                              </td>
+                           </tr>
+                        ) : null}
                         <tr className="total">
                            <td>Total</td>
                            <td className="n">
-                              <Money value={creditOf(draft.outward.tax)} />
+                              <Money
+                                 value={creditOf(draft.outward.tax) + rcmTax}
+                              />
                            </td>
                            <td className="n">
                               <Money

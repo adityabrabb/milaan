@@ -3,7 +3,8 @@
  *
  * Purpose: a ready-to-run client for the live demo: last month's
  * purchase register and GSTR-2B from the synthetic generator (every
- * error type planted), a sales summary for the return, and demo
+ * error type planted, plus a reverse-charge bill and one past the
+ * time limit on credit), a sales summary for the return, and demo
  * supplier contacts on the reserved .test domain.
  */
 import { cleanGstin } from '@/domain/gst/gstin';
@@ -14,6 +15,7 @@ import {
    previousPeriod,
    todayInIndia,
 } from '@/domain/gst/period';
+import { ruleBills } from '@/firm/plantedRules';
 import { localProfile } from '@/firm/suppliers';
 import type { MonthInputs, SupplierProfile, Workspace } from '@/firm/types';
 import { generateMonth } from '@/synth/generate';
@@ -41,6 +43,13 @@ export function demoWorkspace(now: Date): Workspace {
       mode: 'hard',
    });
    const at = now.toISOString();
+   const rules = ruleBills(
+      period,
+      month.business.gstin.slice(0, 2),
+      todayInIndia(now),
+   );
+   month.register.push(...rules.register);
+   month.portal.push(...rules.portal);
    const inputs: MonthInputs = {
       register: month.register,
       portal: month.portal,

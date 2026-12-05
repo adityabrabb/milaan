@@ -7,7 +7,7 @@ import { isValidGstin } from '@/domain/gst/gstin';
 import { reconcile } from '@/domain/recon/reconcile';
 import { FINDING_KINDS, type FindingKind } from '@/domain/recon/types';
 import { scoreFindings } from '@/eval/score';
-import { generateMonth } from '@/synth/generate';
+import { PLANTED_RATES, generateMonth } from '@/synth/generate';
 import { Rng } from '@/synth/rng';
 
 const OPTIONS = {
@@ -54,7 +54,8 @@ describe('generateMonth', () => {
    it('plants every finding kind and labels every register bill', () => {
       const month = generateMonth(OPTIONS);
       const kinds = new Set(Object.values(month.truth).map((t) => t.kind));
-      for (const kind of FINDING_KINDS) expect(kinds.has(kind)).toBe(true);
+      const drawn = FINDING_KINDS.filter((k) => PLANTED_RATES[k] > 0);
+      for (const kind of drawn) expect(kinds.has(kind)).toBe(true);
       for (const b of month.register) expect(month.truth[b.id]).toBeDefined();
    });
 });

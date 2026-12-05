@@ -22,6 +22,8 @@ export const KIND_LABEL: Record<FindingKind, string> = {
    MISSING_IN_BOOKS: 'In 2B, not in books',
    DUPLICATE_IN_BOOKS: 'Booked twice',
    ITC_BLOCKED: 'Credit not available',
+   TIME_BARRED: 'Past the time limit',
+   REVERSE_CHARGE: 'Reverse charge: you pay, then claim',
 };
 
 // ----- Bills grouped by who has to act; the order is the strip's.
@@ -46,8 +48,17 @@ export const GROUPS = [
       label: 'Waiting on supplier',
       kinds: ['MISSING_IN_2B', 'VALUE_MISMATCH'],
    },
+   {
+      id: 'rcm',
+      label: 'Reverse charge',
+      kinds: ['REVERSE_CHARGE'],
+   },
    { id: 'later', label: 'Claim next month', kinds: ['NEXT_PERIOD'] },
-   { id: 'blocked', label: 'Not claimable', kinds: ['ITC_BLOCKED'] },
+   {
+      id: 'blocked',
+      label: 'Not claimable',
+      kinds: ['ITC_BLOCKED', 'TIME_BARRED'],
+   },
 ] as const satisfies readonly {
    id: string;
    label: string;
@@ -70,6 +81,7 @@ export const GROUP_TONE: Record<GroupId, Tone> = {
    clear: 'pos',
    books: 'ink',
    supplier: 'neg',
+   rcm: 'pos',
    later: 'neutral',
    blocked: 'warn',
 };
