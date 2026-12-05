@@ -2,8 +2,9 @@
 /**
  * Sidebar links.
  *
- * Purpose: the firm's screens, with the current one marked and the
- * count of actions waiting for the owner on the Actions item.
+ * Purpose: the three screens an owner uses every month, then the
+ * screens for a closer look and for how Milaan works, with the
+ * current one marked and the decisions waiting on "To approve".
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,22 +16,25 @@ interface NavEntry {
    icon: IconName;
 }
 
-const WORK: NavEntry[] = [
-   { href: '/', label: 'Overview', icon: 'overview' },
-   { href: '/actions', label: 'Actions', icon: 'actions' },
+const MAIN: NavEntry[] = [
+   { href: '/', label: 'Your month', icon: 'overview' },
+   { href: '/actions', label: 'To approve', icon: 'actions' },
+   { href: '/return', label: 'GSTR-3B return', icon: 'return' },
+];
+
+const CLOSER: NavEntry[] = [
    { href: '/bills', label: 'Bills', icon: 'bills' },
    { href: '/suppliers', label: 'Suppliers', icon: 'suppliers' },
-   { href: '/return', label: 'GSTR-3B', icon: 'return' },
+   { href: '/upload', label: 'Your files', icon: 'upload' },
 ];
 
 const PROOF: NavEntry[] = [
    { href: '/runs', label: 'Run log', icon: 'runs' },
    { href: '/evidence', label: 'Evidence', icon: 'evidence' },
-   { href: '/upload', label: 'Your files', icon: 'upload' },
 ];
 
 /**
- * Purpose: both nav groups.
+ * Purpose: the three nav groups.
  */
 export function NavLinks({ pending }: { pending: number }) {
    const path = usePathname();
@@ -56,9 +60,10 @@ export function NavLinks({ pending }: { pending: number }) {
    };
    return (
       <nav aria-label="Main">
-         <p className="group-label">This month</p>
-         {WORK.map(item)}
-         <p className="group-label">How it works</p>
+         {MAIN.map(item)}
+         <p className="group-label">Look closer</p>
+         {CLOSER.map(item)}
+         <p className="group-label">How Milaan works</p>
          {PROOF.map(item)}
       </nav>
    );

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
    MAX_LOOKUPS_PER_RUN,
+   REMIND_GAP_DAYS,
    runMonth,
    type PipelineDeps,
 } from '@/firm/pipeline';
@@ -104,24 +105,29 @@ describe('month loop', () => {
       );
    });
 
-   it('escalates a supplier after a follow-up is sent', async () => {
+   it('reminds a supplier only after the gap since the last message', async () => {
       const ws = demoWorkspace(NOW);
       await runMonth(ws, deps, 'test');
       const ask = pending(ws, 'SEND_FOLLOWUP');
       decide(ws, ask.id, 'approve', HUMAN, null, NOW);
       expect(ws.outbox).toHaveLength(1);
       expect(ws.outbox[0]?.delivery).toBe('simulated');
-      await runMonth(ws, deps, 'test');
       const gstin =
          ask.payload.kind === 'SEND_FOLLOWUP'
             ? ask.payload.followUp.supplierGstin
             : '';
-      const next = ws.proposals.find(
-         (p) =>
-            p.status === 'pending' &&
-            p.payload.kind === 'SEND_FOLLOWUP' &&
-            p.payload.followUp.supplierGstin === gstin,
-      );
+      const nextFor = () =>
+         ws.proposals.find(
+            (p) =>
+               p.status === 'pending' &&
+               p.payload.kind === 'SEND_FOLLOWUP' &&
+               p.payload.followUp.supplierGstin === gstin,
+         );
+      await runMonth(ws, deps, 'test', true);
+      expect(nextFor()).toBeUndefined();
+      const later = new Date(NOW.getTime() + REMIND_GAP_DAYS * 86_400_000);
+      await runMonth(ws, { ...deps, now: () => later }, 'test');
+      const next = nextFor();
       expect(
          next?.payload.kind === 'SEND_FOLLOWUP' && next.payload.followUp.stage,
       ).toBe('remind');

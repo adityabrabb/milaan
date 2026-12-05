@@ -103,6 +103,9 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
   backoff, then fall back (no contact found → manual follow-up; no
   extension found → the normal due date). A failed source never fails
   the run.
+- **Paced follow-ups.** A supplier gets at least 3 days between one
+  message and the next rung of the ladder, so a reminder never follows
+  the first ask the same day.
 - **Bounded cost.** At most 5 supplier lookups per run, largest credit
   first; profiles are reused for 30 days; the due-date check runs once a
   day.
@@ -115,8 +118,8 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
 
 | Screen | For |
 |---|---|
-| Overview | Credit claimable now, credit at risk, what moves to next month, cash to pay; every bill of the month as one cell, grouped |
-| Actions | The approval queue, with the exact message or register edit shown before approval |
+| Your month | The month as four steps (bring your files, fix your books, chase suppliers, file GSTR-3B), each with its state and one button; the step waiting on you stands out. Under it: credit claimable now, at risk, moving to next month, cash to pay, and every bill as one cell |
+| To approve | One tab per step. The next decision is open with the exact message or register edit; a decision moves on to the next one, and a finished step points to the next. Supplier messages can be approved together |
 | Bills | Every bill with its status and reason, filterable by group |
 | Suppliers | Who holds up credit, how to reach them, which step of the ladder |
 | GSTR-3B | The draft return, the set-off, the credit left out and why, and the checks before filing |
@@ -131,7 +134,7 @@ font for Devanagari messages.
 ```bash
 npm install
 npm run dev          # http://localhost:3000, opens on a demo client
-npm run check        # lint + typecheck + 96 tests
+npm run check        # lint + typecheck + 100 tests
 npm run eval         # writes eval/report.md and eval/report.json
 ```
 

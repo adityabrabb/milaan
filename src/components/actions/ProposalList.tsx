@@ -1,8 +1,9 @@
 /**
  * Proposal list.
  *
- * Purpose: the queue down the left of the Actions screen, the selected
- * one marked, each with its status and the credit it carries.
+ * Purpose: the queue down the left of the approval screen, the
+ * selected one marked, each with its status and the credit it carries.
+ * `query` keeps the step (and the decided view) when one is picked.
  */
 import Link from 'next/link';
 import { Money, Pill } from '@/components/Money';
@@ -12,11 +13,11 @@ import { PROPOSAL_LABEL, STATUS_LABEL, STATUS_TONE } from '@/lib/labels';
 export function ProposalList({
    proposals,
    selectedId,
-   show,
+   query,
 }: {
    proposals: Proposal[];
    selectedId: string | null;
-   show: string;
+   query: string;
 }) {
    if (proposals.length === 0) {
       return <p className="empty">No actions here.</p>;
@@ -27,7 +28,7 @@ export function ProposalList({
             <li key={p.id}>
                <Link
                   className="row pick"
-                  href={`/actions?show=${show}&id=${p.id}`}
+                  href={`/actions?${query}&id=${p.id}`}
                   aria-current={p.id === selectedId ? 'true' : undefined}
                >
                   <div className="row-main">

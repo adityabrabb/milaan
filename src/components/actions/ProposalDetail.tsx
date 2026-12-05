@@ -68,10 +68,13 @@ function Decision({ id }: { id: string }) {
    return (
       <form action={decideAction} className="decision">
          <input type="hidden" name="id" value={id} />
-         <div className="field">
-            <label htmlFor="note">Note (optional)</label>
-            <input className="input" id="note" name="note" maxLength={280} />
-         </div>
+         <details className="note-fold">
+            <summary>Add a note</summary>
+            <div className="field">
+               <label htmlFor="note">Note (optional)</label>
+               <input className="input" id="note" name="note" maxLength={280} />
+            </div>
+         </details>
          <div className="decision-buttons">
             <button
                className="btn"

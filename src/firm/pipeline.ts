@@ -60,6 +60,9 @@ const INTEL_FRESH_DAYS = 30;
 // run's time and the credits it spends.
 export const MAX_LOOKUPS_PER_RUN = 5;
 const MS_PER_DAY = 86_400_000;
+// ----- Days a supplier gets between one message and the next rung of
+// ----- the ladder, so a reminder never follows the ask the same day.
+export const REMIND_GAP_DAYS = 3;
 // ----- When the supplier's GSTR-1 date has passed, ask for this soon.
 const LATE_FILE_BY_DAYS = 3;
 
@@ -98,14 +101,17 @@ export async function runMonth(
       ),
    );
    const chase = planFollowUps(findings, ws.timesAsked);
-   log(await runStep('Verify suppliers', () =>
-      verifySuppliers(ws, chase, deps, now),
-   ));
-   const followUps = log(
-      await runStep('Plan supplier follow-ups', () =>
-         withMessages(ws, chase, today),
+   log(
+      await runStep('Verify suppliers', () =>
+         verifySuppliers(ws, chase, deps, now),
       ),
-   ) ?? [];
+   );
+   const followUps =
+      log(
+         await runStep('Plan supplier follow-ups', () =>
+            withMessages(ws, chase, today),
+         ),
+      ) ?? [];
    if (deps.watchDueDate) {
       const watch = deps.watchDueDate;
       log(
@@ -260,6 +266,29 @@ function withMessages(
 }
 
 /**
+ * Purpose: the follow-ups whose supplier is due a message: never
+ * messaged, or last messaged at least REMIND_GAP_DAYS ago.
+ */
+function dueForMessage(
+   ws: Workspace,
+   followUps: PlannedFollowUp[],
+   now: Date,
+): PlannedFollowUp[] {
+   const lastSent = new Map<string, number>();
+   for (const m of ws.outbox) {
+      const at = Date.parse(m.sentAt);
+      if (at > (lastSent.get(m.supplierGstin) ?? 0)) {
+         lastSent.set(m.supplierGstin, at);
+      }
+   }
+   const gap = REMIND_GAP_DAYS * MS_PER_DAY;
+   return followUps.filter((f) => {
+      const at = lastSent.get(f.supplierGstin);
+      return at === undefined || now.getTime() - at >= gap;
+   });
+}
+
+/**
  * Purpose: build and queue the run's proposals; returns their ids.
  */
 function propose(
@@ -272,7 +301,7 @@ function propose(
 ): string[] {
    const drafts = buildProposals({
       period: ws.period,
-      followUps,
+      followUps: dueForMessage(ws, followUps, now),
       corrections: planCorrections(
          findings,
          ws.inputs.register,
@@ -282,9 +311,7 @@ function propose(
       suppliers: ws.suppliers,
    });
    const filed = ws.filings.some((f) => f.period === ws.period);
-   const open = filed
-      ? drafts.filter((d) => d.kind !== 'FILE_GSTR3B')
-      : drafts;
+   const open = filed ? drafts.filter((d) => d.kind !== 'FILE_GSTR3B') : drafts;
    const result = enqueue(ws, open, {
       runId: id,
       proposedBy: 'pipeline',

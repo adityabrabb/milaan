@@ -3,14 +3,17 @@
  * Server actions.
  *
  * Purpose: everything a person can do from the screens: run the month
- * again, approve or reject an action, and reset the demo. Each one
- * validates its input, goes through the serialised store, and
- * refreshes the screens.
+ * again, approve or reject an action (one, or every message of a
+ * step), and reset the demo. Each one validates its input, goes
+ * through the serialised store, refreshes the screens, and moves the
+ * owner on to the next decision of the same step.
  */
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { runMonth } from '@/firm/pipeline';
 import { decide } from '@/firm/queue';
+import type { ProposalKind } from '@/firm/types';
+import { STEP_IDS, STEP_KINDS, asStepId, pendingFor } from '@/lib/journey';
 import { pipelineDeps } from '@/server/firm';
 import { resetWorkspace, updateWorkspace } from '@/server/store';
 
@@ -26,7 +29,15 @@ export async function checkAgain(): Promise<void> {
 }
 
 /**
- * Purpose: approve or reject one action from the Actions screen.
+ * Purpose: the journey step an action belongs to.
+ */
+function stepOf(kind: ProposalKind): string {
+   return STEP_IDS.find((id) => STEP_KINDS[id].includes(kind)) ?? 'books';
+}
+
+/**
+ * Purpose: approve or reject one action, then show the next one
+ * waiting in the same step, with a line on what was just done.
  */
 export async function decideAction(form: FormData): Promise<void> {
    const id = String(form.get('id') ?? '');
@@ -35,12 +46,33 @@ export async function decideAction(form: FormData): Promise<void> {
    if (decision !== 'approve' && decision !== 'reject') {
       throw new Error('Unknown decision.');
    }
-   const note = String(form.get('note') ?? '').trim().slice(0, MAX_NOTE);
-   await updateWorkspace((ws) =>
+   const note = String(form.get('note') ?? '')
+      .trim()
+      .slice(0, MAX_NOTE);
+   const done = await updateWorkspace((ws) =>
       decide(ws, id, decision, OWNER, note || null, new Date()),
    );
    revalidatePath('/', 'layout');
-   redirect(`/actions?id=${id}`);
+   redirect(`/actions?step=${stepOf(done.kind)}&done=${id}`);
+}
+
+/**
+ * Purpose: approve every message waiting in the suppliers step at
+ * once. Each one is still decided by the owner and executed singly.
+ */
+export async function approveAllMessages(form: FormData): Promise<void> {
+   const step = asStepId(String(form.get('step') ?? ''));
+   if (step !== 'suppliers') throw new Error('Only messages go in bulk.');
+   const count = await updateWorkspace((ws) => {
+      const now = new Date();
+      const waiting = pendingFor(ws, step);
+      for (const p of waiting) {
+         decide(ws, p.id, 'approve', OWNER, 'Approved with the rest.', now);
+      }
+      return waiting.length;
+   });
+   revalidatePath('/', 'layout');
+   redirect(`/actions?step=${step}&sent=${count}`);
 }
 
 /**
