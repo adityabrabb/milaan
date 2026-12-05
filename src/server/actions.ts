@@ -12,6 +12,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { runMonth } from '@/firm/pipeline';
 import { decide } from '@/firm/queue';
+import { undoBookChange } from '@/firm/undo';
 import type { ProposalKind } from '@/firm/types';
 import { STEP_IDS, STEP_KINDS, asStepId, pendingFor } from '@/lib/journey';
 import { pipelineDeps } from '@/server/firm';
@@ -55,6 +56,23 @@ export async function decideAction(form: FormData): Promise<void> {
    );
    revalidatePath('/', 'layout');
    redirect(`/actions?step=${stepOf(done.kind)}&done=${id}`);
+}
+
+/**
+ * Purpose: take back an approved book change, then re-check the month
+ * so the fix waits for a yes again.
+ */
+export async function undoAction(form: FormData): Promise<void> {
+   const id = String(form.get('id') ?? '');
+   if (!/^A-[0-9a-f]+$/.test(id)) throw new Error('Unknown action.');
+   const done = await updateActive(async (ws) => {
+      const now = new Date();
+      const proposal = undoBookChange(ws, id, OWNER, now);
+      await runMonth(ws, { ...pipelineDeps(), now: () => now }, 'owner', true);
+      return proposal;
+   });
+   revalidatePath('/', 'layout');
+   redirect(`/actions?step=${stepOf(done.kind)}&show=done&id=${id}`);
 }
 
 /**

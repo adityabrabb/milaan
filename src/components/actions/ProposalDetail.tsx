@@ -6,7 +6,7 @@
  * decision once made.
  */
 import Link from 'next/link';
-import { decideAction } from '@/server/actions';
+import { decideAction, undoAction } from '@/server/actions';
 import { CorrectionTable } from '@/components/actions/CorrectionTable';
 import { FollowUpPreview } from '@/components/actions/FollowUpPreview';
 import { Note, Stamp, type StampTone } from '@/components/Hand';
@@ -26,6 +26,17 @@ const STAMP: Record<string, { text: string; tone: StampTone }> = {
    failed: { text: 'Failed', tone: 'red' },
    superseded: { text: 'Replaced', tone: 'ink' },
 };
+
+/**
+ * Purpose: whether an applied change can still be taken back.
+ */
+function canUndo(p: Proposal): boolean {
+   return (
+      p.status === 'executed' &&
+      !p.undoneAt &&
+      (p.kind === 'FIX_BOOKS' || p.kind === 'BOOK_FROM_2B')
+   );
+}
 
 /**
  * Purpose: the body that shows what the action does.
@@ -131,6 +142,9 @@ export function ProposalDetail({ proposal }: { proposal: Proposal }) {
                   ? `, ${formatInstant(proposal.decidedAt)}`
                   : ''}
                . {proposal.result ?? proposal.note ?? ''}
+               {proposal.undoneAt
+                  ? ` (undone ${formatInstant(proposal.undoneAt)})`
+                  : ''}
                {proposal.status === 'executed' &&
                proposal.payload.kind === 'SEND_FOLLOWUP' ? (
                   <>
@@ -144,6 +158,18 @@ export function ProposalDetail({ proposal }: { proposal: Proposal }) {
                ) : null}
             </p>
          )}
+         {canUndo(proposal) ? (
+            <form action={undoAction} className="undo-form">
+               <input type="hidden" name="id" value={proposal.id} />
+               <button className="btn" type="submit">
+                  Undo this change
+               </button>
+               <span className="muted">
+                  Puts your books back as they were; the fix waits for a yes
+                  again.
+               </span>
+            </form>
+         ) : null}
          <Body proposal={proposal} />
          <p className="meta">
             {PROPOSAL_LABEL[proposal.kind]} proposed by {proposal.proposedBy},{' '}

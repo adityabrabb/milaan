@@ -142,6 +142,7 @@ export interface Proposal {
    decidedBy: string | null;
    note: string | null;
    result: string | null;
+   undoneAt?: string | null; // a book change the owner took back
 }
 
 export interface OutboxMessage {

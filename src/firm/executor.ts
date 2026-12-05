@@ -32,7 +32,7 @@ export function execute(
    now: Date,
 ): ExecuteOutcome {
    const done = ws.proposals.find(
-      (p) => p.key === proposal.key && p.status === 'executed',
+      (p) => p.key === proposal.key && p.status === 'executed' && !p.undoneAt,
    );
    if (done && done.id !== proposal.id) {
       return { ok: true, message: `Already done by ${done.id}; skipped.` };

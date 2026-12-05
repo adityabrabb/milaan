@@ -130,3 +130,4 @@ body::after {
 .reply-effect { margin: 0; font-weight: 600; }
 .reply-actions { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
 @media (max-width: 760px) { .reply-form { grid-template-columns: minmax(0, 1fr); } }
+.undo-form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
