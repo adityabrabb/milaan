@@ -11,6 +11,7 @@ import { CreditStrip } from '@/components/CreditStrip';
 import { Stamp } from '@/components/Hand';
 import { JourneySteps } from '@/components/JourneySteps';
 import { LedgerStrip } from '@/components/LedgerStrip';
+import { MorningNote } from '@/components/MorningNote';
 import { TitleRow } from '@/components/TitleRow';
 import { formatRupees } from '@/domain/gst/format';
 import { periodLabel } from '@/domain/gst/period';
@@ -25,7 +26,7 @@ export default async function MonthPage({
    searchParams: Promise<{ welcome?: string }>;
 }) {
    const { welcome } = await searchParams;
-   const { ws, run } = await getFirm();
+   const { ws, run, today } = await getFirm();
    const { summary, draft } = run;
    const code = welcome ? (await activeClient())?.code : null;
    const card = code ? <CodeCard code={code} /> : null;
@@ -86,6 +87,9 @@ export default async function MonthPage({
                   draft={draft}
                   period={ws.period}
                />
+            </div>
+            <div className="span-12">
+               <MorningNote ws={ws} run={run} today={today} />
             </div>
             <div className="span-12">
                <LedgerStrip findings={run.findings} />

@@ -4,10 +4,12 @@
  * Purpose: run every client's month once a day without anyone opening
  * the app, with the outside sources on, so new 2B filings, found
  * contacts, due-date notices and reminders that fall due turn into
- * fresh work waiting for the owner. The server starts this itself; an
- * outside scheduler can also call /api/run.
+ * fresh work waiting for the owner, who gets a short morning note.
+ * The server starts this itself; an outside scheduler can also call
+ * /api/run.
  */
 import { todayInIndia } from '@/domain/gst/period';
+import { keepNote, ownerNote } from '@/firm/ownerNote';
 import { runMonth } from '@/firm/pipeline';
 import { listClients } from '@/server/clients';
 import { pipelineDeps } from '@/server/firm';
@@ -62,10 +64,12 @@ export async function runEveryClient(onlyOnce: boolean): Promise<ClientRun[]> {
             });
             continue;
          }
-         const run = await updateWorkspace(
-            (ws) => runMonth(ws, pipelineDeps(), TRIGGER, true),
-            client,
-         );
+         const run = await updateWorkspace(async (ws) => {
+            const now = new Date();
+            const done = await runMonth(ws, pipelineDeps(), TRIGGER, true);
+            if (done.summary) keepNote(ws, ownerNote(ws, done, now, today));
+            return done;
+         }, client);
          results.push({
             client,
             status: run.status,

@@ -28,6 +28,14 @@ const STAMP: Record<string, { text: string; tone: StampTone }> = {
 };
 
 /**
+ * Purpose: the stamp a decided action carries.
+ */
+function stampOf(p: Proposal): { text: string; tone: StampTone } {
+   if (p.undoneAt) return { text: 'Undone', tone: 'ink' };
+   return STAMP[p.status] ?? { text: p.status, tone: 'ink' };
+}
+
+/**
  * Purpose: whether an applied change can still be taken back.
  */
 function canUndo(p: Proposal): boolean {
@@ -127,8 +135,8 @@ export function ProposalDetail({ proposal }: { proposal: Proposal }) {
             {proposal.status === 'pending' ? (
                <Note>needs your yes</Note>
             ) : (
-               <Stamp tone={STAMP[proposal.status]?.tone}>
-                  {STAMP[proposal.status]?.text} · मिलान
+               <Stamp tone={stampOf(proposal).tone}>
+                  {stampOf(proposal).text} · मिलान
                </Stamp>
             )}
          </header>

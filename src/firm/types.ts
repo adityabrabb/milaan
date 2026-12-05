@@ -9,6 +9,7 @@
 import type { FollowUp } from '@/domain/chase/followups';
 import type { FollowUpMessage } from '@/domain/chase/messages';
 import type { ReplyReading } from '@/domain/chase/replies';
+import type { OwnerNote } from '@/firm/ownerNote';
 import type { Bill, Business } from '@/domain/gst/types';
 import type { ReconSummary } from '@/domain/recon/summary';
 import type { Finding } from '@/domain/recon/types';
@@ -211,4 +212,5 @@ export interface Workspace {
    // company's contact details.
    syntheticGstins?: string[];
    replies?: SupplierReply[]; // newest first
+   ownerNotes?: OwnerNote[]; // the morning notes sent, newest first
 }

@@ -131,3 +131,11 @@ body::after {
 .reply-actions { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
 @media (max-width: 760px) { .reply-form { grid-template-columns: minmax(0, 1fr); } }
 .undo-form { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+/* ----- the owner's morning note */
+.morning { padding: 18px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.morning header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.morning h2 { margin: 0; font-size: 18px; }
+.morning .meta { margin-left: auto; color: var(--muted); font-size: var(--fs-small); }
+.morning-copies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .morning-copies { grid-template-columns: minmax(0, 1fr); } }
