@@ -193,9 +193,15 @@ export default async function ReturnPage() {
                   </table>
                </div>
                <p className="table-foot">
-                  Taxable sales <Money value={draft.outward.taxable} />. Credit
-                  is set off in the legal order: IGST first; CGST and SGST never
-                  pay each other.
+                  Taxable sales <Money value={draft.outward.taxable} />
+                  {ws.inputs.sales?.length ? (
+                     <>
+                        , from the same invoices as your{' '}
+                        <Link href="/sales">GSTR-1</Link>
+                     </>
+                  ) : null}
+                  . Credit is set off in the legal order: IGST first; CGST and
+                  SGST never pay each other.
                </p>
             </section>
             <section className="panel span-4" aria-labelledby="checks-title">

@@ -17,6 +17,7 @@ const SAMPLES = [
    ['purchase-register.csv', 'Purchase register (Tally layout)'],
    ['gstr2b.json', 'GSTR-2B, this month (portal JSON)'],
    ['gstr2b-next-month.json', 'GSTR-2B, next month'],
+   ['sales-register.csv', 'Sales register (for GSTR-1)'],
    ['unpaid-bills.csv', 'Unpaid bills (outstanding payables)'],
 ] as const;
 
@@ -105,6 +106,22 @@ export default async function UploadPage({
                         />
                         <span className="hint">
                            Finds bills your suppliers filed late.
+                        </span>
+                     </div>
+                     <div className="field">
+                        <label htmlFor="sales">
+                           Sales register (CSV, optional)
+                        </label>
+                        <input
+                           className="input"
+                           id="sales"
+                           name="sales"
+                           type="file"
+                           accept=".csv,text/csv"
+                        />
+                        <span className="hint">
+                           Builds GSTR-1 and the tax on sales in GSTR-3B. Leave
+                           the buyer GSTIN blank for cash sales.
                         </span>
                      </div>
                      <div className="field">

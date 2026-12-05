@@ -20,6 +20,7 @@ const MAIN: NavEntry[] = [
    { href: '/', label: 'Your month', icon: 'overview' },
    { href: '/actions', label: 'To approve', icon: 'actions' },
    { href: '/return', label: 'GSTR-3B return', icon: 'return' },
+   { href: '/sales', label: 'GSTR-1 sales', icon: 'sales' },
 ];
 
 const CLOSER: NavEntry[] = [

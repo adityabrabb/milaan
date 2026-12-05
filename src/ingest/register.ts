@@ -168,7 +168,7 @@ function squash(header: string): string {
  * Purpose: a rupee amount from text ("1,18,000.50", "₹ 900", "" -> 0),
  * or null when it is not a number.
  */
-function amount(text: string): number | null {
+export function amount(text: string): number | null {
    const cleaned = text.replace(/[₹,\s]/g, '').replace(/^Rs\.?/i, '');
    if (cleaned === '' || cleaned === '-') return 0;
    const n = Number(cleaned);

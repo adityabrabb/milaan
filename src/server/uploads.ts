@@ -13,6 +13,7 @@ import { roundRupees } from '@/domain/gst/money';
 import { parseGstr2b } from '@/ingest/gstr2b';
 import { billFromReading } from '@/ingest/photo';
 import { parseRegisterCsv } from '@/ingest/register';
+import { parseSalesCsv } from '@/ingest/sales';
 import { readBill } from '@/integrations/gemini';
 import { replaceInputs, type NewInputs } from '@/firm/inputs';
 import type { InputSource } from '@/firm/types';
@@ -66,6 +67,26 @@ async function readFiles(form: FormData): Promise<NewInputs> {
       next.register = parsed.bills;
       next.sources.push(
          source('register', register.name, parsed.bills.length, notes),
+      );
+   }
+   const salesFile = await fileText(form, 'sales');
+   if (salesFile) {
+      // ----- Sales with no place of supply get the shop's own state
+      // ----- once the workspace is open (see uploadFiles).
+      const parsed = parseSalesCsv(await salesFile.text(), '');
+      if (parsed.sales.length === 0) {
+         throw new Error(
+            `${salesFile.name}: ${parsed.errors[0]?.message ?? 'no sales found.'}`,
+         );
+      }
+      next.sales = parsed.sales;
+      next.sources.push(
+         source(
+            'sales',
+            salesFile.name,
+            parsed.sales.length,
+            parsed.errors.map((e) => `Row ${e.row}: ${e.message}`),
+         ),
       );
    }
    const payables = await fileText(form, 'payables');
@@ -127,6 +148,9 @@ export async function uploadFiles(form: FormData): Promise<void> {
                   `${ws.business.gstin}. Download your own from the GST portal.`,
             );
          }
+         for (const sale of next.sales ?? []) {
+            if (!sale.pos) sale.pos = ws.business.gstin.slice(0, 2);
+         }
          replaceInputs(ws, next, new Date());
       });
       message = `Imported ${next.sources.map((s) => s.name).join(', ')}.`;
@@ -166,7 +190,11 @@ export async function saveSales(form: FormData): Promise<void> {
    await updateActive((ws) =>
       replaceInputs(
          ws,
-         { outward, sources: [source('sales', 'Sales summary', 1, [])] },
+         {
+            outward,
+            sales: null,
+            sources: [source('sales', 'Sales summary', 1, [])],
+         },
          new Date(),
       ),
    );

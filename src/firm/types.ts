@@ -10,6 +10,7 @@ import type { FollowUp } from '@/domain/chase/followups';
 import type { FollowUpMessage } from '@/domain/chase/messages';
 import type { ReplyReading } from '@/domain/chase/replies';
 import type { OwnerNote } from '@/firm/ownerNote';
+import type { Sale } from '@/domain/returns/gstr1';
 import type { Reversal } from '@/domain/returns/rule37';
 import type { Bill, Business } from '@/domain/gst/types';
 import type { ReconSummary } from '@/domain/recon/summary';
@@ -38,6 +39,7 @@ export interface MonthInputs {
    nextPortal: Bill[];
    outward: OutwardSupplies;
    payables?: Bill[] | null; // bills still owed to suppliers (rule 37)
+   sales?: Sale[] | null; // the sales register, for GSTR-1 and 3.1(a)
    sources: InputSource[];
 }
 

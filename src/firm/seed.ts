@@ -4,7 +4,7 @@
  * Purpose: a ready-to-run client for the live demo: last month's
  * purchase register and GSTR-2B from the synthetic generator (every
  * error type planted, plus a reverse-charge bill and one past the
- * time limit on credit), a sales summary for the return, and demo
+ * time limit on credit), a month of sales invoices for GSTR-1, and demo
  * supplier contacts on the reserved .test domain.
  */
 import { cleanGstin } from '@/domain/gst/gstin';
@@ -15,6 +15,8 @@ import {
    previousPeriod,
    todayInIndia,
 } from '@/domain/gst/period';
+import { outwardOf } from '@/domain/returns/gstr1';
+import { demoSales } from '@/firm/demoSales';
 import { demoPayables, ruleBills } from '@/firm/plantedRules';
 import { localProfile } from '@/firm/suppliers';
 import type { MonthInputs, SupplierProfile, Workspace } from '@/firm/types';
@@ -50,6 +52,8 @@ export function demoWorkspace(now: Date): Workspace {
    );
    month.register.push(...rules.register);
    month.portal.push(...rules.portal);
+   const state = month.business.gstin.slice(0, 2);
+   const sales = demoSales(period, state, salesFor(month.register));
    const owed = demoPayables(
       month.register,
       period,
@@ -59,7 +63,8 @@ export function demoWorkspace(now: Date): Workspace {
       register: month.register,
       portal: month.portal,
       nextPortal: month.nextPortal,
-      outward: salesFor(month.register),
+      outward: outwardOf(sales),
+      sales,
       payables: owed.payables,
       sources: [
          {

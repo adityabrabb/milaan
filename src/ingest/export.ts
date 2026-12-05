@@ -7,6 +7,7 @@
  */
 import Papa from 'papaparse';
 import type { Bill } from '@/domain/gst/types';
+import type { Sale } from '@/domain/returns/gstr1';
 import { toPortalDate } from '@/ingest/dates';
 
 /**
@@ -45,6 +46,26 @@ export function toGstr2bJson(
       data: { gstin: buyerGstin, rtnprd: period, docdata: { b2b } },
    };
    return `${JSON.stringify(doc, null, 2)}\n`;
+}
+
+/**
+ * Purpose: sales register CSV, as a billing app exports it.
+ */
+export function toSalesCsv(sales: Sale[]): string {
+   const rows = sales.map((s) => ({
+      'Invoice No': s.invoiceNo,
+      'Invoice Date': toPortalDate(s.date),
+      'Customer Name': s.buyerName,
+      'Customer GSTIN': s.buyerGstin,
+      'Place of Supply': s.pos,
+      'Taxable Value': s.tax.taxable,
+      IGST: s.tax.igst,
+      CGST: s.tax.cgst,
+      SGST: s.tax.sgst,
+      Cess: s.tax.cess,
+      'Invoice Value': s.value,
+   }));
+   return `${Papa.unparse(rows)}\n`;
 }
 
 /**
