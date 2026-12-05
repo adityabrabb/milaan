@@ -1,52 +1,56 @@
 /* Design tokens.
-   Purpose: the ledger look in one place. The ground is a ledger's
-   blue-grey; the chrome is ink; the only hues are the two inks of an
-   Indian account book: blue for credit you can claim, red for credit
-   at risk. Nothing else carries colour. */
+   Purpose: the bahi-khata look in one place. The ground is the paper
+   of an Indian account book; the binding is its red cloth; the chrome
+   is ink; the only hues on data are the book's two inks: blue for
+   credit you can claim, red for credit at risk. */
 :root {
-   --ground: #f2f4f7;
-   --surface: #ffffff;
-   --raised: #eceff3;
-   --active: #e3e7ed;
-   --border: #e1e5ea;
-   --rule: #edf0f3;
-   --control: #cdd3db;
+   --ground: #f3eee3;
+   --surface: #fffcf5;
+   --raised: #ece5d6;
+   --active: #e5dcc8;
+   --border: #ddd3bf;
+   --rule: #ebe3d3;
+   --control: #c9bea8;
    --text: #0a0a0a;
-   --muted: #565d69;
-   --faint: #5f6672;
+   --muted: #5b5548;
+   --faint: #655e50;
    --primary: #141414;
    --primary-ink: #ffffff;
 
    /* the two inks */
    --blue-ink: #1d5fbf;
    --red-ink: #c4242a;
-   --clear-cell: #c9ced6;
+   --cloth: #b3161d;
+   --cloth-ink: #f3eee3;
+   --ruled: #e6dcc8;
+   --clear-cell: #d3c9b4;
    --books-cell: #141414;
 
-   --positive: #247b50;
+   --positive: var(--blue-ink);
    --negative: var(--red-ink);
-   --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
-   --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
-   --pill-warning-bg: #fffbeb; --pill-warning-ink: #92400e;
-   --pill-neutral-bg: #eceff3; --pill-neutral-ink: #3d434d;
+   --pill-positive-bg: #e3ebf7; --pill-positive-ink: #123d7d;
+   --pill-negative-bg: #f8e1dc; --pill-negative-ink: #831c1e;
+   --pill-warning-bg: #efe4c8; --pill-warning-ink: #4a3b14;
+   --pill-neutral-bg: #ebe4d5; --pill-neutral-ink: #3f3a30;
    --pill-ink-bg: #141414; --pill-ink-ink: #ffffff;
-   --pill-blue-bg: #e7effb; --pill-blue-ink: #123d7d;
+   --pill-blue-bg: #e3ebf7; --pill-blue-ink: #123d7d;
 
    --font: var(--font-anek), var(--font-anek-deva), system-ui, sans-serif;
    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-   --fs-title: 24px;
+   --fs-title: 30px;
    --fs-section: 16px;
-   --fs-kpi: 24px;
-   --fs-lead: 34px;
+   --fs-kpi: 26px;
+   --fs-lead: 42px;
    --fs-body: 15px;
    --fs-small: 13px;
+   --wide: "wdth" 112;
 
    --sidebar-width: 240px;
    --pad: 32px;
    --gap: 12px;
    --card-pad: 20px;
-   --radius-card: 8px;
-   --radius-control: 6px;
+   --radius-card: 4px;
+   --radius-control: 4px;
    --control-height: 36px;
    --row-height: 44px;
    --nav-row: 32px;

@@ -9,7 +9,7 @@ import type { Metadata, Viewport } from 'next';
 import { Anek_Devanagari, Anek_Latin } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/Icons';
-import { Mark } from '@/components/Mark';
+import { Tick } from '@/components/Mark';
 import { NavLinks } from '@/components/NavLinks';
 import { periodLabel } from '@/domain/gst/period';
 import { getFirm } from '@/server/view';
@@ -19,12 +19,12 @@ import './styles/parts.css';
 
 const anek = Anek_Latin({
    subsets: ['latin'],
-   weight: ['400', '500', '600', '700'],
+   axes: ['wdth'],
    variable: '--font-anek',
 });
 const anekDeva = Anek_Devanagari({
    subsets: ['devanagari'],
-   weight: ['400', '500'],
+   axes: ['wdth'],
    variable: '--font-anek-deva',
 });
 
@@ -53,8 +53,11 @@ export default async function RootLayout({
             </a>
             <div className="topbar">
                <span className="brand">
-                  <Mark size={24} />
-                  <span className="brand-name">Milaan</span>
+                  <span className="brand-name" lang="hi">
+                     मिलान
+                  </span>
+                  <Tick />
+                  <span className="visually-hidden">Milaan</span>
                </span>
                <a
                   className="btn menu-toggle"
@@ -66,13 +69,13 @@ export default async function RootLayout({
             </div>
             <div className="app">
                <aside className="sidebar" id="nav" aria-label="Milaan">
-                  <div className="brand">
-                     <Mark />
-                     <div>
-                        <div className="brand-name">Milaan</div>
-                        <div className="brand-deva" lang="hi">
-                           मिलान · the AI GST firm
-                        </div>
+                  <div className="binding">
+                     <div className="binding-word" lang="hi">
+                        मिलान
+                     </div>
+                     <Tick />
+                     <div className="binding-line">
+                        Milaan · the AI GST firm
                      </div>
                   </div>
                   <div className="client">
