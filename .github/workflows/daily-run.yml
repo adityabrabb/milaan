@@ -1,0 +1,21 @@
+# The firm's daily run, for hosts that sleep when idle (free tiers).
+# The server also runs each morning on its own while awake; this call
+# wakes it and runs every client's month. Set two repository secrets:
+# MILAAN_URL (the live address) and CRON_SECRET (same as the server's).
+name: Daily run
+on:
+  schedule:
+    - cron: "30 1 * * *" # 07:00 India time
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run every client's month
+        env:
+          MILAAN_URL: ${{ secrets.MILAAN_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$MILAAN_URL" ]; then echo "MILAAN_URL not set"; exit 0; fi
+          curl --fail --silent --show-error --max-time 240 \
+            -X POST -H "x-cron-secret: $CRON_SECRET" "$MILAAN_URL/api/run"

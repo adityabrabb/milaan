@@ -13,6 +13,7 @@ const OTHER = '07AAAFR5678L1ZO';
 
 let clients: typeof import('@/server/clients');
 let store: typeof import('@/server/store');
+let daily: typeof import('@/server/daily');
 let dataDir = '';
 
 beforeAll(async () => {
@@ -20,6 +21,7 @@ beforeAll(async () => {
    process.env.MILAAN_DATA_DIR = dataDir;
    clients = await import('@/server/clients');
    store = await import('@/server/store');
+   daily = await import('@/server/daily');
 });
 
 describe('clients', () => {
@@ -72,5 +74,13 @@ describe('clients', () => {
       await expect(store.loadWorkspace('../clients')).rejects.toThrow(
          'Unknown client',
       );
+   });
+
+   it('runs every client once a day on its own', async () => {
+      const first = await daily.runEveryClient(true);
+      expect(first.map((r) => r.status)).toEqual(['ok', 'failed', 'ok']);
+      expect(first[1]?.note).toContain('No purchase register');
+      const again = await daily.runEveryClient(true);
+      expect(again.every((r) => r.status === 'skipped')).toBe(true);
    });
 });

@@ -1,15 +1,13 @@
 /**
  * Scheduled run.
  *
- * Purpose: the firm's daily heartbeat. A scheduler (Render cron, GitHub
- * Actions) POSTs here with the shared secret; the month is re-run with
- * the outside sources on, so new 2B filings, found contacts and due-date
- * notices turn into fresh proposals without anyone opening the app.
+ * Purpose: run every client's month on demand. The server already runs
+ * them each morning on its own (see server/daily.ts); an outside
+ * scheduler (Render cron, GitHub Actions) can also POST here with the
+ * shared secret, for hosts that put the server to sleep.
  */
 import { timingSafeEqual } from 'node:crypto';
-import { runMonth } from '@/firm/pipeline';
-import { pipelineDeps } from '@/server/firm';
-import { updateWorkspace } from '@/server/store';
+import { runEveryClient } from '@/server/daily';
 
 /**
  * Purpose: constant-time comparison of the presented secret.
@@ -25,13 +23,5 @@ export async function POST(request: Request): Promise<Response> {
    if (!authorised(request)) {
       return Response.json({ error: 'unauthorised' }, { status: 401 });
    }
-   const run = await updateWorkspace((ws) =>
-      runMonth(ws, pipelineDeps(), 'schedule', true),
-   );
-   return Response.json({
-      run: run.id,
-      status: run.status,
-      steps: run.steps.map((s) => ({ name: s.name, status: s.status })),
-      newActions: run.proposalIds.length,
-   });
+   return Response.json({ clients: await runEveryClient(false) });
 }
