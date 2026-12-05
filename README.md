@@ -40,7 +40,9 @@ one step of it. Milaan covers the full monthly cycle:
 | Work a firm is paid for (bookkeeping, tax filing, compliance) | GSTR-2B reconciliation, book corrections, supplier follow-ups, the GSTR-3B draft with legal set-off |
 | Agents that act, not chat | Proposes concrete actions: register edits, follow-up messages in English and Hindi, the filing |
 | A human where it matters | Every outward or risky action waits in an approval queue; approval is human-only, by code |
-| Runs on its own | A daily scheduled run (`POST /api/run`) re-checks the month, finds newly filed bills and moves follow-ups up the ladder |
+| A firm with clients | A business registers with its name and GSTIN (checked by its check digit) and gets an access code; each client's books are kept in their own file, and an accountant sees every client they serve on their own device |
+| Runs on its own | The server runs every client's month each morning by itself (`src/server/daily.ts`), finds newly filed bills and moves follow-ups up the ladder; a free GitHub Actions schedule wakes hosts that sleep |
+| Hears back | When a supplier replies ("will file by the 10th", "already filed", "not our bill"), Gemini reads it in English, Hindi or Hinglish, and the reminders wait, re-check or stop to match |
 | Works with other agents | An MCP server gives any agent read access and a re-check, but no approve tool |
 
 ## How it works
@@ -65,10 +67,14 @@ one step of it. Milaan covers the full monthly cycle:
 | Approve | Queue with idempotency keys; a newer proposal for the same target supersedes the old one | Real |
 | File | Returns a `SIM-` reference | Simulated (real filing needs a GST Suvidha Provider licence) |
 
-**Where AI is used, and where it is not.** The model reads bill photos
-and searches the web. Every number it returns is checked before it
-counts: the GSTIN checksum, and taxable value plus tax adding up to the
-total. Matching, tax maths and the messages sent to real people are
+**Where AI is used, and where it is not.** The model reads bill photos,
+reads what suppliers write back, and searches the web. Everything it
+returns is checked before it counts: the GSTIN checksum and taxable
+value plus tax adding up to the total for a bill; for a reply, one of
+four intents, a real date within 60 days, and only invoices that were
+asked about. A reply can only delay or stop a reminder; it never sends,
+books or files anything. Without a key, or when Gemini fails, rules
+read the reply instead. Matching, tax maths and the messages sent to real people are
 deterministic code. No model decides how much credit to claim.
 
 ## Evidence
@@ -105,7 +111,14 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
   the run.
 - **Paced follow-ups.** A supplier gets at least 3 days between one
   message and the next rung of the ladder, so a reminder never follows
-  the first ask the same day.
+  the first ask the same day. A reply paces it further: no reminder
+  before a promised date, a 3-day re-check after "already filed", none
+  at all during a dispute until the owner decides.
+- **Clients kept apart.** Each client has its own file and its own
+  write queue; client ids are made by the server and checked before
+  any file is opened. Access codes are 60-bit random, stored only as a
+  hash. A registered client cannot load a GSTR-2B made out to another
+  GSTIN.
 - **Bounded cost.** At most 5 supplier lookups per run, largest credit
   first; profiles are reused for 30 days; the due-date check runs once a
   day.
@@ -118,10 +131,11 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
 
 | Screen | For |
 |---|---|
+| Welcome | Register a business (name and GSTIN, then your own files or sample bills), sign in with an access code, reopen the clients this device knows, or open the demo shop with no sign-up |
 | Your month | The month as four steps (bring your files, fix your books, chase suppliers, file GSTR-3B), each with its state and one button; the step waiting on you stands out. Under it: credit claimable now, at risk, moving to next month, cash to pay, and every bill as one cell |
 | To approve | One tab per step. The next decision is open with the exact message or register edit; a decision moves on to the next one, and a finished step points to the next. Supplier messages can be approved together |
 | Bills | Every bill with its status and reason, filterable by group |
-| Suppliers | Who holds up credit, how to reach them, which step of the ladder |
+| Suppliers | Supplier replies (paste what they wrote, or tap a sample), each read and stamped with what Milaan will do; who holds up credit, how to reach them, which step of the ladder |
 | GSTR-3B | The draft return, the set-off, the credit left out and why, and the checks before filing |
 | Run log · Evidence · Your files | Each run step by step; the eval; uploads and samples |
 
@@ -133,8 +147,8 @@ font for Devanagari messages.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, opens on a demo client
-npm run check        # lint + typecheck + 100 tests
+npm run dev          # http://localhost:3000: register, or open the demo shop
+npm run check        # lint + typecheck + 113 tests
 npm run eval         # writes eval/report.md and eval/report.json
 ```
 
@@ -164,7 +178,16 @@ Tools: `month_summary`, `list_bills`, `list_actions`, `gstr3b_draft`,
 `check_again`. `npx tsx scripts/mcp-smoke.ts` starts it and calls each
 read tool.
 
-**Scheduled run.** `POST /api/run` with header `x-cron-secret`, daily.
+**Daily run.** The server runs every client's month once a day after
+07:00 India time on its own. `POST /api/run` with header
+`x-cron-secret` runs them on demand; `.github/workflows/daily-run.yml`
+calls it every morning (set the `MILAAN_URL` and `CRON_SECRET`
+repository secrets) so a free host that sleeps still gets its run.
+
+**Deploy (free).** `render.yaml` is a Render blueprint for one free web
+service: in Render, New > Blueprint, pick the repository, paste any
+keys, deploy. The free plan has no disk, so registered clients reset
+when the service restarts.
 
 ## Assumptions
 
@@ -173,8 +196,29 @@ read tool.
   or person is used; demo contacts use the reserved `.test` domain.
 - Sending messages and filing the return are simulated. Everything up to
   that point is real and runs on uploaded files.
-- One workspace per deployment (a JSON file); a firm serving many clients
-  would put it in a database.
+- Each client is one JSON file. That keeps a hackathon deploy simple; a
+  firm with thousands of clients would move it to a database.
+- Sign-in is an access code, not a password or OTP. The code is shown
+  once at registration and on the Your files page.
+
+## Not covered yet
+
+Said plainly, so nobody has to find it:
+
+- **Evidence is on synthetic data.** The 99.6% is on generated months
+  with known answers, which is how the matcher can be scored at all.
+  Real books will have patterns the generator does not; the next step is
+  running it on real, anonymised registers.
+- **Quarterly filers.** Most small businesses can file quarterly under
+  QRMP (Quarterly Return, Monthly Payment). Milaan assumes monthly.
+- **Other credit rules.** Reverse charge (RCM), reversing credit when a
+  supplier is not paid within 180 days (rule 37), and the time limit on
+  claiming (section 16(4)) are not applied yet.
+- **The sales side.** GSTR-1 is not prepared; the month's sales tax is
+  typed in from the sales register.
+- **Sending and filing.** Messages need the WhatsApp Business API and
+  email sending; filing needs a GST Suvidha Provider. Both are
+  simulated, and everything before them is real.
 
 ## Stack
 

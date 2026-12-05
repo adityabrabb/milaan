@@ -1,0 +1,24 @@
+# Render blueprint: one free web service. In Render, New > Blueprint,
+# pick this repository, paste the optional keys, deploy.
+# The free plan has no disk, so registered clients reset when the
+# service restarts; the demo shop is rebuilt on its first visit.
+services:
+  - type: web
+    name: milaan
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CRON_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CRUSTDATA_API_KEY
+        sync: false
+      - key: OLOSTEP_API_KEY
+        sync: false
