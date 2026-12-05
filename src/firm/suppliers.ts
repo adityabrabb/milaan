@@ -33,9 +33,11 @@ export interface SupplierIntel {
    lookup(
       gstin: string,
       supplierName: string,
-   ): Promise<Partial<
-      Pick<SupplierProfile, 'website' | 'email' | 'phone' | 'contactSource'>
-   >>;
+   ): Promise<
+      Partial<
+         Pick<SupplierProfile, 'website' | 'email' | 'phone' | 'contactSource'>
+      >
+   >;
 }
 
 /**

@@ -15,7 +15,8 @@ import { decide } from '@/firm/queue';
 import type { ProposalKind } from '@/firm/types';
 import { STEP_IDS, STEP_KINDS, asStepId, pendingFor } from '@/lib/journey';
 import { pipelineDeps } from '@/server/firm';
-import { resetWorkspace, updateWorkspace } from '@/server/store';
+import { activeClient, DEMO_CLIENT, updateActive } from '@/server/clients';
+import { resetDemoWorkspace } from '@/server/store';
 
 const OWNER = { kind: 'human' as const, name: 'owner' };
 const MAX_NOTE = 280;
@@ -24,7 +25,7 @@ const MAX_NOTE = 280;
  * Purpose: run the month again now, even on unchanged inputs.
  */
 export async function checkAgain(): Promise<void> {
-   await updateWorkspace((ws) => runMonth(ws, pipelineDeps(), 'owner', true));
+   await updateActive((ws) => runMonth(ws, pipelineDeps(), 'owner', true));
    revalidatePath('/', 'layout');
 }
 
@@ -49,7 +50,7 @@ export async function decideAction(form: FormData): Promise<void> {
    const note = String(form.get('note') ?? '')
       .trim()
       .slice(0, MAX_NOTE);
-   const done = await updateWorkspace((ws) =>
+   const done = await updateActive((ws) =>
       decide(ws, id, decision, OWNER, note || null, new Date()),
    );
    revalidatePath('/', 'layout');
@@ -63,7 +64,7 @@ export async function decideAction(form: FormData): Promise<void> {
 export async function approveAllMessages(form: FormData): Promise<void> {
    const step = asStepId(String(form.get('step') ?? ''));
    if (step !== 'suppliers') throw new Error('Only messages go in bulk.');
-   const count = await updateWorkspace((ws) => {
+   const count = await updateActive((ws) => {
       const now = new Date();
       const waiting = pendingFor(ws, step);
       for (const p of waiting) {
@@ -79,7 +80,8 @@ export async function approveAllMessages(form: FormData): Promise<void> {
  * Purpose: throw the workspace away and start the demo client afresh.
  */
 export async function resetDemo(): Promise<void> {
-   await resetWorkspace();
+   if ((await activeClient())?.id !== DEMO_CLIENT) redirect('/upload');
+   await resetDemoWorkspace();
    revalidatePath('/', 'layout');
    redirect('/');
 }

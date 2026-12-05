@@ -16,7 +16,7 @@ import { parseRegisterCsv } from '@/ingest/register';
 import { readBill } from '@/integrations/gemini';
 import { replaceInputs, type NewInputs } from '@/firm/inputs';
 import type { InputSource } from '@/firm/types';
-import { updateWorkspace } from '@/server/store';
+import { activeClient, DEMO_CLIENT, updateActive } from '@/server/clients';
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_NAME = 80;
@@ -102,7 +102,17 @@ export async function uploadFiles(form: FormData): Promise<void> {
       const next = await readFiles(form);
       if (next.sources.length === 0)
          throw new Error('Choose at least one file.');
-      await updateWorkspace((ws) => replaceInputs(ws, next, new Date()));
+      const demo = (await activeClient())?.id === DEMO_CLIENT;
+      await updateActive((ws) => {
+         const buyer = next.buyerGstin;
+         if (!demo && buyer && buyer !== ws.business.gstin) {
+            throw new Error(
+               `This GSTR-2B is for ${buyer}, not your GSTIN ` +
+                  `${ws.business.gstin}. Download your own from the GST portal.`,
+            );
+         }
+         replaceInputs(ws, next, new Date());
+      });
       message = `Imported ${next.sources.map((s) => s.name).join(', ')}.`;
    } catch (error) {
       const reason =
@@ -137,7 +147,7 @@ export async function saveSales(form: FormData): Promise<void> {
             encodeURIComponent('Amounts must be numbers, zero or more.'),
       );
    }
-   await updateWorkspace((ws) =>
+   await updateActive((ws) =>
       replaceInputs(
          ws,
          { outward, sources: [source('sales', 'Sales summary', 1, [])] },
@@ -178,7 +188,7 @@ export async function uploadPhoto(form: FormData): Promise<void> {
          mimeType: file.type,
          base64: bytes.toString('base64'),
       });
-      message = await updateWorkspace((ws) => {
+      message = await updateActive((ws) => {
          const serial = String(ws.inputs.register.length + 1);
          const id = `R-${serial.padStart(ID_DIGITS, '0')}-P`;
          const { bill, problems } = billFromReading(reading, id);

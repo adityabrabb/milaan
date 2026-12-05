@@ -10,6 +10,7 @@ import { TitleRow } from '@/components/TitleRow';
 import { resetDemo } from '@/server/actions';
 import { saveSales, uploadFiles, uploadPhoto } from '@/server/uploads';
 import { formatInstant, plural } from '@/lib/labels';
+import { activeClient } from '@/server/clients';
 import { getFirm } from '@/server/view';
 
 const SAMPLES = [
@@ -33,6 +34,7 @@ export default async function UploadPage({
 }) {
    const { error, done } = await searchParams;
    const { ws } = await getFirm();
+   const client = await activeClient();
    const outward = ws.inputs.outward;
    const salesValue: Record<string, number> = {
       taxable: outward.taxable,
@@ -152,20 +154,33 @@ export default async function UploadPage({
                      </div>
                   </form>
                </section>
-               <section className="panel" aria-labelledby="reset-title">
-                  <header>
-                     <h2 id="reset-title">Start over</h2>
-                  </header>
-                  <p className="muted">
-                     Replace everything with a fresh demo client: new bills, no
-                     decisions, nothing sent.
-                  </p>
-                  <form action={resetDemo} className="reset-form">
-                     <button className="btn danger" type="submit">
-                        Reset the demo
-                     </button>
-                  </form>
-               </section>
+               {client?.code ? (
+                  <section className="panel" aria-labelledby="code-title">
+                     <header>
+                        <h2 id="code-title">Your access code</h2>
+                     </header>
+                     <span className="code-value">{client.code}</span>
+                     <p className="muted">
+                        It opens these books on any device. Keep it like a key:
+                        anyone with it can see your bills.
+                     </p>
+                  </section>
+               ) : (
+                  <section className="panel" aria-labelledby="reset-title">
+                     <header>
+                        <h2 id="reset-title">Start over</h2>
+                     </header>
+                     <p className="muted">
+                        Replace everything with a fresh demo client: new bills,
+                        no decisions, nothing sent.
+                     </p>
+                     <form action={resetDemo} className="reset-form">
+                        <button className="btn danger" type="submit">
+                           Reset the demo
+                        </button>
+                     </form>
+                  </section>
+               )}
             </div>
             <div className="span-5 stack">
                <section className="panel" aria-labelledby="using-title">

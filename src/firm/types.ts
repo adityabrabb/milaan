@@ -83,11 +83,7 @@ export const PROPOSAL_KINDS = [
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
 
 export type ProposalStatus =
-   | 'pending'
-   | 'rejected'
-   | 'executed'
-   | 'failed'
-   | 'superseded';
+   'pending' | 'rejected' | 'executed' | 'failed' | 'superseded';
 
 // ----- One change to the purchase register, checked against the
 // value it expects to replace so a stale proposal cannot clobber a

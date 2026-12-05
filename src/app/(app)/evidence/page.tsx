@@ -5,7 +5,7 @@
  * every error planted at a known rate, scored bill by bill against the
  * right answer, in a clean and a hard (noisy) mode.
  */
-import report from '../../../eval/report.json';
+import report from '../../../../eval/report.json';
 import { Money } from '@/components/Money';
 import { TitleRow } from '@/components/TitleRow';
 import type { EvalReport } from '@/eval/report';

@@ -7,6 +7,7 @@
  * supplier contacts on the reserved .test domain.
  */
 import { cleanGstin } from '@/domain/gst/gstin';
+import type { Business } from '@/domain/gst/types';
 import { roundRupees } from '@/domain/gst/money';
 import {
    periodOfDate,
@@ -66,8 +67,8 @@ export function demoWorkspace(now: Date): Workspace {
       suppliers: demoContacts(month.register, at),
       syntheticGstins: [
          ...new Set(
-            [...month.register, ...month.portal, ...month.nextPortal].map(
-               (b) => cleanGstin(b.gstin),
+            [...month.register, ...month.portal, ...month.nextPortal].map((b) =>
+               cleanGstin(b.gstin),
             ),
          ),
       ],
@@ -78,6 +79,45 @@ export function demoWorkspace(now: Date): Workspace {
       filings: [],
       audit: [],
    };
+}
+
+/**
+ * Purpose: a new client's workspace before any files arrive: the
+ * month before today (IST), no bills, nothing decided.
+ */
+export function emptyWorkspace(business: Business, now: Date): Workspace {
+   return {
+      version: 1,
+      business,
+      period: previousPeriod(periodOfDate(todayInIndia(now))),
+      inputs: {
+         register: [],
+         portal: [],
+         nextPortal: [],
+         outward: { taxable: 0, tax: { igst: 0, cgst: 0, sgst: 0, cess: 0 } },
+         sources: [],
+      },
+      suppliers: {},
+      timesAsked: {},
+      runs: [],
+      proposals: [],
+      outbox: [],
+      filings: [],
+      audit: [],
+   };
+}
+
+/**
+ * Purpose: the demo month under a registered client's own name, for a
+ * client who wants to look around before bringing real files.
+ */
+export function sampleWorkspace(business: Business, now: Date): Workspace {
+   const ws = demoWorkspace(now);
+   ws.business = business;
+   ws.inputs.sources[0]?.notes.unshift(
+      'Sample bills under your name, to look around.',
+   );
+   return ws;
 }
 
 /**

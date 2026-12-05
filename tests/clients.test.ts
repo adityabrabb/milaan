@@ -1,0 +1,76 @@
+/**
+ * Client registry tests: registering a business, its access code, and
+ * the checks that keep one client's books apart from another's.
+ */
+import { mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+const NOW = new Date('2026-12-04T06:30:00Z');
+const SHOP = '29AAACS1234K1ZD';
+const OTHER = '07AAAFR5678L1ZO';
+
+let clients: typeof import('@/server/clients');
+let store: typeof import('@/server/store');
+let dataDir = '';
+
+beforeAll(async () => {
+   dataDir = mkdtempSync(path.join(tmpdir(), 'milaan-clients-'));
+   process.env.MILAAN_DATA_DIR = dataDir;
+   clients = await import('@/server/clients');
+   store = await import('@/server/store');
+});
+
+describe('clients', () => {
+   it('reads an access code however it is typed', () => {
+      expect(clients.formatCode('abcd efgh jkmn')).toBe('ABCD-EFGH-JKMN');
+      expect(clients.formatCode('ABCD-EFGH-JKM')).toBe('');
+   });
+
+   it('registers a business with its own books and a code', async () => {
+      const { id, code } = await clients.registerClient(
+         { legalName: 'Sharma Hardware', gstin: SHOP, sample: false },
+         NOW,
+      );
+      expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+      const ws = await store.loadWorkspace(id);
+      expect(ws.business.gstin).toBe(SHOP);
+      expect(ws.inputs.register).toHaveLength(0);
+      const saved = (await clients.listClients())[0];
+      expect(saved?.codeHash).not.toContain(code.replace(/-/g, ''));
+   });
+
+   it('refuses a GSTIN that is already a client', async () => {
+      await expect(
+         clients.registerClient(
+            { legalName: 'Copy', gstin: SHOP.toLowerCase(), sample: false },
+            NOW,
+         ),
+      ).rejects.toThrow('already a client');
+   });
+
+   it('refuses a GSTIN whose check digit is wrong', async () => {
+      await expect(
+         clients.registerClient(
+            { legalName: 'Typo', gstin: '29AAACS1234K1ZZ', sample: false },
+            NOW,
+         ),
+      ).rejects.toThrow('does not check out');
+   });
+
+   it('keeps every client in its own file', async () => {
+      const { id } = await clients.registerClient(
+         { legalName: 'Royal Traders', gstin: OTHER, sample: true },
+         NOW,
+      );
+      const ws = await store.loadWorkspace(id);
+      expect(ws.business.legalName).toBe('Royal Traders');
+      expect(ws.inputs.register.length).toBeGreaterThan(0);
+      const files = readdirSync(path.join(dataDir, 'clients'));
+      expect(files).toHaveLength(2);
+      await expect(store.loadWorkspace('../clients')).rejects.toThrow(
+         'Unknown client',
+      );
+   });
+});

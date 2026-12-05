@@ -23,6 +23,7 @@ export interface JourneyStep {
    state: StepState;
    pending: number; // decisions waiting on the owner in this step
    line: string; // one plain sentence on where the step stands
+   quiet?: boolean; // nothing to look at yet, so no link
 }
 
 // ----- Which proposals belong to which step.
@@ -122,6 +123,33 @@ export function buildJourney(
       line: fileLine,
    };
    return [files, booksStep, suppliersStep, fileStep];
+}
+
+/**
+ * Purpose: the four steps for a new client before any files arrive:
+ * bringing the files is the only thing to do.
+ */
+export function firstJourney(): JourneyStep[] {
+   const locked = (id: StepId, title: string, line: string): JourneyStep => ({
+      id,
+      title,
+      state: 'locked',
+      pending: 0,
+      line,
+      quiet: true,
+   });
+   return [
+      {
+         id: 'files',
+         title: 'Bring your files',
+         state: 'yours',
+         pending: 0,
+         line: 'Upload the purchase register and GSTR-2B.',
+      },
+      locked('books', 'Fix your books', 'Opens once your files are in.'),
+      locked('suppliers', 'Chase suppliers', 'Opens once your files are in.'),
+      locked('file', 'File GSTR-3B', 'Opens once your books are fixed.'),
+   ];
 }
 
 /**

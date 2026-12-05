@@ -9,7 +9,7 @@ import { todayInIndia } from '@/domain/gst/period';
 import { runId, runMonth, type PipelineDeps } from '@/firm/pipeline';
 import type { RunRecord, Workspace } from '@/firm/types';
 import { dueDateWatcher, supplierIntel } from '@/server/intel';
-import { updateWorkspace } from '@/server/store';
+import { DEMO_CLIENT, updateWorkspace } from '@/server/store';
 
 export interface FirmView {
    ws: Workspace;
@@ -41,7 +41,7 @@ function quickDeps(): PipelineDeps {
  * Purpose: the workspace and its current run, running the month first
  * if the inputs or the date changed since the last run.
  */
-export function readFirm(): Promise<FirmView> {
+export function readFirm(client: string = DEMO_CLIENT): Promise<FirmView> {
    return updateWorkspace(async (ws) => {
       const today = todayInIndia(new Date());
       const latest = ws.runs[0];
@@ -50,5 +50,5 @@ export function readFirm(): Promise<FirmView> {
             ? latest
             : await runMonth(ws, quickDeps(), 'auto');
       return { ws, run, today };
-   });
+   }, client);
 }

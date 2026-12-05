@@ -5,12 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import { runMonth, type PipelineDeps } from '@/firm/pipeline';
 import { decide } from '@/firm/queue';
-import { demoWorkspace } from '@/firm/seed';
+import { demoWorkspace, emptyWorkspace } from '@/firm/seed';
 import type { Workspace } from '@/firm/types';
 import {
    asStepId,
    buildJourney,
    currentStep,
+   firstJourney,
    nextStepAfter,
    pendingFor,
 } from '@/lib/journey';
@@ -70,6 +71,21 @@ describe('journey', () => {
       const steps = journey(ws);
       expect(steps[2]?.state).toBe('waiting');
       expect(pendingFor(ws, 'suppliers')).toHaveLength(0);
+   });
+
+   it('proposes nothing for a new client with no files', async () => {
+      const business = {
+         legalName: 'New Shop',
+         gstin: '29AAACS1234K1ZD',
+         stateCode: '29',
+      };
+      const ws = emptyWorkspace(business, NOW);
+      const run = await runMonth(ws, deps, 'test');
+      expect(run.summary).toBeNull();
+      expect(ws.proposals).toHaveLength(0);
+      const steps = firstJourney();
+      expect(currentStep(steps)?.id).toBe('files');
+      expect(steps.slice(1).every((s) => s.quiet)).toBe(true);
    });
 
    it('reads only known step ids', () => {

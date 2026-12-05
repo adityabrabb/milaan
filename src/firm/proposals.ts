@@ -78,7 +78,8 @@ function followUpDraft(
         : 'manual';
    const to = profile?.phone ?? profile?.email ?? null;
    return {
-      key: `followup:${period}:${f.supplierGstin}:${f.stage}:` +
+      key:
+         `followup:${period}:${f.supplierGstin}:${f.stage}:` +
          shortHash([invoiceNos, to]),
       target: `followup:${f.supplierGstin}`,
       kind: 'SEND_FOLLOWUP',
@@ -118,7 +119,8 @@ function booksDraft(
    );
    const fixing = kind === 'FIX_BOOKS';
    return {
-      key: `${kind.toLowerCase()}:${period}:` +
+      key:
+         `${kind.toLowerCase()}:${period}:` +
          shortHash(corrections.map((c) => [c.findingId, c.after, c.before])),
       target: `${kind.toLowerCase()}:${period}`,
       kind,
@@ -141,7 +143,8 @@ function booksDraft(
 function filingDraft(draft: Gstr3bDraft): ProposalDraft {
    const itcClaimed = creditOf(draft.setOff.creditUsed);
    return {
-      key: `file:${draft.period}:` +
+      key:
+         `file:${draft.period}:` +
          shortHash([draft.itcAvailable, draft.outward, draft.cashTotal]),
       target: `file:${draft.period}`,
       kind: 'FILE_GSTR3B',

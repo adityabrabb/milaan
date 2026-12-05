@@ -41,7 +41,7 @@ async function answer(
    );
    const raw = pick(reply, ['result', 'json_content']);
    const data =
-      typeof raw === 'string' ? JSON.parse(raw) : (raw as object) ?? {};
+      typeof raw === 'string' ? JSON.parse(raw) : ((raw as object) ?? {});
    const sources = pick(reply, ['result', 'sources']);
    const source = Array.isArray(sources) ? text(sources[0]) : null;
    return { data: data as Record<string, unknown>, source };

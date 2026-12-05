@@ -8,18 +8,42 @@
 import Link from 'next/link';
 import { checkAgain } from '@/server/actions';
 import { CreditStrip } from '@/components/CreditStrip';
+import { Stamp } from '@/components/Hand';
 import { JourneySteps } from '@/components/JourneySteps';
 import { LedgerStrip } from '@/components/LedgerStrip';
 import { TitleRow } from '@/components/TitleRow';
 import { formatRupees } from '@/domain/gst/format';
 import { periodLabel } from '@/domain/gst/period';
-import { buildJourney, currentStep } from '@/lib/journey';
+import { buildJourney, currentStep, firstJourney } from '@/lib/journey';
 import { formatDate, formatInstant, plural } from '@/lib/labels';
+import { activeClient } from '@/server/clients';
 import { getFirm } from '@/server/view';
 
-export default async function MonthPage() {
+export default async function MonthPage({
+   searchParams,
+}: {
+   searchParams: Promise<{ welcome?: string }>;
+}) {
+   const { welcome } = await searchParams;
    const { ws, run } = await getFirm();
    const { summary, draft } = run;
+   const code = welcome ? (await activeClient())?.code : null;
+   const card = code ? <CodeCard code={code} /> : null;
+   if (ws.inputs.register.length === 0 && ws.inputs.portal.length === 0) {
+      return (
+         <>
+            <TitleRow
+               title={`Welcome, ${ws.business.legalName}`}
+               sub={
+                  `Your ${periodLabel(ws.period)} return starts with your ` +
+                  'files. Bring them in and Milaan does the rest.'
+               }
+            />
+            {card}
+            <JourneySteps steps={firstJourney()} currentId="files" />
+         </>
+      );
+   }
    if (!summary || !draft) {
       return (
          <TitleRow
@@ -51,6 +75,7 @@ export default async function MonthPage() {
                </button>
             </form>
          </TitleRow>
+         {card}
          <div className="grid top">
             <div className="span-12">
                <JourneySteps steps={steps} currentId={now?.id ?? null} />
@@ -74,5 +99,24 @@ export default async function MonthPage() {
             </p>
          ) : null}
       </>
+   );
+}
+
+/**
+ * Purpose: the access code, shown once on a new client's first screen.
+ */
+function CodeCard({ code }: { code: string }) {
+   return (
+      <section className="code-card" aria-labelledby="code-title">
+         <Stamp tone="blue">Registered · मिलान</Stamp>
+         <div>
+            <h2 id="code-title">Your access code</h2>
+            <span className="code-value">{code}</span>
+            <p>
+               Write it down. It opens these books on any device; it is also on
+               the Your files page.
+            </p>
+         </div>
+      </section>
    );
 }

@@ -99,9 +99,7 @@ describe('invoice numbers', () => {
    });
 
    it('sees through a slip in the year prefix via the serial', () => {
-      expect(
-         invoiceSimilarity('INV/26-27/01234', 'INV/36-27/01234'),
-      ).toBe(1);
+      expect(invoiceSimilarity('INV/26-27/01234', 'INV/36-27/01234')).toBe(1);
    });
 
    it('scores unrelated numbers low', () => {

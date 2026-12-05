@@ -33,7 +33,13 @@ function noteTone(state: StepState): 'blue' | 'red' | 'ink' {
  */
 function stepLink(step: JourneyStep): { href: string; label: string } {
    if (step.id === 'files') {
-      return { href: '/upload', label: 'Add or replace files' };
+      return {
+         href: '/upload',
+         label:
+            step.state === 'yours'
+               ? 'Upload your files'
+               : 'Add or replace files',
+      };
    }
    if (step.id === 'file' && step.state !== 'yours') {
       return { href: '/return', label: 'See the draft return' };
@@ -86,12 +92,14 @@ export function JourneySteps({
                   </div>
                   <h2 className="step-title">{step.title}</h2>
                   <p className="step-line">{step.line}</p>
-                  <Link
-                     className={current ? 'btn primary' : 'step-link'}
-                     href={link.href}
-                  >
-                     {link.label}
-                  </Link>
+                  {step.quiet ? null : (
+                     <Link
+                        className={current ? 'btn primary' : 'step-link'}
+                        href={link.href}
+                     >
+                        {link.label}
+                     </Link>
+                  )}
                </li>
             );
          })}

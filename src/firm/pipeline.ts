@@ -88,7 +88,8 @@ export async function runMonth(
    };
    const { register, portal, nextPortal, outward } = ws.inputs;
 
-   log(await runStep('Check inputs', () => checkInputs(ws)));
+   const checked = log(await runStep('Check inputs', () => checkInputs(ws)));
+   if (!checked) return record(ws, id, trigger, now, steps, null);
    const findings = log(
       await runStep('Reconcile purchase register with GSTR-2B', () =>
          reconcile({ register, portal, nextPortal }),

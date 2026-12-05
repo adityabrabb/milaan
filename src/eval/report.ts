@@ -6,11 +6,7 @@
  */
 import { formatRupees } from '@/domain/gst/format';
 import { roundRupees } from '@/domain/gst/money';
-import {
-   fromConfusion,
-   mergeConfusion,
-   type EvalScore,
-} from '@/eval/score';
+import { fromConfusion, mergeConfusion, type EvalScore } from '@/eval/score';
 import type { NoiseMode } from '@/synth/generate';
 
 export interface ModeResult {
