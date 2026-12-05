@@ -189,6 +189,48 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .close-grid td:last-child { text-align: right; font-weight: 700; }
 .links { font-size: 30px; line-height: 1.7; }
 .links b { display: block; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+
+.loop-foot { margin-top: 56px; font-size: 27px; line-height: 1.4; max-width: 1500px; opacity: .9; }
+.loop-foot b { color: #ff8a8a; }
+/* ----- 4 alternatives */
+.alts { width: 100%; border-collapse: collapse; margin-top: 48px; font-size: 27px; }
+.alts th { text-align: left; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 24px 14px 0; border-bottom: 3px solid var(--ink); }
+.alts td { padding: 22px 24px 22px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.3; }
+.alts td:first-child { width: 360px; }
+.alts tr.us td { background: var(--ink); color: var(--paper); border-bottom: 0; }
+.alts tr.us td:first-child { padding-left: 20px; color: #ff8a8a; }
+.src2 { margin-top: 22px; font-size: 18px; color: var(--muted); }
+/* ----- 6 product duo */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; }
+.duo figure { margin: 0; }
+.duo-shot { height: 470px; overflow: hidden; border-radius: 12px; border: 1px solid #d3d6dc; box-shadow: 0 20px 50px rgba(20,20,20,.18); }
+.duo-shot img { width: 100%; display: block; }
+.duo figcaption { font-size: 26px; line-height: 1.35; margin-top: 22px; }
+/* ----- 7 architecture */
+.arch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 52px; }
+.lane { border-top: 3px solid var(--paper); padding-top: 22px; }
+.lane h4 { font-size: 34px; font-weight: 800; font-variation-settings: "wdth" 108; margin-bottom: 18px; }
+.lane ul { list-style: none; display: grid; gap: 18px; }
+.lane li { font-size: 23px; line-height: 1.4; opacity: .9; }
+.lane b { color: #8fb6f2; font-weight: 700; }
+/* ----- 8 evidence */
+.ev2 { display: grid; grid-template-columns: minmax(0, 1fr) 800px; gap: 56px; margin-top: 44px; }
+.pair { display: flex; gap: 48px; }
+.big2 { font-size: 128px; font-weight: 800; line-height: .9; letter-spacing: -0.03em; }
+.pair p { font-size: 26px; color: var(--muted); margin-top: 8px; }
+.ev-note { font-size: 24px; line-height: 1.4; margin-top: 30px; max-width: 760px; }
+.kinds { width: 100%; border-collapse: collapse; font-size: 24px; }
+.kinds th { text-align: right; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; border-bottom: 3px solid var(--ink); }
+.kinds th:first-child, .kinds td:first-child { text-align: left; }
+.kinds th + th, .kinds td + td { padding-left: 24px; }
+.kinds td { text-align: right; padding: 11px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+/* ----- 9 company */
+.biz { display: grid; grid-template-columns: 640px 1fr; gap: 72px; margin-top: 44px; }
+.giant3 { font-size: 200px; font-weight: 800; line-height: .9; letter-spacing: -0.03em; }
+.biz-num p { font-size: 28px; line-height: 1.35; margin-top: 18px; opacity: .85; }
+.biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 48px; }
+.biz-grid h4 { font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: #f0a39f; margin-bottom: 10px; }
+.biz-grid p { font-size: 25px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -254,9 +296,26 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="strip"></div>
 </section>
 
-<!-- 4 · the firm -->
+<!-- 4 · alternatives -->
+<section class="slide paper" data-strip="risk">
+   <div class="kicker"><span class="n">03</span>What people use today</div>
+   <h2>Matching is a report. The job is everything after it.</h2>
+   <table class="alts">
+      <thead><tr><th>Today</th><th>What it does</th><th>Who does the rest</th></tr></thead>
+      <tbody>
+         <tr><td><b>Accountant, by hand</b></td><td>Downloads 2B, lines it up against the books in a spreadsheet</td><td>The accountant: calls suppliers, fixes entries, files</td></tr>
+         <tr><td><b>TallyPrime 2B report</b></td><td>Sorts each bill by reconciliation status</td><td>The owner or accountant acts on every line</td></tr>
+         <tr><td><b>Reconciliation software</b></td><td>Matching; some add email or WhatsApp reminders</td><td>A person still fixes the books and prepares GSTR-3B</td></tr>
+         <tr class="us"><td><b>Milaan</b></td><td>Matches, fixes the books, chases suppliers, drafts GSTR-3B</td><td><b>You approve.</b> Every step is logged and measured.</td></tr>
+      </tbody>
+   </table>
+   <div class="src2">Sources: TallyPrime help, "GSTR-2B Reconciliation" (help.tallysolutions.com); reminder features per vendors' own blogs.</div>
+   <div class="strip"></div>
+</section>
+
+<!-- 5 · the firm -->
 <section class="slide ink" data-strip="work">
-   <div class="kicker"><span class="n">03</span>A2 · the whole job, not a step</div>
+   <div class="kicker"><span class="n">04</span>A2 · the whole job, not a step</div>
    <h2>Milaan does the whole monthly job. You only approve.</h2>
    <div class="loop">
       <div><span class="i">1</span><h4>Collect</h4><p>CSV from Tally, Busy or Zoho. 2B JSON. Bill photos read by Gemini.</p><div class="st real">Real</div></div>
@@ -267,80 +326,83 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       <div class="you"><span class="i">6</span><h4>Approve</h4><p>The owner says yes or no. Only a person can.</p><div class="st" style="color:var(--red)">You</div></div>
       <div><span class="i">7</span><h4>File</h4><p>Needs a GST Suvidha Provider licence.</p><div class="st sim">Simulated</div></div>
    </div>
+   <p class="loop-foot"><b>Runs on its own.</b> A daily run re-checks 2B, books bills suppliers filed late, and moves each follow-up from ask to remind to hold payment. Matching a month of 428 bills takes 11 ms.</p>
    <div class="strip"></div>
 </section>
 
-<!-- 5 · overview screen -->
-<section class="slide paper shotted" data-strip="sorted">
-   <div class="screen-wrap">
-      <div>
-         <div class="kicker"><span class="n">04</span>The month</div>
-         <h2>Every bill of the month on one screen.</h2>
-         <div class="callouts">
-            <div class="b"><b class="blue">₹22,72,000</b> safe to claim now, of ₹28,31,065 in the books.</div>
-            <div class="r"><b class="red">₹4,32,638</b> at risk, with who to chase.</div>
-            <div>Each cell is a bill, grouped: clear, fix your books, supplier, later, blocked.</div>
-         </div>
+<!-- 6 · product -->
+<section class="slide paper" data-strip="sorted">
+   <div class="kicker"><span class="n">05</span>The product</div>
+   <h2>One screen for the month. One queue for your yes.</h2>
+   <div class="duo">
+      <figure>
+         <div class="duo-shot"><img src="shots/overview.png" alt=""></div>
+         <figcaption><b class="blue">₹22,72,000</b> safe to claim, <b class="red">₹4,32,638</b> at risk. Every bill is one cell, grouped by what to do next.</figcaption>
+      </figure>
+      <figure>
+         <div class="duo-shot"><img src="shots/actions.png" alt=""></div>
+         <figcaption><b>18 actions</b> wait for approval. The exact edit or message is shown first; suppliers get it in <b>English and Hindi</b>.</figcaption>
+      </figure>
+   </div>
+   <div class="strip"></div>
+</section>
+
+<!-- 7 · under the hood -->
+<section class="slide ink" data-strip="evidence">
+   <div class="kicker"><span class="n">06</span>Under the hood · tested live</div>
+   <h2>Rules do the maths. AI reads and searches. A person decides.</h2>
+   <div class="arch">
+      <div class="lane">
+         <h4>Partner tools, live</h4>
+         <ul>
+            <li><b>Gemini</b> reads a bill photo into the register: test bill read exactly, in 2.5 s. GSTIN checksum and totals checked before booking.</li>
+            <li><b>Crustdata</b> finds a supplier's company record: website, email, phone (1.4 s).</li>
+            <li><b>Olostep</b> finds a supplier's published contact from the web (18 s), and checks official notices for due-date extensions.</li>
+         </ul>
+      </div>
+      <div class="lane">
+         <h4>Built to run unattended</h4>
+         <ul>
+            <li><b>Idempotent:</b> a run's id is a hash of its inputs; each action has a key that executes once.</li>
+            <li><b>Retries, then fallback:</b> a failed source never fails the month; every step is logged.</li>
+            <li><b>Daily run</b> re-checks 2B and moves follow-ups up the ladder.</li>
+         </ul>
+      </div>
+      <div class="lane">
+         <h4>Open to other agents</h4>
+         <ul>
+            <li><b>MCP server:</b> month_summary, list_bills, list_actions, gstr3b_draft, check_again.</li>
+            <li><b>No approve tool</b>, and the queue refuses an agent actor anyway.</li>
+            <li>Next.js 16 · TypeScript · 96 tests · no model does tax maths.</li>
+         </ul>
       </div>
    </div>
-   <div class="shot"><img src="shots/overview.png" alt=""></div>
    <div class="strip"></div>
 </section>
 
-<!-- 6 · approval -->
-<section class="slide paper shotted" data-strip="sorted">
-   <div class="screen-wrap">
-      <div>
-         <div class="kicker"><span class="n">05</span>The approval queue</div>
-         <h2>Nothing leaves without a yes.</h2>
-         <div class="callouts">
-            <div>18 actions wait: register fixes, bills to book, one follow-up per supplier.</div>
-            <div class="b">The exact message or edit is shown before you approve.</div>
-            <div class="r">Suppliers get it in English and Hindi, worded by stage.</div>
-         </div>
-      </div>
-   </div>
-   <div class="shot"><img src="shots/actions.png" alt=""></div>
-   <div class="strip"></div>
-</section>
-
-<!-- 7 · evidence -->
+<!-- 8 · evidence -->
 <section class="slide paper" data-strip="evidence">
-   <div class="kicker"><span class="n">06</span>Evidence</div>
+   <div class="kicker"><span class="n">07</span>Evidence</div>
    <h2>Measured on 17,120 bills with known answers.</h2>
-   <div class="ev">
+   <div class="ev2">
       <div>
-         <div class="big blue num">100.0%</div>
-         <div class="cap">of bills classified right in clean months; credit at risk found to the rupee.<small>20 seeded months, 428 bills each, every problem planted at real-world rates.</small></div>
+         <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num">99.6%</div><p>messy months</p></div></div>
+         <p class="ev-note">20 seeded months per mode, 428 bills each. Messy = half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise.</p>
+         <p class="ev-note"><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
       </div>
-      <div>
-         <div class="big num">99.6%</div>
-         <div class="cap">in hard months: half the invoice numbers retyped, 30% GSTIN typos.<small>Every miss is on the safe side: flagged and chased, never over-claimed. 11 ms per month.</small></div>
-      </div>
-   </div>
-   <div class="strip"></div>
-</section>
-
-<!-- 8 · reliability -->
-<section class="slide paper" data-strip="evidence">
-   <div class="kicker"><span class="n">07</span>Built like a firm, not a demo</div>
-   <h2>Same inputs, same run. One key, one action.</h2>
-   <div class="rel">
-      <div>
-         <h3>Idempotent</h3>
-         <p>A run's id is a hash of everything it read. Every action has a key that executes once, ever. Book edits check the value they replace.</p>
-         <code>RUN-954174cee8a3<br>followup:112026:27KJX…:ask</code>
-      </div>
-      <div>
-         <h3>Retries, then a fallback</h3>
-         <p>Outside calls retry with backoff, then fall back. A failed source never fails the month. Every step is logged with attempts and time.</p>
-         <code>Verify suppliers  ok  3 attempts<br>→ checksum only</code>
-      </div>
-      <div>
-         <h3>Agents propose, people decide</h3>
-         <p>An MCP server lets any agent read the month and ask for a re-check. There is no approve tool, and the queue refuses an agent anyway.</p>
-         <code>month_summary · list_bills<br>list_actions · gstr3b_draft · check_again</code>
-      </div>
+      <table class="kinds">
+         <thead><tr><th>Messy months</th><th>Bills</th><th>Precision</th><th>Recall</th></tr></thead>
+         <tbody>
+            <tr><td>Matched exactly</td><td>5,142</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Matched, invoice no. typed differently</td><td>507</td><td>100%</td><td>93.5%</td></tr>
+            <tr><td>GSTIN typo</td><td>326</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Tax under wrong head</td><td>269</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Amounts differ</td><td>498</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Filed late (next month)</td><td>351</td><td>99.4%</td><td>100%</td></tr>
+            <tr><td>Supplier has not filed</td><td>651</td><td>95.5%</td><td>100%</td></tr>
+            <tr><td>Booked twice</td><td>240</td><td>100%</td><td>100%</td></tr>
+         </tbody>
+      </table>
    </div>
    <div class="strip"></div>
 </section>
@@ -348,21 +410,17 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 <!-- 9 · company -->
 <section class="slide ink" data-strip="claimed">
    <div class="kicker"><span class="n">08</span>The company</div>
-   <div class="mk">
-      <div>
-         <div class="giant num" style="margin-top:20px">1.49 cr</div>
-         <p class="lede" style="margin-top:20px">regular GST taxpayers, each reconciling purchase credit before every return.</p>
-      </div>
-      <div>
-         <h2 style="font-size:64px;margin-top:10px">Who pays, and how it grows.</h2>
-         <ol style="margin-top:40px">
-            <li>The business, per GSTIN per month: the work a part-time accountant does today.</li>
-            <li>Accountants running dozens of clients: one queue for all their approvals.</li>
-            <li>Next: real sending (WhatsApp Business API) and filing through a GST Suvidha Provider.</li>
-         </ol>
+   <h2>Every regular GST taxpayer does this every month.</h2>
+   <div class="biz">
+      <div class="biz-num"><div class="giant3 num">1.49 cr</div><p>regular GST taxpayers in India, each matching purchase credit before every return.</p></div>
+      <div class="biz-grid">
+         <div><h4>Who pays</h4><p>The business, per GSTIN per month. Price to test: ₹499.</p></div>
+         <div><h4>How it spreads</h4><p>Accountants who run dozens of clients: one approval queue for all of them.</p></div>
+         <div><h4>Riskiest assumption</h4><p>Owners will let an agent message suppliers. The approval queue keeps a person in charge.</p></div>
+         <div><h4>Next</h4><p>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, GSTR-1 checks.</p></div>
       </div>
    </div>
-   <div class="src">Source: GSTN, "GST @ 9 Years" report: 1,48,70,332 normal taxpayers on 30 June 2026.</div>
+   <div class="src">Source: GSTN, "GST @ 9 Years" report: 1,48,70,332 normal taxpayers on 30 June 2026. Price is a hypothesis, not tested.</div>
    <div class="strip"></div>
 </section>
 
@@ -373,8 +431,8 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="close-grid">
       <table>
          <tr><td>Matching, set-off, GSTR-3B draft</td><td class="blue">Real</td></tr>
-         <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue">Real</td></tr>
-         <tr><td>Approval queue, audit trail, scheduled runs, MCP</td><td class="blue">Real</td></tr>
+         <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue">Real, tested live</td></tr>
+         <tr><td>Approval queue, audit trail, daily run, MCP server</td><td class="blue">Real</td></tr>
          <tr><td>Sending messages to suppliers</td><td class="red">Simulated</td></tr>
          <tr><td>Filing on the GST portal</td><td class="red">Simulated</td></tr>
       </table>
@@ -382,6 +440,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
          <b>Code</b>github.com/adityabrabb/milaan
          <b>Run it</b>npm install, then npm run dev
          <b>Data</b>All demo data is generated. No real business or person.
+         <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01
       </div>
    </div>
    <div class="strip"></div>
