@@ -183,15 +183,22 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .src { position: absolute; left: var(--m); bottom: 160px; font-size: 18px; opacity: .55; z-index: 1; }
 
 /* ----- 10 close */
-.close-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 52px; }
+.close-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 52px; align-items: start; }
 .close-grid table { width: 100%; border-collapse: collapse; font-size: 26px; }
 .close-grid td { padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .close-grid td:last-child { text-align: right; font-weight: 700; }
-.links { font-size: 30px; line-height: 1.7; }
-.links b { display: block; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+.links { font-size: 25px; line-height: 1.4; }
+.links b { display: block; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 20px 0 4px; }
+.links b:first-child { margin-top: 0; }
 
 .loop-foot { margin-top: 56px; font-size: 27px; line-height: 1.4; max-width: 1500px; opacity: .9; }
 .loop-foot b { color: #ff8a8a; }
+/* ----- why buy */
+.buy { display: grid; grid-template-columns: 1fr 560px; gap: 80px; margin-top: 48px; }
+.gains { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+.gains b { display: block; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: #ff8a8a; }
+.gains p { font-size: 24px; line-height: 1.38; margin-top: 12px; opacity: .9; }
+.biz-grid.one { grid-template-columns: 1fr; gap: 32px; border-left: 2px solid rgba(243,238,227,.25); padding-left: 48px; }
 /* ----- 4 alternatives */
 .alts { width: 100%; border-collapse: collapse; margin-top: 48px; font-size: 27px; }
 .alts th { text-align: left; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 24px 14px 0; border-bottom: 3px solid var(--ink); }
@@ -250,7 +257,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 
 <!-- 2 · problem -->
 <section class="slide paper" data-strip="unknown">
-   <div class="kicker"><span class="n">01</span>The rule</div>
+   <div class="kicker"><span class="n">01</span>Problem · the rule</div>
    <h2>GST credit only counts if your supplier filed the same bill.</h2>
    <div class="match">
       <div class="col">
@@ -284,7 +291,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 
 <!-- 3 · stakes -->
 <section class="slide paper" data-strip="risk">
-   <div class="kicker"><span class="n">02</span>What it costs</div>
+   <div class="kicker"><span class="n">02</span>Problem · what it costs</div>
    <h2>Filing straight from the books would over-claim</h2>
    <div class="giant red num">₹4,00,449</div>
    <div class="stakes-row">
@@ -296,26 +303,9 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="strip"></div>
 </section>
 
-<!-- 4 · alternatives -->
-<section class="slide paper" data-strip="risk">
-   <div class="kicker"><span class="n">03</span>What people use today</div>
-   <h2>Matching is a report. The job is everything after it.</h2>
-   <table class="alts">
-      <thead><tr><th>Today</th><th>What it does</th><th>Who does the rest</th></tr></thead>
-      <tbody>
-         <tr><td><b>Accountant, by hand</b></td><td>Downloads 2B, lines it up against the books in a spreadsheet</td><td>The accountant: calls suppliers, fixes entries, files</td></tr>
-         <tr><td><b>TallyPrime 2B report</b></td><td>Sorts each bill by reconciliation status</td><td>The owner or accountant acts on every line</td></tr>
-         <tr><td><b>Reconciliation software</b></td><td>Matching; some add email or WhatsApp reminders</td><td>A person still fixes the books and prepares GSTR-3B</td></tr>
-         <tr class="us"><td><b>Milaan</b></td><td>Matches, fixes the books, chases suppliers, drafts GSTR-3B</td><td><b>You approve.</b> Every step is logged and measured.</td></tr>
-      </tbody>
-   </table>
-   <div class="src2">Sources: TallyPrime help, "GSTR-2B Reconciliation" (help.tallysolutions.com); reminder features per vendors' own blogs.</div>
-   <div class="strip"></div>
-</section>
-
-<!-- 5 · the firm -->
+<!-- 4 · the firm -->
 <section class="slide ink" data-strip="work">
-   <div class="kicker"><span class="n">04</span>A2 · the whole job, not a step</div>
+   <div class="kicker"><span class="n">03</span>Solution · the whole job, not a step (A2)</div>
    <h2>Milaan does the whole monthly job. You only approve.</h2>
    <div class="loop">
       <div><span class="i">1</span><h4>Collect</h4><p>CSV from Tally, Busy or Zoho. 2B JSON. Bill photos read by Gemini.</p><div class="st real">Real</div></div>
@@ -330,9 +320,9 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="strip"></div>
 </section>
 
-<!-- 6 · product -->
+<!-- 5 · product -->
 <section class="slide paper" data-strip="sorted">
-   <div class="kicker"><span class="n">05</span>The product</div>
+   <div class="kicker"><span class="n">04</span>Solution · the product</div>
    <h2>One screen for the month. One queue for your yes.</h2>
    <div class="duo">
       <figure>
@@ -347,9 +337,74 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="strip"></div>
 </section>
 
-<!-- 7 · under the hood -->
+<!-- 6 · alternatives -->
+<section class="slide paper" data-strip="risk">
+   <div class="kicker"><span class="n">05</span>Better than what exists</div>
+   <h2>Others stop at a report. Milaan does the work after it.</h2>
+   <table class="alts">
+      <thead><tr><th>Today</th><th>What it does</th><th>Who does the rest</th></tr></thead>
+      <tbody>
+         <tr><td><b>Accountant, by hand</b></td><td>Downloads 2B, lines it up against the books in a spreadsheet</td><td>The accountant: calls suppliers, fixes entries, files</td></tr>
+         <tr><td><b>TallyPrime 2B report</b></td><td>Sorts each bill by reconciliation status</td><td>The owner or accountant acts on every line</td></tr>
+         <tr><td><b>Reconciliation software</b></td><td>Matching; some add email or WhatsApp reminders</td><td>A person still fixes the books and prepares GSTR-3B</td></tr>
+         <tr class="us"><td><b>Milaan</b></td><td>Matches, fixes the books, chases suppliers, drafts GSTR-3B</td><td><b>You approve.</b> Every step is logged and measured.</td></tr>
+      </tbody>
+   </table>
+   <div class="src2">Sources: TallyPrime help, "GSTR-2B Reconciliation" (help.tallysolutions.com); reminder features per vendors' own blogs.</div>
+   <div class="strip"></div>
+</section>
+
+<!-- 7 · why buy -->
+<section class="slide ink" data-strip="claimed">
+   <div class="kicker"><span class="n">06</span>Why an owner buys it</div>
+   <h2>It pays for itself in the first month.</h2>
+   <div class="buy">
+      <div class="gains">
+         <div><b class="num">₹4,00,449</b><p>over-claim stopped before filing. That is the mismatch a DRC-01C notice asks you to pay back, with interest.</p></div>
+         <div><b class="num">₹1,26,425</b><p>of credit from suppliers who filed late, tracked into next month's return instead of forgotten.</p></div>
+         <div><b class="num">16</b><p>suppliers chased in English and Hindi, without anyone picking up a phone.</p></div>
+         <div><b class="num">18</b><p>decisions left for the owner, each a yes or a no, each with the exact change shown.</p></div>
+      </div>
+      <div class="biz-grid one">
+         <div><h4>Price</h4><p>₹499 per GSTIN per month, paid by the business. A hypothesis to test.</p></div>
+         <div><h4>Market</h4><p>1.49 crore regular GST taxpayers, each matching credit before every monthly return.</p></div>
+         <div><h4>How it spreads</h4><p>Accountants who run dozens of clients get one approval queue for all of them.</p></div>
+      </div>
+   </div>
+   <div class="src">Figures from the demo month (Demo Kirana Mart, Nov 2026, generated data). Market: GSTN, "GST @ 9 Years": 1,48,70,332 normal taxpayers on 30 June 2026.</div>
+   <div class="strip"></div>
+</section>
+
+<!-- 8 · evidence -->
+<section class="slide paper" data-strip="evidence">
+   <div class="kicker"><span class="n">07</span>Proof it works</div>
+   <h2>Measured on 17,120 bills with known answers.</h2>
+   <div class="ev2">
+      <div>
+         <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num">99.6%</div><p>messy months</p></div></div>
+         <p class="ev-note">20 seeded months per mode, 428 bills each. Messy = half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise.</p>
+         <p class="ev-note"><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
+      </div>
+      <table class="kinds">
+         <thead><tr><th>Messy months</th><th>Bills</th><th>Precision</th><th>Recall</th></tr></thead>
+         <tbody>
+            <tr><td>Matched exactly</td><td>5,142</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Matched, invoice no. typed differently</td><td>507</td><td>100%</td><td>93.5%</td></tr>
+            <tr><td>GSTIN typo</td><td>326</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Tax under wrong head</td><td>269</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Amounts differ</td><td>498</td><td>100%</td><td>100%</td></tr>
+            <tr><td>Filed late (next month)</td><td>351</td><td>99.4%</td><td>100%</td></tr>
+            <tr><td>Supplier has not filed</td><td>651</td><td>95.5%</td><td>100%</td></tr>
+            <tr><td>Booked twice</td><td>240</td><td>100%</td><td>100%</td></tr>
+         </tbody>
+      </table>
+   </div>
+   <div class="strip"></div>
+</section>
+
+<!-- 9 · under the hood -->
 <section class="slide ink" data-strip="evidence">
-   <div class="kicker"><span class="n">06</span>Under the hood · tested live</div>
+   <div class="kicker"><span class="n">08</span>How it is built · partner tools tested live</div>
    <h2>Rules do the maths. AI reads and searches. A person decides.</h2>
    <div class="arch">
       <div class="lane">
@@ -380,53 +435,9 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <div class="strip"></div>
 </section>
 
-<!-- 8 · evidence -->
-<section class="slide paper" data-strip="evidence">
-   <div class="kicker"><span class="n">07</span>Evidence</div>
-   <h2>Measured on 17,120 bills with known answers.</h2>
-   <div class="ev2">
-      <div>
-         <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num">99.6%</div><p>messy months</p></div></div>
-         <p class="ev-note">20 seeded months per mode, 428 bills each. Messy = half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise.</p>
-         <p class="ev-note"><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
-      </div>
-      <table class="kinds">
-         <thead><tr><th>Messy months</th><th>Bills</th><th>Precision</th><th>Recall</th></tr></thead>
-         <tbody>
-            <tr><td>Matched exactly</td><td>5,142</td><td>100%</td><td>100%</td></tr>
-            <tr><td>Matched, invoice no. typed differently</td><td>507</td><td>100%</td><td>93.5%</td></tr>
-            <tr><td>GSTIN typo</td><td>326</td><td>100%</td><td>100%</td></tr>
-            <tr><td>Tax under wrong head</td><td>269</td><td>100%</td><td>100%</td></tr>
-            <tr><td>Amounts differ</td><td>498</td><td>100%</td><td>100%</td></tr>
-            <tr><td>Filed late (next month)</td><td>351</td><td>99.4%</td><td>100%</td></tr>
-            <tr><td>Supplier has not filed</td><td>651</td><td>95.5%</td><td>100%</td></tr>
-            <tr><td>Booked twice</td><td>240</td><td>100%</td><td>100%</td></tr>
-         </tbody>
-      </table>
-   </div>
-   <div class="strip"></div>
-</section>
-
-<!-- 9 · company -->
-<section class="slide ink" data-strip="claimed">
-   <div class="kicker"><span class="n">08</span>The company</div>
-   <h2>Every regular GST taxpayer does this every month.</h2>
-   <div class="biz">
-      <div class="biz-num"><div class="giant3 num">1.49 cr</div><p>regular GST taxpayers in India, each matching purchase credit before every return.</p></div>
-      <div class="biz-grid">
-         <div><h4>Who pays</h4><p>The business, per GSTIN per month. Price to test: ₹499.</p></div>
-         <div><h4>How it spreads</h4><p>Accountants who run dozens of clients: one approval queue for all of them.</p></div>
-         <div><h4>Riskiest assumption</h4><p>Owners will let an agent message suppliers. The approval queue keeps a person in charge.</p></div>
-         <div><h4>Next</h4><p>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, GSTR-1 checks.</p></div>
-      </div>
-   </div>
-   <div class="src">Source: GSTN, "GST @ 9 Years" report: 1,48,70,332 normal taxpayers on 30 June 2026. Price is a hypothesis, not tested.</div>
-   <div class="strip"></div>
-</section>
-
 <!-- 10 · close -->
 <section class="slide paper" data-strip="claimed">
-   <div class="kicker"><span class="n">09</span>Where it stands</div>
+   <div class="kicker"><span class="n">09</span>Where it stands · what is next</div>
    <h2>Real today, up to the filing button.</h2>
    <div class="close-grid">
       <table>
@@ -439,6 +450,8 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       <div class="links">
          <b>Code</b>github.com/adityabrabb/milaan
          <b>Run it</b>npm install, then npm run dev
+         <b>Next</b>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, GSTR-1 checks.
+         <b>Riskiest bet</b>Owners let an agent message suppliers. The approval queue keeps a person in charge.
          <b>Data</b>All demo data is generated. No real business or person.
          <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01
       </div>
