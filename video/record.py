@@ -90,55 +90,65 @@ async def main():
         await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 90,
                                                 'maxWidth': W, 'maxHeight': H})
 
-        # 1 · the month
-        await go(page, '/')
+        # 0 · the front door
+        await go(page, '/start')
         await page.wait_for_timeout(600)
-        await cap(page, 'Milaan is an AI GST firm. This month it matched <b>259 purchase bills</b> against GSTR-2B, the government\'s record.')
-        await page.wait_for_timeout(4200)
-        await point(page, page.locator('.kpi').nth(0))
+        await cap(page, 'Milaan is an AI GST firm. A business signs up with its name and <b>GSTIN</b> and gets an access code; anyone can open the demo shop.')
+        await page.wait_for_timeout(4800)
+        await click(page, page.get_by_role('button', name='Open the demo shop'))
+        await page.wait_for_url('**/')
+        await page.wait_for_load_state('networkidle')
+
+        # 1 · the month
+        await cap(page, 'The month is <b>four steps</b>. Every bill was checked against GSTR-2B, the government’s record. The red card is what to do next.')
+        await page.wait_for_timeout(4800)
+        await point(page, page.locator('.ringed'))
         await cap(page, '₹22.7 lakh of credit is safe to claim. <b>₹4.3 lakh is at risk</b>: suppliers who have not filed, or filed different amounts.')
         await page.wait_for_timeout(4200)
         await point(page, page.locator('.cells').nth(1))
         await cap(page, 'Every bill is one cell. Black: fix your books. Red: waiting on the supplier. Blue outline: claim next month.')
-        await page.wait_for_timeout(4500)
+        await page.wait_for_timeout(4200)
 
-        # 2 · bills
-        await click(page, page.get_by_role('link', name='Fix in your books'))
+        # 2 · fix the books
+        await click(page, page.locator('.step.current .btn.primary'))
         await page.wait_for_load_state('networkidle')
-        await cap(page, 'Each bill gets a status and the reason: typed GSTINs, tax under the wrong head, bills booked twice.')
-        await page.wait_for_timeout(1500)
-        await scroll(page, 360)
-        await page.wait_for_timeout(2800)
-
-        # 3 · approve book fixes
-        await click(page, page.locator('nav a', has_text='Actions'))
-        await page.wait_for_load_state('networkidle')
-        await cap(page, 'The firm proposes; the owner decides. <b>18 actions</b> wait. Nothing is changed or sent without a yes.')
-        await page.wait_for_timeout(3500)
-        await click(page, page.locator('.pick-list a').first)
-        await page.wait_for_load_state('networkidle')
-        await cap(page, 'Here: 28 register fixes, each shown with the old and new value before approval.')
-        await page.wait_for_timeout(3800)
+        await cap(page, 'Fix your books: Milaan drafted the corrections. Each shows the old and new value before you say yes.')
+        await page.wait_for_timeout(4200)
         await click(page, page.get_by_role('button', name='Approve and do it'))
+        await page.wait_for_selector('.done-notice, .step-done')
         await page.wait_for_load_state('networkidle')
-        await page.wait_for_selector('text=Done by owner')
-        await page.wait_for_timeout(600)
-        await cap(page, 'Approved. The register is edited, the month re-runs, and new work appears.')
+        await cap(page, 'Approved and stamped. The register is edited, the month re-runs, and the next item opens.')
         await page.wait_for_timeout(3800)
 
-        # 4 · a supplier follow-up
-        await click(page, page.locator('.tabs a').first)
+        # 3 · chase suppliers
+        await go(page, '/actions?step=suppliers')
+        await cap(page, 'Chase suppliers: one message each, in <b>English and Hindi</b>. Ask, remind, then hold the GST part of the payment.')
+        await page.wait_for_timeout(4800)
+        await click(page, page.get_by_role('button', name='Approve all'))
+        await page.wait_for_url('**sent=*')
         await page.wait_for_load_state('networkidle')
-        follow = page.locator('.pick-list a', has_text='Ask').first
-        await click(page, follow)
-        await page.wait_for_selector('.messages')
-        await page.wait_for_load_state('networkidle')
-        await cap(page, 'One follow-up per supplier, in <b>English and Hindi</b>: ask, remind, then hold the GST part of the payment.')
-        await page.wait_for_timeout(5500)
+        await cap(page, 'Sent (simulated). Now the firm waits for answers.')
+        await page.wait_for_timeout(2600)
+
+        # 4 · supplier replies, read by Gemini
+        await go(page, '/suppliers')
+        await cap(page, 'Suppliers write back, often in Hinglish. <b>Gemini reads each reply</b>; the reading is checked before anything changes.')
+        await page.wait_for_timeout(3600)
+        for i, kind, line in [
+            (0, 'promise', 'A promise to file by a date: <b>no reminder until then</b>.'),
+            (1, 'dispute', '"Not our bill": <b>reminders stop</b> and the owner decides.'),
+        ]:
+            await page.select_option('#replies select', index=i)
+            before = page.url
+            await click(page, page.locator(f'#replies button[value={kind}]'))
+            await page.wait_for_function('u => location.href !== u', arg=before)
+            await page.wait_for_load_state('networkidle')
+            await point(page, page.locator('.reply.fresh'))
+            await cap(page, line)
+            await page.wait_for_timeout(4200)
 
         # 5 · the return
-        await click(page, page.get_by_role('link', name='GSTR-3B', exact=True))
-        await page.wait_for_load_state('networkidle')
+        await go(page, '/return')
         await page.wait_for_selector('#leftout-title')
         await cap(page, 'The GSTR-3B draft: credit set off in the legal order, cash to pay, and every check before filing.')
         await page.wait_for_timeout(4200)
@@ -148,10 +158,10 @@ async def main():
         await cap(page, f'Filing straight from the books would over-claim <b>{amount}</b>, the mismatch behind a DRC-01C notice.')
         await page.wait_for_timeout(4500)
 
-        # 6 · reliability
+        # 6 · runs on its own
         await click(page, page.get_by_role('link', name='Run log', exact=True))
         await page.wait_for_load_state('networkidle')
-        await cap(page, 'Every run is logged step by step. Same inputs give the same run; outside calls retry, then fall back.')
+        await cap(page, 'Every morning Milaan re-runs <b>every client’s month</b> on its own. Each run is logged; outside calls retry, then fall back.')
         await page.wait_for_timeout(4500)
 
         # 7 · evidence
@@ -162,7 +172,7 @@ async def main():
 
         # 8 · close
         await go(page, '/')
-        await cap(page, 'Milaan, the AI GST firm. Matching, chasing and the return are real; sending and filing are simulated.')
+        await cap(page, 'Milaan, the AI GST firm. Sign-up, matching, chasing, replies and the return are real; sending and filing are simulated.')
         await page.wait_for_timeout(4500)
 
         await cdp.send('Page.stopScreencast')
