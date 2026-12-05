@@ -3,11 +3,14 @@
  *
  * Purpose: the demo month as real files in the portal's and Tally's
  * layouts, so anyone can download them, edit them and upload them
- * back to see the firm work on "their" data.
+ * back to see the firm work on "their" data. The GSTR-2B files are made
+ * out to the signed-in client's own GSTIN.
  */
 import { nextPeriod } from '@/domain/gst/period';
 import { demoWorkspace } from '@/firm/seed';
 import { toGstr2bJson, toRegisterCsv } from '@/ingest/export';
+import { activeClient, DEMO_CLIENT } from '@/server/clients';
+import { loadWorkspace } from '@/server/store';
 
 const FILES = {
    'purchase-register.csv': 'text/csv; charset=utf-8',
@@ -28,7 +31,12 @@ export async function GET(
    if (!(file in FILES)) return new Response('Not found', { status: 404 });
    const name = file as FileName;
    const ws = demoWorkspace(new Date());
-   const gstin = ws.business.gstin;
+   // ----- Made out to the signed-in client, so their own samples load.
+   const client = await activeClient();
+   const gstin =
+      client && client.id !== DEMO_CLIENT
+         ? (await loadWorkspace(client.id)).business.gstin
+         : ws.business.gstin;
    const body =
       name === 'purchase-register.csv'
          ? toRegisterCsv(ws.inputs.register)
