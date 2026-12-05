@@ -114,7 +114,10 @@ export function classifyMissingInBooks(portal: Bill): Finding {
 /**
  * Purpose: a second booking of a bill already in the register.
  */
-export function classifyDuplicate(register: Bill, originalId: string): Finding {
+export function classifyDuplicate(
+   register: Bill,
+   originalId: string,
+): Finding {
    return build(register, null, 'DUPLICATE_IN_BOOKS', 'REMOVE_DUPLICATE', {
       atRisk: creditOf(register.tax),
       reasons: [`Same bill as ${originalId}; claiming both over-claims.`],

@@ -6,60 +6,21 @@
  */
 
 export const NAME_PREFIXES = [
-   'Shree',
-   'Sai',
-   'Om',
-   'Laxmi',
-   'Balaji',
-   'Ganesh',
-   'Mahalaxmi',
-   'Navkar',
-   'Royal',
-   'Annapurna',
-   'Krishna',
-   'Bharat',
-   'Sunrise',
-   'Kaveri',
-   'Ujjwal',
-   'Vardhman',
-   'Siddhi',
-   'Patel',
-   'Jyoti',
-   'Amrut',
+   'Shree', 'Sai', 'Om', 'Laxmi', 'Balaji', 'Ganesh', 'Mahalaxmi', 'Navkar',
+   'Royal', 'Annapurna', 'Krishna', 'Bharat', 'Sunrise', 'Kaveri', 'Ujjwal',
+   'Vardhman', 'Siddhi', 'Patel', 'Jyoti', 'Amrut',
 ] as const;
 
 export const NAME_CORES = [
-   'Traders',
-   'Enterprises',
-   'Distributors',
-   'Agencies',
-   'Packaging',
-   'Foods',
-   'Wholesale',
-   'Suppliers',
-   'Marketing',
-   'Dairy',
-   'Spices',
-   'Plastics',
-   'Beverages',
-   'Stationers',
+   'Traders', 'Enterprises', 'Distributors', 'Agencies', 'Packaging',
+   'Foods', 'Wholesale', 'Suppliers', 'Marketing', 'Dairy', 'Spices',
+   'Plastics', 'Beverages', 'Stationers',
 ] as const;
 
 // ----- Two-digit state codes suppliers are drawn from (MH, GJ, KA, DL,
 // TN, TG, UP, RJ, MP, WB). The demo business sits in MH (27).
 export const SUPPLIER_STATES = [
-   '27',
-   '27',
-   '27',
-   '24',
-   '29',
-   '07',
-   '33',
-   '36',
-   '09',
-   '08',
-   '23',
-   '19',
+   '27', '27', '27', '24', '29', '07', '33', '36', '09', '08', '23', '19',
 ] as const;
 
 export const BUSINESS_STATE = '27';

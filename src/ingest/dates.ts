@@ -7,18 +7,8 @@
  */
 
 const MONTHS = [
-   'jan',
-   'feb',
-   'mar',
-   'apr',
-   'may',
-   'jun',
-   'jul',
-   'aug',
-   'sep',
-   'oct',
-   'nov',
-   'dec',
+   'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+   'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
 ];
 
 // ----- Two-digit years are taken as 20xx.

@@ -28,28 +28,22 @@
 
    --positive: var(--blue-ink);
    --negative: var(--red-ink);
-   --pill-positive-bg: #e3ebf7;
-   --pill-positive-ink: #123d7d;
-   --pill-negative-bg: #f8e1dc;
-   --pill-negative-ink: #831c1e;
-   --pill-warning-bg: #efe4c8;
-   --pill-warning-ink: #4a3b14;
-   --pill-neutral-bg: #ebe4d5;
-   --pill-neutral-ink: #3f3a30;
-   --pill-ink-bg: #141414;
-   --pill-ink-ink: #ffffff;
-   --pill-blue-bg: #e3ebf7;
-   --pill-blue-ink: #123d7d;
+   --pill-positive-bg: #e3ebf7; --pill-positive-ink: #123d7d;
+   --pill-negative-bg: #f8e1dc; --pill-negative-ink: #831c1e;
+   --pill-warning-bg: #efe4c8; --pill-warning-ink: #4a3b14;
+   --pill-neutral-bg: #ebe4d5; --pill-neutral-ink: #3f3a30;
+   --pill-ink-bg: #141414; --pill-ink-ink: #ffffff;
+   --pill-blue-bg: #e3ebf7; --pill-blue-ink: #123d7d;
 
    --font: var(--font-anek), var(--font-anek-deva), system-ui, sans-serif;
-   --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+   --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
    --fs-title: 30px;
    --fs-section: 16px;
    --fs-kpi: 26px;
    --fs-lead: 42px;
    --fs-body: 15px;
    --fs-small: 13px;
-   --wide: 'wdth' 112;
+   --wide: "wdth" 112;
 
    --sidebar-width: 240px;
    --pad: 32px;

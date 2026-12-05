@@ -37,23 +37,19 @@ type Field =
 
 // ----- Header spellings per field, compared after squash().
 const HEADER_ALIASES: Record<Field, string[]> = {
-   gstin: ['gstin', 'suppliergstin', 'gstinuin', 'partygstin', 'gstno', 'ctin'],
-   supplierName: ['suppliername', 'partyname', 'name', 'vendor', 'tradename'],
+   gstin: [
+      'gstin', 'suppliergstin', 'gstinuin', 'partygstin', 'gstno', 'ctin',
+   ],
+   supplierName: [
+      'suppliername', 'partyname', 'name', 'vendor', 'tradename',
+   ],
    invoiceNo: [
-      'invoiceno',
-      'invoicenumber',
-      'billno',
-      'supplierinvoiceno',
-      'inum',
+      'invoiceno', 'invoicenumber', 'billno', 'supplierinvoiceno', 'inum',
       'voucherno',
    ],
    date: ['invoicedate', 'billdate', 'date', 'supplierinvoicedate', 'dt'],
    taxable: [
-      'taxablevalue',
-      'taxable',
-      'taxableamount',
-      'txval',
-      'assessablevalue',
+      'taxablevalue', 'taxable', 'taxableamount', 'txval', 'assessablevalue',
    ],
    igst: ['igst', 'integratedtax', 'igstamount', 'iamt'],
    cgst: ['cgst', 'centraltax', 'cgstamount', 'camt'],

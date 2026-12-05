@@ -79,9 +79,9 @@ const NOISE = {
 // ----- Unrelated next-month bills, as a share of the register.
 const NEXT_MONTH_NOISE_SHARE = 0.2;
 
-const PER_BILL_KINDS = (Object.keys(PLANTED_RATES) as FindingKind[]).filter(
-   (k) => k !== 'DUPLICATE_IN_BOOKS' && k !== 'MISSING_IN_BOOKS',
-);
+const PER_BILL_KINDS = (
+   Object.keys(PLANTED_RATES) as FindingKind[]
+).filter((k) => k !== 'DUPLICATE_IN_BOOKS' && k !== 'MISSING_IN_BOOKS');
 
 /**
  * Purpose: generate one month with ground truth.

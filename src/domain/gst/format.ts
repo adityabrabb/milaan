@@ -23,10 +23,8 @@ export function formatRupees(amount: number): string {
  * "11 दिस॰ 2026" (hi-IN).
  */
 export function formatDateIn(iso: string, locale: 'en-IN' | 'hi-IN'): string {
-   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-   });
+   return new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString(
+      locale,
+      { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' },
+   );
 }

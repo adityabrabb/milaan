@@ -25,13 +25,7 @@ type Json = Record<string, unknown>;
 
 // ----- Portal sections this import does not turn into bills yet.
 const OTHER_SECTIONS = [
-   'b2ba',
-   'cdnr',
-   'cdnra',
-   'isd',
-   'isda',
-   'impg',
-   'impgsez',
+   'b2ba', 'cdnr', 'cdnra', 'isd', 'isda', 'impg', 'impgsez',
 ];
 
 /**
@@ -94,10 +88,8 @@ function toBill(
    const invoiceNo = String(invoice.inum ?? '').trim();
    const date = parseIndianDate(String(invoice.dt ?? invoice.idt ?? ''));
    if (!invoiceNo || !date) {
-      return (
-         `Skipped an invoice of ${String(supplier.ctin)}: ` +
-         'missing number or date.'
-      );
+      return `Skipped an invoice of ${String(supplier.ctin)}: ` +
+         'missing number or date.';
    }
    const tax = taxOf(invoice);
    return {
@@ -131,11 +123,7 @@ function taxOf(invoice: Json): TaxAmounts {
       ? ((invoice.items ?? invoice.itms) as unknown[])
       : [];
    const total: TaxAmounts = {
-      taxable: 0,
-      igst: 0,
-      cgst: 0,
-      sgst: 0,
-      cess: 0,
+      taxable: 0, igst: 0, cgst: 0, sgst: 0, cess: 0,
    };
    for (const raw of items.map(asObject)) {
       const item = asObject(raw.itm_det ?? raw);

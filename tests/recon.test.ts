@@ -55,22 +55,29 @@ describe('reconcile — one case per kind', () => {
    it('matches through invoice formatting differences', () => {
       const r = bill({ id: 'R1', invoiceNo: 'inv/26-27/01001' });
       const p = onPortal(bill({ id: 'X', invoiceNo: 'INV-1001' }), 'P1');
-      expect(kindOf(run([r], [p]), 'R1')).toBe('MATCHED');
+      expect(kindOf(run([r], [p]), 'R1'))
+         .toBe('MATCHED');
    });
 
    it('matches a slipped digit when amounts and date agree', () => {
       const r = bill({ id: 'R1', invoiceNo: '4471' });
       const p = onPortal(bill({ id: 'X', invoiceNo: '4417' }), 'P1');
       // two edits on four digits is too far even with the date bonus
-      expect(kindOf(run([r], [p]), 'R1')).toBe('MISSING_IN_2B');
+      expect(kindOf(run([r], [p]), 'R1'))
+         .toBe('MISSING_IN_2B');
       const near = onPortal(bill({ id: 'X', invoiceNo: '4472' }), 'P2');
-      expect(kindOf(run([r], [near]), 'R1')).toBe('MATCHED_FUZZY');
+      expect(
+         kindOf(run([r], [near]), 'R1'),
+      ).toBe('MATCHED_FUZZY');
    });
 
    it('ties a mistyped GSTIN to the supplier it meant', () => {
       const r = bill({ id: 'R1', gstin: '27AAPFX0939F1ZV' });
       const p = onPortal(bill({ id: 'X' }), 'P1');
-      const f = findingFor(run([r], [p]), 'R1');
+      const f = findingFor(
+         run([r], [p]),
+         'R1',
+      );
       expect(f.kind).toBe('GSTIN_TYPO');
       expect(f.action).toBe('FIX_GSTIN');
       expect(f.creditClaimable).toBe(1800);
@@ -79,13 +86,17 @@ describe('reconcile — one case per kind', () => {
    it('flags the wrong tax head', () => {
       const r = bill({ id: 'R1', tax: interstate(10_000) });
       const p = onPortal(bill({ id: 'X', tax: local(10_000) }), 'P1');
-      expect(kindOf(run([r], [p]), 'R1')).toBe('TAX_HEAD_MISMATCH');
+      expect(kindOf(run([r], [p]), 'R1'))
+         .toBe('TAX_HEAD_MISMATCH');
    });
 
    it('claims the lower amount on a value mismatch', () => {
       const r = bill({ id: 'R1', tax: local(12_000) });
       const p = onPortal(bill({ id: 'X', tax: local(10_000) }), 'P1');
-      const f = findingFor(run([r], [p]), 'R1');
+      const f = findingFor(
+         run([r], [p]),
+         'R1',
+      );
       expect(f.kind).toBe('VALUE_MISMATCH');
       expect(f.creditClaimable).toBe(1800);
       expect(f.creditAtRisk).toBe(360);
@@ -108,7 +119,10 @@ describe('reconcile — one case per kind', () => {
    });
 
    it('chases a supplier who has not filed', () => {
-      const f = findingFor(run([bill({ id: 'R1' })], []), 'R1');
+      const f = findingFor(
+         run([bill({ id: 'R1' })], []),
+         'R1',
+      );
       expect(f.kind).toBe('MISSING_IN_2B');
       expect(f.action).toBe('CHASE_SUPPLIER');
       expect(f.creditAtRisk).toBe(1800);

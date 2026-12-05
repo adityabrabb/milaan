@@ -6,212 +6,101 @@
 
 /* ----- paper grain over the whole book */
 body::after {
-   content: '';
-   position: fixed;
-   inset: 0;
-   z-index: 40;
-   pointer-events: none;
-   opacity: 0.22;
-   mix-blend-mode: multiply;
+   content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+   opacity: 0.22; mix-blend-mode: multiply;
    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* ----- the title, ruled off by hand in red ink */
-.title-row h1 {
-   display: inline-block;
-   position: relative;
-   padding-bottom: 12px;
-}
+.title-row h1 { display: inline-block; position: relative; padding-bottom: 12px; }
 .title-row h1::after {
-   content: '';
-   position: absolute;
-   left: -4px;
-   right: -10px;
-   bottom: 0;
-   height: 10px;
-   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2C80 1.6 190 3.8 398 2.2M4 8.2c110-1.8 240 .6 392-1.4' fill='none' stroke='%23c4242a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
-      no-repeat center / 100% 100%;
+   content: ""; position: absolute; left: -4px; right: -10px; bottom: 0; height: 10px;
+   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2C80 1.6 190 3.8 398 2.2M4 8.2c110-1.8 240 .6 392-1.4' fill='none' stroke='%23c4242a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
 }
 
 /* ----- margin notes */
 .hand {
-   display: inline-block;
-   font-family: var(--font-hand), cursive;
-   font-size: 19px;
-   line-height: 1;
-   font-weight: 700;
-   transform: rotate(-3deg);
-   transform-origin: left center;
+   display: inline-block; font-family: var(--font-hand), cursive;
+   font-size: 19px; line-height: 1; font-weight: 700;
+   transform: rotate(-3deg); transform-origin: left center;
 }
-.hand.red {
-   color: var(--red-ink);
-}
-.hand.blue {
-   color: var(--blue-ink);
-}
-.hand.ink {
-   color: var(--muted);
-   font-weight: 400;
-}
-.hand.paper {
-   color: var(--cloth-ink);
-}
+.hand.red { color: var(--red-ink); }
+.hand.blue { color: var(--blue-ink); }
+.hand.ink { color: var(--muted); font-weight: 400; }
+.hand.paper { color: var(--cloth-ink); }
 
 /* ----- pen ticks */
-.ink-tick {
-   color: var(--blue-ink);
-   flex: none;
-}
-.step-tick {
-   width: 34px;
-   height: 34px;
-   margin: -3px 0 -3px -4px;
-}
-.big-tick {
-   width: 72px;
-   height: 72px;
-}
+.ink-tick { color: var(--blue-ink); flex: none; }
+.step-tick { width: 34px; height: 34px; margin: -3px 0 -3px -4px; }
+.big-tick { width: 72px; height: 72px; }
 
 /* ----- the total, ringed */
-.ringed {
-   position: relative;
-   display: inline-block;
-}
+.ringed { position: relative; display: inline-block; }
 .ring {
-   position: absolute;
-   left: -12px;
-   top: -7px;
-   width: calc(100% + 30px);
-   height: calc(100% + 14px);
-   max-width: none;
-   color: var(--blue-ink);
-   opacity: 0.8;
-   pointer-events: none;
+   position: absolute; left: -12px; top: -7px;
+   width: calc(100% + 30px); height: calc(100% + 14px);
+   max-width: none; color: var(--blue-ink); opacity: 0.8; pointer-events: none;
 }
 
 /* ----- rubber stamps */
 .stamp-ink {
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
-   flex: none;
-   padding: 4px 10px 3px;
-   border: 3px double currentColor;
-   border-radius: 5px;
-   font-size: 14px;
-   line-height: 17px;
-   font-weight: 800;
-   letter-spacing: 0.1em;
-   text-transform: uppercase;
-   font-variation-settings: var(--wide);
-   transform: rotate(-5deg);
-   mix-blend-mode: multiply;
-   white-space: nowrap;
+   display: inline-flex; align-items: center; gap: 6px; flex: none;
+   padding: 4px 10px 3px; border: 3px double currentColor; border-radius: 5px;
+   font-size: 14px; line-height: 17px; font-weight: 800; letter-spacing: 0.1em;
+   text-transform: uppercase; font-variation-settings: var(--wide);
+   transform: rotate(-5deg); mix-blend-mode: multiply; white-space: nowrap;
    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.stamp-ink.blue {
-   color: var(--blue-ink);
-}
-.stamp-ink.red {
-   color: var(--red-ink);
-}
-.stamp-ink.ink {
-   color: #3b362c;
-}
+.stamp-ink.blue { color: var(--blue-ink); }
+.stamp-ink.red { color: var(--red-ink); }
+.stamp-ink.ink { color: #3b362c; }
 
 /* ----- carbon slips torn from a bill book */
 .message.slip {
-   position: relative;
-   padding: 26px 16px 16px;
-   border: 0;
-   border-radius: 0;
+   position: relative; padding: 26px 16px 16px; border: 0; border-radius: 0;
    color: #253a8a;
    background-color: #fbf8f0;
-   box-shadow:
-      0 1px 0 rgba(20, 20, 20, 0.08),
-      0 10px 18px -12px rgba(20, 20, 20, 0.35);
+   box-shadow: 0 1px 0 rgba(20, 20, 20, 0.08), 0 10px 18px -12px rgba(20, 20, 20, 0.35);
    transform: rotate(-0.6deg);
 }
-.message.slip + .message.slip {
-   transform: rotate(0.5deg);
-}
+.message.slip + .message.slip { transform: rotate(0.5deg); }
 .message.slip::before {
-   content: '';
-   position: absolute;
-   left: 0;
-   right: 0;
-   top: 0;
-   height: 8px;
-   background: radial-gradient(
-         circle at 5px 0,
-         var(--surface) 3.2px,
-         transparent 3.6px
-      )
-      0 0 / 12px 8px repeat-x;
+   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+   background: radial-gradient(circle at 5px 0, var(--surface) 3.2px, transparent 3.6px) 0 0 / 12px 8px repeat-x;
 }
 .message.slip figcaption {
-   display: flex;
-   justify-content: space-between;
-   gap: 12px;
-   margin-bottom: 8px;
-   padding-bottom: 6px;
+   display: flex; justify-content: space-between; gap: 12px;
+   margin-bottom: 8px; padding-bottom: 6px;
    border-bottom: 1.5px solid rgba(196, 36, 42, 0.45);
-   color: var(--red-ink);
-   font-size: 12px;
-   letter-spacing: 0.06em;
-   text-transform: uppercase;
-   font-weight: 600;
+   color: var(--red-ink); font-size: 12px; letter-spacing: 0.06em;
+   text-transform: uppercase; font-weight: 600;
 }
 
 /* the carbon writes on the slip's own rules */
 .message.slip p {
    line-height: 26px;
    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0 25px,
-      #e1d8c5 25px 26px
-   );
+      to bottom, transparent 0 25px, #e1d8c5 25px 26px);
 }
-.message.slip[lang='hi'] p {
-   line-height: 26px;
-}
+.message.slip[lang="hi"] p { line-height: 26px; }
 
 /* ----- the binding's stitches */
 .stitches {
-   position: absolute;
-   left: 12px;
-   right: 12px;
-   bottom: 6px;
+   position: absolute; left: 12px; right: 12px; bottom: 6px;
    border-top: 2px dashed rgba(243, 238, 227, 0.55);
 }
 
 /* ----- stamped notices */
-.done-notice {
-   display: flex;
-   align-items: center;
-   gap: 14px;
-}
+.done-notice { display: flex; align-items: center; gap: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-   .hand,
-   .stamp-ink,
-   .message.slip {
-      transform: none;
-   }
+   .hand, .stamp-ink, .message.slip { transform: none; }
 }
 
 /* ----- room for the ring round the lead figure */
-.kpi.lead .kpi-value {
-   margin: 14px 0 10px;
-}
+.kpi.lead .kpi-value { margin: 14px 0 10px; }
 
 /* ----- a passed filing check is ticked, not labelled */
-.check-mark {
-   display: inline-flex;
-   flex: none;
-}
-.check-mark .ink-tick {
-   width: 26px;
-   height: 26px;
-}
+.check-mark { display: inline-flex; flex: none; }
+.check-mark .ink-tick { width: 26px; height: 26px; }

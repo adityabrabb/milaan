@@ -54,7 +54,8 @@ export function supplierIntel(): SupplierIntel | null {
  * Purpose: the due-date watcher, or null without an Olostep key.
  */
 export function dueDateWatcher():
-   ((label: string, normalDue: string) => Promise<DueDateNotice>) | null {
+   | ((label: string, normalDue: string) => Promise<DueDateNotice>)
+   | null {
    const key = process.env.OLOSTEP_API_KEY;
    return key ? (label, due) => checkDueDate(key, label, due) : null;
 }

@@ -24,7 +24,10 @@ describe('setOff', () => {
    });
 
    it('never crosses CGST and SGST', () => {
-      const r = setOff({ ...NO_TAX, sgst: 100 }, { ...NO_TAX, cgst: 100 });
+      const r = setOff(
+         { ...NO_TAX, sgst: 100 },
+         { ...NO_TAX, cgst: 100 },
+      );
       expect(r.cashPayable.sgst).toBe(100);
       expect(r.carryForward.cgst).toBe(100);
    });
@@ -91,9 +94,8 @@ describe('draftGstr3b', () => {
          portal: [onPortal(matched, 'P1')],
          nextPortal: [],
       });
-      expect(
-         draftGstr3b('102026', withDup, outward, '2026-11-10').canFile,
-      ).toBe(false);
+      expect(draftGstr3b('102026', withDup, outward, '2026-11-10').canFile)
+         .toBe(false);
    });
 });
 
