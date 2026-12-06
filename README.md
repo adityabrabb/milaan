@@ -37,11 +37,11 @@ one step of it. Milaan covers the full monthly cycle:
 | A2 asks for | Milaan does |
 |---|---|
 | The whole job, not a step | Collect → match → verify → chase → prepare → approve → file, every month, in one loop (`src/firm/pipeline.ts`) |
-| Work a firm is paid for (bookkeeping, tax filing, compliance) | GSTR-2B reconciliation, book corrections, supplier follow-ups, the GSTR-3B draft with legal set-off |
+| Work a firm is paid for (bookkeeping, tax filing, compliance) | GSTR-2B reconciliation, book corrections, supplier follow-ups, GSTR-1 from the sales register, the GSTR-3B draft with legal set-off (reverse charge, rule 37, the section 16(4) time limit), and PMT-06 for quarterly filers |
 | Agents that act, not chat | Proposes concrete actions: register edits, follow-up messages in English and Hindi, the filing |
-| A human where it matters | Every outward or risky action waits in an approval queue; approval is human-only, by code |
+| A human where it matters | Every outward or risky action waits in an approval queue; approval is human-only, by code; an approved book change can be undone exactly |
 | A firm with clients | A business registers with its name and GSTIN (checked by its check digit) and gets an access code; each client's books are kept in their own file, and an accountant sees every client they serve on their own device |
-| Runs on its own | The server runs every client's month each morning by itself (`src/server/daily.ts`), finds newly filed bills and moves follow-ups up the ladder; a free GitHub Actions schedule wakes hosts that sleep |
+| Runs on its own | The server runs every client's month each morning by itself (`src/server/daily.ts`), finds newly filed bills, moves follow-ups up the ladder and leaves the owner a short morning note in English and Hindi; a free GitHub Actions schedule wakes hosts that sleep |
 | Hears back | When a supplier replies ("will file by the 10th", "already filed", "not our bill"), Gemini reads it in English, Hindi or Hinglish, and the reminders wait, re-check or stop to match |
 | Works with other agents | An MCP server gives any agent read access and a re-check, but no approve tool |
 
@@ -50,11 +50,11 @@ one step of it. Milaan covers the full monthly cycle:
 ```
  purchase register (CSV / bill photo) ─┐
  GSTR-2B this month + next month ──────┼─► reconcile ─► verify suppliers ─► plan follow-ups
- sales tax for the month ──────────────┘        │                │                 │
-                                                 ▼                ▼                 ▼
+ sales register ─► GSTR-1 ─────────────┤       │                │                 │
+ unpaid bills (rule 37) ───────────────┘       ▼                ▼                 ▼
                                           GSTR-3B draft ◄── summary        approval queue ─► execute
-                                         (set-off, checks)                (owner decides)    (books edited,
-                                                                                              messages, filing)
+                                     (set-off, checks; PMT-06        (owner decides,     (books edited,
+                                      for quarterly filers)          can undo books)      messages, filing)
 ```
 
 | Step | What happens | Real or simulated |
@@ -63,8 +63,9 @@ one step of it. Milaan covers the full monthly cycle:
 | Match | Five passes: exact → fuzzy invoice number → GSTIN typo → exact with amount differences → next month's 2B. Then duplicates, tax-head mismatches, blocked credit and bills in 2B but not in the books | Real, rule-based |
 | Verify | GSTIN checksum and entity type from the PAN; supplier contacts from Crustdata, then the live web via Olostep | Real (needs keys); falls back to the checksum |
 | Chase | One follow-up per supplier, in English and Hindi, on a three-step ladder: ask, remind, hold the GST part of the payment | Drafts real; sending simulated |
-| Prepare | GSTR-3B Tables 3.1(a), 4 and 6.1; credit set off in the order of CGST Act s.49 and rule 88A; checks before filing; due-date extensions found by Olostep | Real |
-| Approve | Queue with idempotency keys; a newer proposal for the same target supersedes the old one | Real |
+| Prepare | GSTR-1 (B2B, B2CL, B2CS) from the sales register, as the portal's JSON; GSTR-3B Tables 3.1(a), 3.1(d), 4 and 6.1 from the same sales; reverse charge paid in cash and claimed in 4A(3); credit unpaid after 180 days reversed in 4(B)(2) and claimed back once paid (rule 37); credit past 30 November of the next year left out (s.16(4)); credit set off in the order of CGST Act s.49 and rule 88A; quarterly filers get PMT-06 in months one and two and the quarter's return due the 22nd or 24th by state; due-date extensions found by Olostep | Real |
+| Approve | Queue with idempotency keys; a newer proposal for the same target supersedes the old one; an applied book change can be undone, and only a person can undo | Real |
+| Report | A morning note to the owner after the daily run: decisions waiting, credit at risk, days left | Note real; WhatsApp delivery simulated |
 | File | Returns a `SIM-` reference | Simulated (real filing needs a GST Suvidha Provider licence) |
 
 **Where AI is used, and where it is not.** The model reads bill photos,
@@ -132,11 +133,12 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
 | Screen | For |
 |---|---|
 | Welcome | Register a business (name and GSTIN, then your own files or sample bills), sign in with an access code, reopen the clients this device knows, or open the demo shop with no sign-up |
-| Your month | The month as four steps (bring your files, fix your books, chase suppliers, file GSTR-3B), each with its state and one button; the step waiting on you stands out. Under it: credit claimable now, at risk, moving to next month, cash to pay, and every bill as one cell |
-| To approve | One tab per step. The next decision is open with the exact message or register edit; a decision moves on to the next one, and a finished step points to the next. Supplier messages can be approved together |
+| Your month | The month as four steps (bring your files, fix your books, chase suppliers, file GSTR-3B), each with its state and one button; the step waiting on you stands out. Under it: today's morning note, credit claimable now, at risk, moving to next month, cash to pay, and every bill as one cell |
+| To approve | One tab per step. The next decision is open with the exact message or register edit; a decision moves on to the next one, and a finished step points to the next. Supplier messages can be approved together; an applied book change has an undo |
 | Bills | Every bill with its status and reason, filterable by group |
 | Suppliers | Supplier replies (paste what they wrote, or tap a sample), each read and stamped with what Milaan will do; who holds up credit, how to reach them, which step of the ladder |
-| GSTR-3B | The draft return, the set-off, the credit left out and why, and the checks before filing |
+| GSTR-3B | The draft return (or PMT-06 for a quarterly filer), the set-off, reverse charge, rule 37 reversals, the credit left out and why, and the checks before filing |
+| GSTR-1 | Sales by section, the registered buyers, checks on buyer GSTINs and tax heads, and the JSON to upload on the portal |
 | Run log · Evidence · Your files | Each run step by step; the eval; uploads and samples |
 
 Accessible by default: skip link, labelled forms, colour never the only
@@ -148,7 +150,7 @@ font for Devanagari messages.
 ```bash
 npm install
 npm run dev          # http://localhost:3000: register, or open the demo shop
-npm run check        # lint + typecheck + 113 tests
+npm run check        # lint + typecheck + 137 tests
 npm run eval         # writes eval/report.md and eval/report.json
 ```
 
@@ -191,7 +193,7 @@ when the service restarts.
 
 ## Assumptions
 
-- Monthly filer, regular scheme, buyer and suppliers in India.
+- Regular scheme (monthly or quarterly), buyer and suppliers in India.
 - The demo client and its bills are synthetic. No real business, GSTIN
   or person is used; demo contacts use the reserved `.test` domain.
 - Sending messages and filing the return are simulated. Everything up to
@@ -209,13 +211,11 @@ Said plainly, so nobody has to find it:
   with known answers, which is how the matcher can be scored at all.
   Real books will have patterns the generator does not; the next step is
   running it on real, anonymised registers.
-- **Quarterly filers.** Most small businesses can file quarterly under
-  QRMP (Quarterly Return, Monthly Payment). Milaan assumes monthly.
-- **Other credit rules.** Reverse charge (RCM), reversing credit when a
-  supplier is not paid within 180 days (rule 37), and the time limit on
-  claiming (section 16(4)) are not applied yet.
-- **The sales side.** GSTR-1 is not prepared; the month's sales tax is
-  typed in from the sales register.
+- **Simplified rules.** PMT-06 pays the month's own tax after credit
+  (the self-assessment method, not the 35% fixed sum). Rule 37 claims
+  credit back when a bill leaves the unpaid list, not part by part.
+  GSTR-1 covers B2B, B2CL and B2CS; exports, credit notes and the HSN
+  summary are not prepared yet.
 - **Sending and filing.** Messages need the WhatsApp Business API and
   email sending; filing needs a GST Suvidha Provider. Both are
   simulated, and everything before them is real.
