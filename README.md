@@ -50,8 +50,8 @@ one step of it. Milaan covers the full monthly cycle:
 ```
  purchase register (CSV / bill photo) ─┐
  GSTR-2B this month + next month ──────┼─► reconcile ─► verify suppliers ─► plan follow-ups
- sales register ─► GSTR-1 ─────────────┤       │                │                 │
- unpaid bills (rule 37) ───────────────┘       ▼                ▼                 ▼
+ sales register ─► GSTR-1 ─────────────┤        │                │                 │
+ unpaid bills (rule 37) ───────────────┘        ▼                ▼                 ▼
                                           GSTR-3B draft ◄── summary        approval queue ─► execute
                                      (set-off, checks; PMT-06        (owner decides,     (books edited,
                                       for quarterly filers)          can undo books)      messages, filing)
