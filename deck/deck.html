@@ -5,19 +5,22 @@
 <title>Milaan — the AI GST firm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,300..800&family=Anek+Latin:wdth,wght@75..125,300..800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,300..800&family=Anek+Latin:wdth,wght@75..125,300..800&family=Kalam:wght@400;700&display=block" rel="stylesheet">
 <style>
-/* Milaan pitch deck. 1920x1080 slides. The ledger's two inks carry the
-   story: red for credit at risk, blue for credit you can claim. The
-   through-line is the month's ledger strip along the foot of every
-   slide: 240 bills that start unknown and end claimed. */
+/* Milaan pitch deck. 1920x1080 slides, made of the app's own khata:
+   ruled paper, the red cloth of the binding, and the book's two inks
+   (red for credit at risk, blue for credit you can claim). The munim's
+   hand marks every slide: a note, a stamp, a tick or a ringed figure,
+   each saying something true. The through-line is the month's ledger
+   strip along the foot of every slide: bills that start unknown and end
+   claimed. */
 :root {
    --cloth: #b3161d;      /* bahi-khata cloth */
    --paper: #f3eee3;      /* account-book paper */
    --ink: #141414;
    --blue: #1d5fbf;
    --red: #c4242a;
-   --red-on-ink: #ff3b30;  /* the same red, bright enough for black slides */
+   --hand: "Kalam", cursive; /* the munim's handwriting, as in the app */
    --rule: #d9d1c1;
    --muted: #5b564c;
    --m: 112px;            /* slide margin */
@@ -29,8 +32,43 @@ body { background: #222; font-family: "Anek Latin", "Anek Devanagari", sans-seri
    background: var(--paper); padding: var(--m) var(--m) 0;
    margin: 0 auto 40px; page-break-after: always;
 }
-.slide.cloth { background: var(--cloth); color: var(--paper); }
-.slide.ink { background: var(--ink); color: var(--paper); }
+.slide.paper { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), var(--paper); }
+.slide.cloth { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), var(--cloth); color: var(--paper); }
+/* the binding's stitches down the cloth's spine */
+.slide.cloth::after {
+   content: ""; position: absolute; top: 28px; bottom: 28px; left: 44px;
+   border-left: 3px dashed rgba(243,238,227,.55);
+}
+
+/* ----- the munim's hand, drawn as in the app */
+.hand {
+   font-family: var(--hand); font-weight: 700; line-height: 1.05;
+   display: inline-block; transform: rotate(-3deg); transform-origin: left center;
+}
+.hand.red { color: var(--red); }
+.hand.blue { color: var(--blue); }
+.hand.paper { color: var(--paper); }
+.note { position: absolute; z-index: 3; font-size: 38px; }
+.stamp {
+   display: inline-block; padding: 10px 20px 7px; border: 7px double currentColor;
+   border-radius: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+   font-variation-settings: "wdth" 112; line-height: 1; transform: rotate(-5deg);
+   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.stamp.red { color: var(--red); }
+.stamp.blue { color: var(--blue); }
+.stamp.paper { color: var(--paper); }
+.tick { width: .9em; height: .9em; vertical-align: -0.1em; margin-right: .2em; }
+.tick path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.ringed { position: relative; display: inline-block; }
+.ring {
+   position: absolute; left: -6%; top: -10%; width: 112%; height: 122%;
+   overflow: visible; pointer-events: none;
+}
+.ring path { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .85; }
+.ringed.blue .ring { color: var(--blue); }
+.ringed.red .ring { color: var(--red); }
+.ringed.paper .ring { color: var(--paper); }
 /* paper: faint ruled lines and a red margin rule, like the khata page */
 .slide.paper::before {
    content: ""; position: absolute; inset: 0;
@@ -49,19 +87,26 @@ body { background: #222; font-family: "Anek Latin", "Anek Devanagari", sans-seri
       repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px);
 }
 .slide > * { position: relative; z-index: 1; }
+/* margin notes and stamps are pinned to the page, not the flow */
+.slide > .note, .slide > .pin { position: absolute; z-index: 3; }
 .kicker {
    font-size: 22px; letter-spacing: .14em; text-transform: uppercase;
    font-weight: 600; font-variation-settings: "wdth" 110;
 }
 .kicker .n { color: var(--red); margin-right: 14px; }
-.cloth .kicker .n, .ink .kicker .n { color: var(--paper); opacity: .6; }
+.cloth .kicker .n { color: var(--paper); opacity: .7; }
 h1, h2 {
    font-weight: 800; font-variation-settings: "wdth" 112;
    letter-spacing: -0.02em; line-height: .98;
 }
 h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
+h2::after {
+   content: ""; display: block; width: 560px; height: 16px; margin-top: 18px;
+   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2C80 1.6 190 3.8 398 2.2M4 8.2c110-1.8 240 .6 392-1.4' fill='none' stroke='%23c4242a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left / 100% 100%;
+}
+.cloth h2::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M2 3.2C80 1.6 190 3.8 398 2.2M4 8.2c110-1.8 240 .6 392-1.4' fill='none' stroke='%23f3eee3' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .lede { font-size: 32px; line-height: 1.35; max-width: 1180px; margin-top: 28px; color: var(--muted); }
-.cloth .lede, .ink .lede { color: rgba(243,238,227,.82); }
+.cloth .lede { color: rgba(243,238,227,.86); }
 .red { color: var(--red); }
 .blue { color: var(--blue); }
 .num { font-variant-numeric: tabular-nums; }
@@ -76,9 +121,11 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .strip i.b { background: var(--blue); }
 .strip i.k { background: var(--ink); }
 .strip i.l { background: transparent; box-shadow: inset 0 0 0 2.5px var(--blue); }
-.cloth .strip i { background: rgba(243,238,227,.25); }
-.cloth .strip i.r { background: var(--paper); }
-.ink .strip i { background: #3a3a3a; }
+.cloth .strip i { background: rgba(243,238,227,.22); }
+.cloth .strip i.b { background: var(--paper); }
+.cloth .strip i.r { background: rgba(20,20,20,.5); }
+.cloth .strip i.k { background: rgba(20,20,20,.28); }
+.cloth .strip i.l { background: transparent; box-shadow: inset 0 0 0 2.5px var(--paper); }
 .strip-label {
    position: absolute; left: var(--m); bottom: 140px; z-index: 1;
    font-size: 20px; letter-spacing: .08em; text-transform: uppercase; opacity: .7;
@@ -117,7 +164,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    font-size: 300px; font-weight: 800; line-height: .9; letter-spacing: -0.035em;
    font-variation-settings: "wdth" 100; margin-top: 30px;
 }
-.stakes-row { display: flex; gap: 96px; margin-top: 44px; }
+.stakes-row { display: flex; gap: 96px; margin-top: 24px; }
 .stakes-row div { font-size: 30px; line-height: 1.3; max-width: 520px; }
 .stakes-row b { display: block; font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
 .tag {
@@ -126,16 +173,17 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 }
 
 /* ----- 4 loop */
-.loop { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 64px; border-top: 3px solid var(--paper); }
-.loop > div { padding: 26px 22px 28px; border-right: 1px solid rgba(243,238,227,.25); min-height: 330px; }
+.loop { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 34px; border-top: 3px solid var(--paper); }
+.loop > div { padding: 22px 22px 24px; border-right: 1px solid rgba(243,238,227,.25); min-height: 300px; }
 .loop > div:first-child { padding-left: 0; }
 .loop > div:last-child { border-right: 0; }
 .loop .i { font-size: 22px; opacity: .55; }
 .loop h4 { font-size: 46px; font-weight: 800; font-variation-settings: "wdth" 108; margin: 8px 0 16px; }
 .loop p { font-size: 23px; line-height: 1.35; opacity: .85; }
 .loop .st { margin-top: 18px; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
-.loop .st.real { color: #8fb6f2; }
-.loop .st.sim { color: var(--red-on-ink); }
+.loop .st.real { display: inline-block; color: var(--paper); border: 4px double currentColor; border-radius: 6px; padding: 5px 10px 3px; transform: rotate(-4deg); }
+.loop .st.sim { font-family: var(--hand); font-size: 28px; letter-spacing: 0; text-transform: none; color: var(--paper); transform: rotate(-3deg); }
+.loop .you .st { display: inline-block; color: var(--red); border: 4px double currentColor; border-radius: 6px; padding: 5px 10px 3px; transform: rotate(-4deg); }
 .loop > div.you { padding-left: 22px; background: var(--paper); color: var(--ink); margin-top: -3px; border-top: 3px solid var(--red); }
 .loop > div.you p { opacity: 1; }
 
@@ -181,7 +229,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    width: 42px; height: 42px; border-radius: 50%; background: var(--paper); color: var(--ink);
    font-weight: 800; display: grid; place-items: center; font-size: 24px;
 }
-.src { position: absolute; left: var(--m); bottom: 160px; font-size: 18px; opacity: .55; z-index: 1; }
+.src { position: absolute; left: var(--m); bottom: 160px; font-size: 18px; opacity: .8; z-index: 1; }
 
 /* ----- 10 close */
 .close-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 52px; align-items: start; }
@@ -192,12 +240,12 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .links b { display: block; font-size: 19px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 20px 0 4px; }
 .links b:first-child { margin-top: 0; }
 
-.loop-foot { margin-top: 56px; font-size: 27px; line-height: 1.4; max-width: 1500px; opacity: .9; }
-.loop-foot b { color: var(--red-on-ink); }
+.loop-foot { margin-top: 30px; font-size: 27px; line-height: 1.4; max-width: 1500px; opacity: .9; }
+.loop-foot b { font-family: var(--hand); font-size: 34px; color: var(--paper); }
 /* ----- why buy */
 .buy { display: grid; grid-template-columns: 1fr 560px; gap: 80px; margin-top: 48px; }
 .gains { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
-.gains b { display: block; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--red-on-ink); }
+.gains b { display: block; font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--paper); }
 .gains p { font-size: 24px; line-height: 1.38; margin-top: 12px; opacity: .9; }
 .biz-grid.one { grid-template-columns: 1fr; gap: 32px; border-left: 2px solid rgba(243,238,227,.25); padding-left: 48px; }
 /* ----- 4 alternatives */
@@ -205,8 +253,8 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .alts th { text-align: left; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 24px 14px 0; border-bottom: 3px solid var(--ink); }
 .alts td { padding: 22px 24px 22px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.3; }
 .alts td:first-child { width: 360px; }
-.alts tr.us td { background: var(--ink); color: var(--paper); border-bottom: 0; }
-.alts tr.us td:first-child { padding-left: 20px; color: var(--red-on-ink); }
+.alts tr.us td { background: #e3ebf7; border-top: 3px solid var(--blue); border-bottom: 3px solid var(--blue); }
+.alts tr.us td:first-child { padding-left: 20px; color: var(--blue); }
 .src2 { margin-top: 22px; font-size: 18px; color: var(--muted); }
 /* ----- 6 product duo */
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; }
@@ -219,11 +267,25 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .trio figcaption { font-size: 23px; }
 /* ----- 7 architecture */
 .arch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 52px; }
-.lane { border-top: 3px solid var(--paper); padding-top: 22px; }
-.lane h4 { font-size: 34px; font-weight: 800; font-variation-settings: "wdth" 108; margin-bottom: 18px; }
-.lane ul { list-style: none; display: grid; gap: 18px; }
-.lane li { font-size: 23px; line-height: 1.4; opacity: .9; }
-.lane b { color: #8fb6f2; font-weight: 700; }
+.lane {
+   position: relative; background: #fbf8f0; padding: 40px 30px 30px; color: #253a8a;
+   box-shadow: 0 2px 0 rgba(20,20,20,.08), 0 22px 36px -20px rgba(20,20,20,.45);
+   transform: rotate(-.6deg);
+}
+.lane:nth-child(2) { transform: rotate(.5deg); }
+.lane:nth-child(3) { transform: rotate(-.3deg); }
+.lane::before {
+   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px;
+   background: radial-gradient(circle at 8px 0, var(--paper) 5px, transparent 5.5px) 0 0 / 18px 12px repeat-x;
+}
+.lane h4 {
+   font-size: 22px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red);
+   padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid rgba(196,36,42,.45);
+}
+.lane ul { list-style: none; display: grid; gap: 16px; }
+.lane li { font-size: 23px; line-height: 1.4; }
+.lane b { color: var(--ink); font-weight: 700; }
+.arch-stamp { right: 170px; top: 770px; font-size: 32px; }
 /* ----- 8 evidence */
 .ev2 { display: grid; grid-template-columns: minmax(0, 1fr) 800px; gap: 56px; margin-top: 44px; }
 .pair { display: flex; gap: 48px; }
@@ -240,7 +302,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 .giant3 { font-size: 200px; font-weight: 800; line-height: .9; letter-spacing: -0.03em; }
 .biz-num p { font-size: 28px; line-height: 1.35; margin-top: 18px; opacity: .85; }
 .biz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 48px; }
-.biz-grid h4 { font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--red-on-ink); margin-bottom: 10px; }
+.biz-grid h4 { font-family: var(--hand); font-size: 34px; font-weight: 700; color: var(--paper); margin-bottom: 6px; transform: rotate(-2deg); transform-origin: left; }
 .biz-grid p { font-size: 25px; line-height: 1.4; }
 </style>
 </head>
@@ -282,13 +344,14 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       <div class="col">
          <h3>GSTR-2B (what suppliers filed)</h3>
          <ul>
-            <li><span>71</span><span class="blue">matched</span></li>
-            <li><span>RPS6296</span><span class="blue">matched</span></li>
+            <li><span>71</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
+            <li><span>RPS6296</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
             <li class="gone"><span>JFF-1385</span><span>not filed</span></li>
             <li class="gone"><span>MSR 3963</span><span>not filed</span></li>
          </ul>
       </div>
    </div>
+   <div class="note hand red" style="left:1640px;top:600px">not in 2B,<br>no credit</div>
    <p class="lede">Every month: hundreds of bills, invoice numbers typed differently, GSTIN typos, tax under the wrong head, and suppliers who file late.</p>
    <div class="strip"></div>
 </section>
@@ -297,10 +360,10 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 <section class="slide paper" data-strip="risk">
    <div class="kicker"><span class="n">02</span>Problem · what it costs</div>
    <h2>Filing straight from the books would over-claim</h2>
-   <div class="giant red num">₹4,00,449</div>
+   <div class="giant red num"><span class="ringed red">₹4,00,449<svg class="ring" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 14C96 2 236 4 284 30c22 13 8 44-36 56-66 17-186 14-226-8C-6 62 6 30 40 18c30-10 92-14 150-10"/></svg></span></div>
    <div class="stakes-row">
       <div><b class="red num">₹4,40,198</b>of credit at risk, most of it held up by 16 suppliers who have not filed or filed different amounts.</div>
-      <div><b class="num">DRC-01C</b>the notice the department sends for credit claimed above 2B, with interest.</div>
+      <div><b class="num stamp red" style="display:block;width:fit-content;font-size:52px;margin:6px 0 18px">DRC-01C</b>the notice the department sends for credit claimed above 2B, with interest.</div>
       <div><b class="num">20 Dec</b>the GSTR-3B deadline. Late means a fee every day.</div>
    </div>
    <div class="tag">One month, demo client: 261 bills, generated data</div>
@@ -308,7 +371,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 </section>
 
 <!-- 4 · the firm -->
-<section class="slide ink" data-strip="work">
+<section class="slide cloth" data-strip="work">
    <div class="kicker"><span class="n">03</span>Solution · the whole job, not a step (A2)</div>
    <h2>Milaan does the whole monthly job. You only approve.</h2>
    <div class="loop">
@@ -328,6 +391,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 <section class="slide paper" data-strip="sorted">
    <div class="kicker"><span class="n">04</span>Solution · the product</div>
    <h2>Sign up with a GSTIN. Walk four steps. Say yes.</h2>
+   <div class="note hand blue" style="right:120px;top:150px">real screens,<br>demo shop</div>
    <div class="duo trio">
       <figure>
          <div class="duo-shot"><img src="shots/start.png" alt=""></div>
@@ -355,7 +419,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
          <tr><td><b>Accountant, by hand</b></td><td>Downloads 2B, lines it up against the books in a spreadsheet</td><td>The accountant: calls suppliers, fixes entries, files</td></tr>
          <tr><td><b>TallyPrime 2B report</b></td><td>Sorts each bill by reconciliation status</td><td>The owner or accountant acts on every line</td></tr>
          <tr><td><b>Reconciliation software</b></td><td>Matching; some add email or WhatsApp reminders</td><td>A person still fixes the books and prepares GSTR-3B</td></tr>
-         <tr class="us"><td><b>Milaan</b></td><td>Matches, fixes the books, chases suppliers, drafts GSTR-3B</td><td><b>You approve.</b> Every step is logged and measured.</td></tr>
+         <tr class="us"><td><b><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Milaan</b></td><td>Matches, fixes the books, chases suppliers, drafts GSTR-3B</td><td><b>You approve.</b> Every step is logged and measured.</td></tr>
       </tbody>
    </table>
    <div class="src2">Sources: TallyPrime help, "GSTR-2B Reconciliation" (help.tallysolutions.com); reminder features per vendors' own blogs.</div>
@@ -363,12 +427,12 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 </section>
 
 <!-- 7 · why buy -->
-<section class="slide ink" data-strip="claimed">
+<section class="slide cloth" data-strip="claimed">
    <div class="kicker"><span class="n">06</span>Why an owner buys it</div>
    <h2>It pays for itself in the first month.</h2>
    <div class="buy">
       <div class="gains">
-         <div><b class="num">₹4,00,449</b><p>over-claim stopped before filing. That is the mismatch a DRC-01C notice asks you to pay back, with interest.</p></div>
+         <div><b class="num"><span class="ringed paper">₹4,00,449<svg class="ring" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 14C96 2 236 4 284 30c22 13 8 44-36 56-66 17-186 14-226-8C-6 62 6 30 40 18c30-10 92-14 150-10"/></svg></span></b><p>over-claim stopped before filing. That is the mismatch a DRC-01C notice asks you to pay back, with interest.</p></div>
          <div><b class="num">₹1,26,425</b><p>of credit from suppliers who filed late, tracked into next month's return instead of forgotten.</p></div>
          <div><b class="num">16</b><p>suppliers chased in English and Hindi, without anyone picking up a phone.</p></div>
          <div><b class="num">18</b><p>decisions left for the owner, each a yes or a no, each with the exact change shown.</p></div>
@@ -379,6 +443,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
          <div><h4>How it spreads</h4><p>Accountants who run dozens of clients get one approval queue for all of them.</p></div>
       </div>
    </div>
+   <div class="note hand paper" style="right:120px;bottom:210px;font-size:36px">₹4,00,449 ÷ ₹499 = 802 months of Milaan</div>
    <div class="src">Figures from the demo month (Demo Kirana Mart, Nov 2026, generated data). Market: GSTN, "GST @ 9 Years": 1,48,70,332 normal taxpayers on 30 June 2026.</div>
    <div class="strip"></div>
 </section>
@@ -389,9 +454,9 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <h2>Measured on 17,120 bills with known answers.</h2>
    <div class="ev2">
       <div>
-         <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num">99.6%</div><p>messy months</p></div></div>
+         <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num"><span class="ringed blue">99.6%<svg class="ring" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 14C96 2 236 4 284 30c22 13 8 44-36 56-66 17-186 14-226-8C-6 62 6 30 40 18c30-10 92-14 150-10"/></svg></span></div><p>messy months</p></div></div>
          <p class="ev-note">20 seeded months per mode, 428 bills each. Messy = half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise.</p>
-         <p class="ev-note"><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
+         <p class="ev-note"><span class="hand red" style="font-size:34px">every miss is on the safe side</span><br><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
       </div>
       <table class="kinds">
          <thead><tr><th>Messy months</th><th>Bills</th><th>Precision</th><th>Recall</th></tr></thead>
@@ -411,9 +476,10 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
 </section>
 
 <!-- 9 · under the hood -->
-<section class="slide ink" data-strip="evidence">
+<section class="slide paper" data-strip="evidence">
    <div class="kicker"><span class="n">08</span>How it is built · partner tools tested live</div>
    <h2>Rules do the maths. AI reads and searches. A person decides.</h2>
+   <div class="stamp red arch-stamp pin">No approve tool</div>
    <div class="arch">
       <div class="lane">
          <h4>Partner tools, live</h4>
@@ -450,13 +516,13 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <h2>Real today, up to the filing button.</h2>
    <div class="close-grid">
       <table>
-         <tr><td>Matching, set-off, GSTR-3B draft, GSTR-1 JSON</td><td class="blue">Real</td></tr>
-         <tr><td>Reverse charge, rule 37, 16(4), quarterly filers (QRMP)</td><td class="blue">Real</td></tr>
-         <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue">Real, tested live</td></tr>
-         <tr><td>Client sign-up, supplier replies (Gemini), daily run</td><td class="blue">Real</td></tr>
-         <tr><td>Approval queue, audit trail, MCP server</td><td class="blue">Real</td></tr>
-         <tr><td>Sending messages to suppliers</td><td class="red">Simulated</td></tr>
-         <tr><td>Filing on the GST portal</td><td class="red">Simulated</td></tr>
+         <tr><td>Matching, set-off, GSTR-3B draft, GSTR-1 JSON</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
+         <tr><td>Reverse charge, rule 37, 16(4), quarterly filers (QRMP)</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
+         <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real, tested live</td></tr>
+         <tr><td>Client sign-up, supplier replies (Gemini), daily run</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
+         <tr><td>Approval queue, audit trail, MCP server</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
+         <tr><td>Sending messages to suppliers</td><td><span class="hand red" style="font-size:32px">simulated</span></td></tr>
+         <tr><td>Filing on the GST portal</td><td><span class="hand red" style="font-size:32px">simulated</span></td></tr>
       </table>
       <div class="links">
          <b>Code</b>github.com/adityabrabb/milaan
@@ -467,6 +533,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
          <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01
       </div>
    </div>
+   <div class="stamp blue pin" style="left:150px;bottom:170px;font-size:30px">Approved · मिलान · 6 Dec 2026</div>
    <div class="strip"></div>
 </section>
 
