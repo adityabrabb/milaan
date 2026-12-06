@@ -45,6 +45,7 @@ async def cap(page, html):
 
 async def point(page, locator):
     """Move the drawn cursor to an element, then wait for it to arrive."""
+    await locator.scroll_into_view_if_needed()
     box = await locator.bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     await page.evaluate('([x, y]) => window.__cur(x, y)', [x, y])
@@ -103,10 +104,13 @@ async def main():
         await cap(page, 'The month is <b>four steps</b>. Every bill was checked against GSTR-2B, the government’s record. The red card is what to do next.')
         await page.wait_for_timeout(4800)
         await point(page, page.locator('.ringed'))
-        await cap(page, '₹22.7 lakh of credit is safe to claim. <b>₹4.3 lakh is at risk</b>: suppliers who have not filed, or filed different amounts.')
+        await cap(page, '₹22.8 lakh of credit is safe to claim. <b>₹4.4 lakh is at risk</b>, mostly from suppliers who have not filed, or filed different amounts.')
         await page.wait_for_timeout(4200)
         await point(page, page.locator('.cells').nth(1))
         await cap(page, 'Every bill is one cell. Black: fix your books. Red: waiting on the supplier. Blue outline: claim next month.')
+        await page.wait_for_timeout(4200)
+        await point(page, page.locator('.morning'))
+        await cap(page, 'Each morning the owner gets a short note in <b>English and Hindi</b>: what waits for them, what is at risk, days left.')
         await page.wait_for_timeout(4200)
 
         # 2 · fix the books
@@ -152,11 +156,19 @@ async def main():
         await page.wait_for_selector('#leftout-title')
         await cap(page, 'The GSTR-3B draft: credit set off in the legal order, cash to pay, and every check before filing.')
         await page.wait_for_timeout(4200)
+        await point(page, page.get_by_text('Reverse charge on purchases'))
+        await cap(page, 'It applies the rules small firms miss: <b>reverse charge</b>, credit reversed on bills unpaid after 180 days (rule 37), and the 30 November time limit.')
+        await page.wait_for_timeout(5000)
         foot = await page.locator('#leftout-title').locator('xpath=../..').locator('.table-foot').inner_text()
         amount = foot.split('over-claim ')[1].split(' ')[0]
         await point(page, page.locator('#leftout-title'))
         await cap(page, f'Filing straight from the books would over-claim <b>{amount}</b>, the mismatch behind a DRC-01C notice.')
         await page.wait_for_timeout(4500)
+
+        # 5b · the sales side
+        await go(page, '/sales')
+        await cap(page, 'Sales become <b>GSTR-1</b>, ready to upload, and the same totals fill GSTR-3B. Quarterly filers get a PMT-06 challan instead.')
+        await page.wait_for_timeout(4800)
 
         # 6 · runs on its own
         await click(page, page.get_by_role('link', name='Run log', exact=True))
@@ -172,7 +184,7 @@ async def main():
 
         # 8 · close
         await go(page, '/')
-        await cap(page, 'Milaan, the AI GST firm. Sign-up, matching, chasing, replies and the return are real; sending and filing are simulated.')
+        await cap(page, 'Milaan, the AI GST firm. Sign-up, matching, chasing, replies, GSTR-1 and the return are real; sending and filing are simulated.')
         await page.wait_for_timeout(4500)
 
         await cdp.send('Page.stopScreencast')

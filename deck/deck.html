@@ -298,11 +298,11 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <h2>Filing straight from the books would over-claim</h2>
    <div class="giant red num">₹4,00,449</div>
    <div class="stakes-row">
-      <div><b class="red num">₹4,32,638</b>of credit held up by 16 suppliers who have not filed or filed different amounts.</div>
+      <div><b class="red num">₹4,40,198</b>of credit at risk, most of it held up by 16 suppliers who have not filed or filed different amounts.</div>
       <div><b class="num">DRC-01C</b>the notice the department sends for credit claimed above 2B, with interest.</div>
       <div><b class="num">20 Dec</b>the GSTR-3B deadline. Late means a fee every day.</div>
    </div>
-   <div class="tag">One month, demo client: 259 bills, generated data</div>
+   <div class="tag">One month, demo client: 261 bills, generated data</div>
    <div class="strip"></div>
 </section>
 
@@ -315,11 +315,11 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       <div><span class="i">2</span><h4>Match</h4><p>Five passes: exact, fuzzy invoice, GSTIN typo, amounts, next month's 2B.</p><div class="st real">Real</div></div>
       <div><span class="i">3</span><h4>Verify</h4><p>GSTIN checksum. Contacts from Crustdata and the web via Olostep.</p><div class="st real">Real</div></div>
       <div><span class="i">4</span><h4>Chase</h4><p>Ask, remind, hold the GST part of the payment. English and Hindi.</p><div class="st sim">Sending simulated</div></div>
-      <div><span class="i">5</span><h4>Prepare</h4><p>GSTR-3B Tables 3.1, 4 and 6.1, legal set-off, checks before filing.</p><div class="st real">Real</div></div>
+      <div><span class="i">5</span><h4>Prepare</h4><p>GSTR-1, then GSTR-3B from the same sales. Reverse charge, rule 37, 16(4). PMT-06 for quarterly filers.</p><div class="st real">Real</div></div>
       <div class="you"><span class="i">6</span><h4>Approve</h4><p>The owner says yes or no. Only a person can.</p><div class="st" style="color:var(--red)">You</div></div>
       <div><span class="i">7</span><h4>File</h4><p>Needs a GST Suvidha Provider licence.</p><div class="st sim">Simulated</div></div>
    </div>
-   <p class="loop-foot"><b>Runs on its own.</b> Every morning it re-runs each client's month, books bills suppliers filed late, and moves each follow-up from ask to remind to hold payment. When a supplier replies, Gemini reads it and the reminders wait, re-check or stop.</p>
+   <p class="loop-foot"><b>Runs on its own.</b> Every morning it re-runs each client's month, books bills suppliers filed late, and moves each follow-up from ask to remind to hold payment. When a supplier replies, Gemini reads it and the reminders wait, re-check or stop. The owner gets a morning note in English and Hindi.</p>
    <div class="strip"></div>
 </section>
 
@@ -334,7 +334,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       </figure>
       <figure>
          <div class="duo-shot"><img src="shots/overview.png" alt=""></div>
-         <figcaption>The month as <b>four steps</b>; the red one is next. <b class="blue">₹22,72,000</b> safe to claim, <b class="red">₹4,32,638</b> at risk.</figcaption>
+         <figcaption>The month as <b>four steps</b>; the red one is next. <b class="blue">₹22,76,500</b> safe to claim, <b class="red">₹4,40,198</b> at risk.</figcaption>
       </figure>
       <figure>
          <div class="duo-shot"><img src="shots/replies.png" alt=""></div>
@@ -436,7 +436,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
          <ul>
             <li><b>MCP server:</b> month_summary, list_bills, list_actions, gstr3b_draft, check_again.</li>
             <li><b>No approve tool</b>, and the queue refuses an agent actor anyway.</li>
-            <li>Next.js 16 · TypeScript · 113 tests · no model does tax maths.</li>
+            <li>Next.js 16 · TypeScript · 137 tests · no model does tax maths.</li>
          </ul>
       </div>
    </div>
@@ -449,7 +449,8 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
    <h2>Real today, up to the filing button.</h2>
    <div class="close-grid">
       <table>
-         <tr><td>Matching, set-off, GSTR-3B draft</td><td class="blue">Real</td></tr>
+         <tr><td>Matching, set-off, GSTR-3B draft, GSTR-1 JSON</td><td class="blue">Real</td></tr>
+         <tr><td>Reverse charge, rule 37, 16(4), quarterly filers (QRMP)</td><td class="blue">Real</td></tr>
          <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue">Real, tested live</td></tr>
          <tr><td>Client sign-up, supplier replies (Gemini), daily run</td><td class="blue">Real</td></tr>
          <tr><td>Approval queue, audit trail, MCP server</td><td class="blue">Real</td></tr>
@@ -459,7 +460,7 @@ h2 { font-size: 84px; margin-top: 28px; max-width: 1500px; }
       <div class="links">
          <b>Code</b>github.com/adityabrabb/milaan
          <b>Run it</b>npm install, then npm run dev
-         <b>Next</b>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, quarterly filers (QRMP), reverse charge and rule 37, real anonymised registers.
+         <b>Next</b>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, credit notes and exports in GSTR-1, real anonymised registers.
          <b>Riskiest bet</b>Owners let an agent message suppliers. The approval queue keeps a person in charge.
          <b>Data</b>All demo data is generated. No real business or person.
          <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01

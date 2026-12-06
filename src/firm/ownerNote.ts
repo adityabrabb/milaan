@@ -90,8 +90,8 @@ export function ownerNote(
       hi.push('आज आपके लिए कोई काम नहीं।');
    }
    if (atRisk > 0) {
-      en.push(`${formatRupees(atRisk)} of credit is waiting on suppliers.`);
-      hi.push(`${formatRupees(atRisk)} का क्रेडिट सप्लायरों पर अटका है।`);
+      en.push(`${formatRupees(atRisk)} of credit is at risk.`);
+      hi.push(`${formatRupees(atRisk)} का क्रेडिट जोखिम में है।`);
    }
    if (due) {
       const left = daysBetween(today, due);
