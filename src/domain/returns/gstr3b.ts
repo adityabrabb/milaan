@@ -21,6 +21,7 @@ import {
    zeroCredit,
 } from '@/domain/gst/money';
 import { formatRupees } from '@/domain/gst/format';
+import type { FilingForm } from '@/domain/gst/qrmp';
 import { daysBetween, gstr3bDueDate } from '@/domain/gst/period';
 import type { TaxCredit } from '@/domain/gst/types';
 import type { Finding } from '@/domain/recon/types';
@@ -65,6 +66,10 @@ export interface Gstr3bDraft {
    cashTotal: number;
    checks: FilingCheck[];
    canFile: boolean;
+   // ----- Set by applyScheme for quarterly filers (QRMP).
+   form?: FilingForm;
+   quarter?: string; // e.g. "Oct–Dec 2026"
+   paidEarlier?: number; // PMT-06 deposits this quarter
 }
 
 /**

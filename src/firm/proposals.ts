@@ -78,7 +78,8 @@ function followUpDraft(
         : 'manual';
    const to = profile?.phone ?? profile?.email ?? null;
    return {
-      key: `followup:${period}:${f.supplierGstin}:${f.stage}:` +
+      key:
+         `followup:${period}:${f.supplierGstin}:${f.stage}:` +
          shortHash([invoiceNos, to]),
       target: `followup:${f.supplierGstin}`,
       kind: 'SEND_FOLLOWUP',
@@ -118,7 +119,8 @@ function booksDraft(
    );
    const fixing = kind === 'FIX_BOOKS';
    return {
-      key: `${kind.toLowerCase()}:${period}:` +
+      key:
+         `${kind.toLowerCase()}:${period}:` +
          shortHash(corrections.map((c) => [c.findingId, c.after, c.before])),
       target: `${kind.toLowerCase()}:${period}`,
       kind,
@@ -141,11 +143,17 @@ function booksDraft(
 function filingDraft(draft: Gstr3bDraft): ProposalDraft {
    const itcClaimed = creditOf(draft.setOff.creditUsed);
    return {
-      key: `file:${draft.period}:` +
+      key:
+         `file:${draft.period}:` +
          shortHash([draft.itcAvailable, draft.outward, draft.cashTotal]),
       target: `file:${draft.period}`,
       kind: 'FILE_GSTR3B',
-      title: `File GSTR-3B for ${periodLabel(draft.period)}`,
+      title:
+         draft.form === 'PMT06'
+            ? `Pay PMT-06 for ${periodLabel(draft.period)}`
+            : draft.form === 'GSTR3B-Q'
+              ? `File GSTR-3B for ${draft.quarter ?? periodLabel(draft.period)}`
+              : `File GSTR-3B for ${periodLabel(draft.period)}`,
       detail:
          `Pay ${formatRupees(draft.cashTotal)} in cash after using ` +
          `${formatRupees(itcClaimed)} of credit. Due ${draft.dueDate}.`,

@@ -23,6 +23,8 @@ import { summarise } from '@/domain/recon/summary';
 import type { Finding } from '@/domain/recon/types';
 import { draftGstr3b } from '@/domain/returns/gstr3b';
 import { rule37 } from '@/domain/returns/rule37';
+import { applyScheme } from '@/domain/returns/scheme';
+import { quarterOf } from '@/domain/gst/qrmp';
 import { audit } from '@/firm/audit';
 import { planCorrections } from '@/firm/corrections';
 import { shortHash } from '@/firm/hash';
@@ -67,6 +69,16 @@ const MS_PER_DAY = 86_400_000;
 export const REMIND_GAP_DAYS = 3;
 // ----- When the supplier's GSTR-1 date has passed, ask for this soon.
 const LATE_FILE_BY_DAYS = 3;
+
+/**
+ * Purpose: what this quarter's earlier PMT-06 challans deposited.
+ */
+function paidThisQuarter(ws: Workspace): number {
+   const months = quarterOf(ws.period).filter((p) => p !== ws.period);
+   return ws.filings
+      .filter((f) => f.form === 'PMT06' && months.includes(f.period))
+      .reduce((sum, f) => sum + f.cashTotal, 0);
+}
 
 /**
  * Purpose: run the month (or return the identical earlier run).
@@ -130,13 +142,23 @@ export async function runMonth(
       notice?.period === ws.period && notice.extended ? notice.dueDate : null;
    const draft = log(
       await runStep('Draft GSTR-3B', () =>
-         draftGstr3b(
-            ws.period,
-            findings,
-            outward,
+         applyScheme(
+            draftGstr3b(
+               ws.period,
+               findings,
+               outward,
+               today,
+               extendedDue,
+               rule37(
+                  ws.inputs.payables ?? null,
+                  ws.reversals ?? [],
+                  ws.period,
+               ),
+            ),
+            ws.business.filing ?? 'monthly',
+            ws.business.stateCode,
+            paidThisQuarter(ws),
             today,
-            extendedDue,
-            rule37(ws.inputs.payables ?? null, ws.reversals ?? [], ws.period),
          ),
       ),
    );

@@ -13,7 +13,7 @@ import {
 const MONTHS_IN_YEAR = 12;
 const MS_PER_DAY = 86_400_000;
 const MS_PER_MINUTE = 60_000;
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];

@@ -44,4 +44,5 @@ export interface Business {
    gstin: string;
    legalName: string;
    stateCode: string; // first two digits of the GSTIN
+   filing?: 'monthly' | 'quarterly'; // QRMP when quarterly
 }

@@ -10,6 +10,7 @@ import type { FollowUp } from '@/domain/chase/followups';
 import type { FollowUpMessage } from '@/domain/chase/messages';
 import type { ReplyReading } from '@/domain/chase/replies';
 import type { OwnerNote } from '@/firm/ownerNote';
+import type { FilingForm } from '@/domain/gst/qrmp';
 import type { Sale } from '@/domain/returns/gstr1';
 import type { Reversal } from '@/domain/returns/rule37';
 import type { Bill, Business } from '@/domain/gst/types';
@@ -181,6 +182,7 @@ export interface Filing {
    filedAt: string;
    cashTotal: number;
    itcClaimed: number;
+   form?: FilingForm; // absent on filings made before QRMP
    mode: 'simulated';
 }
 

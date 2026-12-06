@@ -78,7 +78,7 @@ function Body({ proposal }: { proposal: Proposal }) {
                <dt>Draft</dt>
                <dd>
                   <Link className="card-link" href="/return">
-                     Open GSTR-3B
+                     Open the draft
                   </Link>
                </dd>
             </div>

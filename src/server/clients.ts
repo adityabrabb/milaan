@@ -117,7 +117,12 @@ function updateIndex<T>(change: (list: ClientRecord[]) => T): Promise<T> {
  * access code, shown to the owner once on their first screen.
  */
 export async function registerClient(
-   input: { legalName: string; gstin: string; sample: boolean },
+   input: {
+      legalName: string;
+      gstin: string;
+      sample: boolean;
+      quarterly?: boolean; // QRMP: file quarterly, pay monthly
+   },
    now: Date,
 ): Promise<{ id: string; code: string }> {
    const legalName = input.legalName.trim().slice(0, MAX_NAME);
@@ -146,7 +151,12 @@ export async function registerClient(
          createdAt: now.toISOString(),
       });
    });
-   const business = { legalName, gstin, stateCode: gstin.slice(0, 2) };
+   const business = {
+      legalName,
+      gstin,
+      stateCode: gstin.slice(0, 2),
+      filing: input.quarterly ? ('quarterly' as const) : ('monthly' as const),
+   };
    const ws: Workspace = input.sample
       ? sampleWorkspace(business, now)
       : emptyWorkspace(business, now);

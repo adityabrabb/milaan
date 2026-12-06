@@ -117,7 +117,7 @@ export function buildJourney(
    }
    const fileStep: JourneyStep = {
       id: 'file',
-      title: 'File GSTR-3B',
+      title: draft?.form === 'PMT06' ? 'Pay by PMT-06' : 'File GSTR-3B',
       state: fileState,
       pending: filing,
       line: fileLine,

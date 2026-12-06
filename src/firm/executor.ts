@@ -119,6 +119,7 @@ function fileReturn(
       filedAt: now.toISOString(),
       cashTotal: filing.cashTotal,
       itcClaimed: filing.itcClaimed,
+      form: filing.draft.form ?? 'GSTR3B',
       mode: 'simulated',
    });
    // ----- Rule 37: keep what this return reversed, mark what it took back.
@@ -132,5 +133,9 @@ function fileReturn(
             : r,
       ),
    ];
-   return { ok: true, message: `Filed (simulated), reference ${reference}.` };
+   const done = filing.draft.form === 'PMT06' ? 'Paid by PMT-06' : 'Filed';
+   return {
+      ok: true,
+      message: `${done} (simulated), reference ${reference}.`,
+   };
 }

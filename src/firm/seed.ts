@@ -135,6 +135,11 @@ export function emptyWorkspace(business: Business, now: Date): Workspace {
 export function sampleWorkspace(business: Business, now: Date): Workspace {
    const ws = demoWorkspace(now);
    ws.business = business;
+   // ----- Sales made from the client's own state, so GSTR-1 charges the
+   // ----- right heads (same taxable total as the demo).
+   const sales = demoSales(ws.period, business.stateCode, ws.inputs.outward);
+   ws.inputs.sales = sales;
+   ws.inputs.outward = outwardOf(sales);
    ws.inputs.sources[0]?.notes.unshift(
       'Sample bills under your name, to look around.',
    );

@@ -35,6 +35,7 @@ export async function registerBusiness(form: FormData): Promise<void> {
             legalName: String(form.get('legalName') ?? ''),
             gstin: String(form.get('gstin') ?? ''),
             sample: form.get('start') === 'sample',
+            quarterly: form.get('filing') === 'quarterly',
          },
          new Date(),
       ));

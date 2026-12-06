@@ -59,7 +59,13 @@ export default async function ReturnPage() {
    return (
       <>
          <TitleRow
-            title={`GSTR-3B for ${periodLabel(draft.period)}`}
+            title={
+               draft.form === 'PMT06'
+                  ? `PMT-06 for ${periodLabel(draft.period)}`
+                  : draft.form === 'GSTR3B-Q'
+                    ? `GSTR-3B for ${draft.quarter}`
+                    : `GSTR-3B for ${periodLabel(draft.period)}`
+            }
             sub={status}
          >
             {filed ? null : draft.canFile ? (

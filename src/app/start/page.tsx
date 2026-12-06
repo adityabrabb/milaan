@@ -165,6 +165,27 @@ export default async function StartPage({
                            Sample bills under my name, to look around
                         </label>
                      </fieldset>
+                     <fieldset>
+                        <legend>You file GSTR-3B</legend>
+                        <label className="choice">
+                           <input
+                              type="radio"
+                              name="filing"
+                              value="monthly"
+                              defaultChecked
+                           />
+                           Every month
+                        </label>
+                        <label className="choice">
+                           <input
+                              type="radio"
+                              name="filing"
+                              value="quarterly"
+                           />
+                           Every quarter (QRMP: turnover up to ₹5 crore, tax
+                           paid monthly by PMT-06)
+                        </label>
+                     </fieldset>
                      <button className="btn primary" type="submit">
                         Register and open my books
                      </button>
