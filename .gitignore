@@ -22,3 +22,4 @@ video/raw/
 deck/out/sheet.html
 .prettierrc.json.bak
 PLAN.md
+__pycache__/

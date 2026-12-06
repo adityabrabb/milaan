@@ -1,11 +1,14 @@
-"""Record the demo: the real app, driven step by step, with captions.
+"""Record the demo: the real app, driven step by step, with a voiceover.
 
-Run with the dev server on :3210 and a fresh demo (.data removed).
-Frames come from the DevTools screencast (video/frames, with their
-timestamps); ffmpeg joins them into video/milaan-demo.mp4.
+Run with the dev server on :3210 and a fresh demo (.data removed), after
+voice.py has written video/vo/*.mp3. Each scene lasts as long as its
+spoken line (lines.py); the same line is the caption. Frames come from
+the DevTools screencast with their timestamps; ffmpeg joins them, lays
+each line at the moment its scene began, and writes video/milaan-demo.mp4.
 """
-import asyncio, base64, pathlib, shutil, subprocess
+import asyncio, base64, pathlib, shutil, subprocess, time
 from playwright.async_api import async_playwright
+from lines import LINES
 
 BASE = 'http://localhost:3210'
 HERE = pathlib.Path(__file__).parent
@@ -39,8 +42,26 @@ window.__cur = (x, y) => { const k = document.getElementById('cur');
 """
 
 
+SAID = []      # (key, wall-clock second the line started)
+PAD_MS = 250   # breath after each line
+GAP_MAX = 0.8  # longest pause between lines, in seconds
+
+
+def seconds(path):
+    out = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
+                                   'format=duration', '-of', 'csv=p=0', str(path)])
+    return float(out)
+
+
 async def cap(page, html):
     await page.evaluate('(h) => window.__cap(h)', html)
+
+
+async def say(page, key, **fmt):
+    """Caption a line, mark when it starts, and hold for as long as it is spoken."""
+    await cap(page, LINES[key][1].format(**fmt))
+    SAID.append((key, time.time()))
+    await page.wait_for_timeout(seconds(HERE / 'vo' / f'{key}.mp3') * 1000 + PAD_MS)
 
 
 async def point(page, locator):
@@ -93,114 +114,117 @@ async def main():
 
         # 0 · the front door
         await go(page, '/start')
-        await page.wait_for_timeout(600)
-        await cap(page, 'Milaan is an AI GST firm. A business signs up with its name and <b>GSTIN</b> and gets an access code; anyone can open the demo shop.')
-        await page.wait_for_timeout(4800)
+        await page.wait_for_timeout(400)
+        await say(page, 'start')
         await click(page, page.get_by_role('button', name='Open the demo shop'))
         await page.wait_for_url('**/')
         await page.wait_for_load_state('networkidle')
 
         # 1 · the month
-        await cap(page, 'The month is <b>four steps</b>. Every bill was checked against GSTR-2B, the government’s record. The red card is what to do next.')
-        await page.wait_for_timeout(4800)
         await point(page, page.locator('.ringed'))
-        await cap(page, '₹22.8 lakh of credit is safe to claim. <b>₹4.4 lakh is at risk</b>, mostly from suppliers who have not filed, or filed different amounts.')
-        await page.wait_for_timeout(4200)
-        await point(page, page.locator('.cells').nth(1))
-        await cap(page, 'Every bill is one cell. Black: fix your books. Red: waiting on the supplier. Blue outline: claim next month.')
-        await page.wait_for_timeout(4200)
+        await say(page, 'month')
         await point(page, page.locator('.morning'))
-        await cap(page, 'Each morning the owner gets a short note in <b>English and Hindi</b>: what waits for them, what is at risk, days left.')
-        await page.wait_for_timeout(4200)
+        await say(page, 'note')
 
         # 2 · fix the books
+        await page.evaluate('window.scrollTo(0, 0)')
         await click(page, page.locator('.step.current .btn.primary'))
-        await page.wait_for_load_state('networkidle')
-        await cap(page, 'Fix your books: Milaan drafted the corrections. Each shows the old and new value before you say yes.')
-        await page.wait_for_timeout(4200)
+        await page.get_by_role('button', name='Approve and do it').wait_for()
+        await page.wait_for_timeout(300)
+        await say(page, 'fix')
         await click(page, page.get_by_role('button', name='Approve and do it'))
         await page.wait_for_selector('.done-notice, .step-done')
         await page.wait_for_load_state('networkidle')
-        await cap(page, 'Approved and stamped. The register is edited, the month re-runs, and the next item opens.')
-        await page.wait_for_timeout(3800)
+        await page.wait_for_timeout(1200)
 
         # 3 · chase suppliers
         await go(page, '/actions?step=suppliers')
-        await cap(page, 'Chase suppliers: one message each, in <b>English and Hindi</b>. Ask, remind, then hold the GST part of the payment.')
-        await page.wait_for_timeout(4800)
+        await say(page, 'chase')
         await click(page, page.get_by_role('button', name='Approve all'))
         await page.wait_for_url('**sent=*')
         await page.wait_for_load_state('networkidle')
-        await cap(page, 'Sent (simulated). Now the firm waits for answers.')
-        await page.wait_for_timeout(2600)
 
-        # 4 · supplier replies, read by Gemini
+        # 4 · a supplier reply, read by Gemini
         await go(page, '/suppliers')
-        await cap(page, 'Suppliers write back, often in Hinglish. <b>Gemini reads each reply</b>; the reading is checked before anything changes.')
-        await page.wait_for_timeout(3600)
-        for i, kind, line in [
-            (0, 'promise', 'A promise to file by a date: <b>no reminder until then</b>.'),
-            (1, 'dispute', '"Not our bill": <b>reminders stop</b> and the owner decides.'),
-        ]:
-            await page.select_option('#replies select', index=i)
-            before = page.url
-            await click(page, page.locator(f'#replies button[value={kind}]'))
-            await page.wait_for_function('u => location.href !== u', arg=before)
-            await page.wait_for_load_state('networkidle')
-            await point(page, page.locator('.reply.fresh'))
-            await cap(page, line)
-            await page.wait_for_timeout(4200)
+        await page.select_option('#replies select', index=0)
+        before = page.url
+        await click(page, page.locator('#replies button[value=promise]'))
+        await page.wait_for_function('u => location.href !== u', arg=before)
+        await page.wait_for_load_state('networkidle')
+        await point(page, page.locator('.reply.fresh'))
+        await say(page, 'reply')
 
         # 5 · the return
         await go(page, '/return')
         await page.wait_for_selector('#leftout-title')
-        await cap(page, 'The GSTR-3B draft: credit set off in the legal order, cash to pay, and every check before filing.')
-        await page.wait_for_timeout(4200)
         await point(page, page.get_by_text('Reverse charge on purchases'))
-        await cap(page, 'It applies the rules small firms miss: <b>reverse charge</b>, credit reversed on bills unpaid after 180 days (rule 37), and the 30 November time limit.')
-        await page.wait_for_timeout(5000)
+        await say(page, 'return')
         foot = await page.locator('#leftout-title').locator('xpath=../..').locator('.table-foot').inner_text()
         amount = foot.split('over-claim ')[1].split(' ')[0]
         await point(page, page.locator('#leftout-title'))
-        await cap(page, f'Filing straight from the books would over-claim <b>{amount}</b>, the mismatch behind a DRC-01C notice.')
-        await page.wait_for_timeout(4500)
+        await say(page, 'overclaim', amount=amount)
 
-        # 5b · the sales side
+        # 6 · the sales side
         await go(page, '/sales')
-        await cap(page, 'Sales become <b>GSTR-1</b>, ready to upload, and the same totals fill GSTR-3B. Quarterly filers get a PMT-06 challan instead.')
-        await page.wait_for_timeout(4800)
-
-        # 6 · runs on its own
-        await click(page, page.get_by_role('link', name='Run log', exact=True))
-        await page.wait_for_load_state('networkidle')
-        await cap(page, 'Every morning Milaan re-runs <b>every client’s month</b> on its own. Each run is logged; outside calls retry, then fall back.')
-        await page.wait_for_timeout(4500)
+        await say(page, 'sales')
 
         # 7 · evidence
         await click(page, page.get_by_role('link', name='Evidence', exact=True))
         await page.wait_for_load_state('networkidle')
-        await cap(page, 'Measured on 17,120 generated bills with known answers: <b>100%</b> on clean months, <b>99.6%</b> on messy ones.')
-        await page.wait_for_timeout(5000)
+        await say(page, 'evidence')
 
         # 8 · close
         await go(page, '/')
-        await cap(page, 'Milaan, the AI GST firm. Sign-up, matching, chasing, replies, GSTR-1 and the return are real; sending and filing are simulated.')
-        await page.wait_for_timeout(4500)
+        await say(page, 'close')
+        await page.wait_for_timeout(600)
 
         await cdp.send('Page.stopScreencast')
         await ctx.close()
         await b.close()
-        # concat list with each frame's real duration
+        # ----- Spoken lines play at 1x; the clicks and page loads between
+        # them are fast-forwarded to at most GAP_MAX seconds each.
+        t0 = frames[0][1]
+        spans = [(at - t0, at - t0 + seconds(HERE / 'vo' / f'{k}.mp3') + PAD_MS / 1000)
+                 for k, at in SAID]
+        cuts, last = [], 0.0
+        for a, b in spans:
+            cuts.append((last, a, min(a - last, GAP_MAX) / max(a - last, 1e-6)))
+            cuts.append((a, b, 1.0))
+            last = b
+        cuts.append((last, float('inf'), 1.0))
+
+        def warp(t):
+            """Purpose: map a recorded second to its second in the cut video."""
+            out = 0.0
+            for a, b, k in cuts:
+                if t <= a:
+                    break
+                out += (min(t, b) - a) * k
+            return out
+
+        # ----- Hold the last frame until the last line has been spoken.
+        end = t0 + spans[-1][1] + 0.6
+        frames = [f for f in frames if f[1] < end]
         lines = []
-        for (path, t), (_, t2) in zip(frames, frames[1:] + [(None, frames[-1][1] + 0.5)]):
+        for (path, t), (_, t2) in zip(frames, frames[1:] + [(None, end)]):
             lines.append(f"file '{path.name}'")
-            lines.append(f"duration {max(t2 - t, 0.001):.4f}")
+            lines.append(f"duration {max(warp(t2 - t0) - warp(t - t0), 0.001):.4f}")
         lines.append(f"file '{frames[-1][0].name}'")
         (frames_dir / 'list.txt').write_text(chr(10).join(lines))
         out = HERE / 'milaan-demo.mp4'
+        inputs, chains = [], []
+        for n, (key, at) in enumerate(SAID):
+            inputs += ['-i', str(HERE / 'vo' / f'{key}.mp3')]
+            ms = max(int(warp(at - t0) * 1000), 0)
+            chains.append(f'[{n + 1}:a]adelay={ms}|{ms}[a{n}]')
+        mix = ''.join(f'[a{n}]' for n in range(len(SAID)))
+        graph = ';'.join(chains) + f';{mix}amix=inputs={len(SAID)}:normalize=0[aout]'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0',
-                        '-i', str(frames_dir / 'list.txt'), '-vf', 'fps=30,format=yuv420p',
-                        '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', str(out)],
+                        '-i', str(frames_dir / 'list.txt'), *inputs,
+                        '-filter_complex', graph, '-map', '0:v', '-map', '[aout]',
+                        '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '20',
+                        '-c:a', 'aac', '-b:a', '160k',
+                        '-movflags', '+faststart', str(out)],
                        check=True)
         print(len(frames), 'frames ->', out)
 
