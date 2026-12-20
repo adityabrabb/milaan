@@ -3,9 +3,11 @@
  *
  * Purpose: how well the matcher works, measured: synthetic months with
  * every error planted at a known rate, scored bill by bill against the
- * right answer, in a clean and a hard (noisy) mode.
+ * right answer, in a clean and a hard (noisy) mode. Below, how well
+ * Gemini reads bill images.
  */
 import report from '../../../../eval/report.json';
+import { BillReading } from '@/components/BillReading';
 import { Money } from '@/components/Money';
 import { TitleRow } from '@/components/TitleRow';
 import type { EvalReport } from '@/eval/report';
@@ -84,6 +86,7 @@ export default function EvidencePage() {
                   </div>
                </section>
             ))}
+            <BillReading />
          </div>
          <p className="table-foot">
             Messy files re-type half the invoice numbers, a third of the GSTINs,

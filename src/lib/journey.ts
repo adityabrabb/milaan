@@ -6,6 +6,8 @@
  * the return), each with its state and the one thing to do next. The
  * screens read this instead of piecing the month together themselves.
  */
+import { toSendByOwner } from '@/firm/delivery';
+import { filingFor, isFiled, referenceName } from '@/firm/filing';
 import type { Proposal, ProposalKind, Workspace } from '@/firm/types';
 import type { Gstr3bDraft } from '@/domain/returns/gstr3b';
 import type { ReconSummary } from '@/domain/recon/summary';
@@ -63,7 +65,8 @@ export function buildJourney(
    const books = pendingFor(ws, 'books').length;
    const chase = pendingFor(ws, 'suppliers').length;
    const filing = pendingFor(ws, 'file').length;
-   const filed = ws.filings.some((f) => f.period === ws.period);
+   const filed = filingFor(ws, ws.period);
+   const unsent = toSendByOwner(ws).length;
 
    const files: JourneyStep = {
       id: 'files',
@@ -90,6 +93,9 @@ export function buildJourney(
    if (chase > 0) {
       suppliersState = 'yours';
       suppliersLine = `${count(chase, 'message')} drafted to suppliers.`;
+   } else if (unsent > 0) {
+      suppliersState = 'yours';
+      suppliersLine = `${count(unsent, 'approved message')} for you to send.`;
    } else if (summary.suppliersToChase > 0) {
       suppliersState = 'waiting';
       suppliersLine =
@@ -105,7 +111,12 @@ export function buildJourney(
    };
    let fileState: StepState = 'locked';
    let fileLine = 'Opens once your books are fixed.';
-   if (filed) {
+   if (filed && !isFiled(filed)) {
+      fileState = 'yours';
+      fileLine =
+         'You approved it. File it on the GST portal and enter the ' +
+         `${referenceName(filed)} here.`;
+   } else if (filed) {
       fileState = 'done';
       fileLine = 'Filed for the month.';
    } else if (filing > 0) {
@@ -161,14 +172,18 @@ export function currentStep(steps: JourneyStep[]): JourneyStep | null {
 }
 
 /**
- * Purpose: the step after this one that is waiting on the owner.
+ * Purpose: the step after this one with a decision waiting on the
+ * owner.
  */
 export function nextStepAfter(
    steps: JourneyStep[],
    id: StepId,
 ): JourneyStep | null {
    const at = steps.findIndex((s) => s.id === id);
-   return steps.slice(at + 1).find((s) => s.state === 'yours') ?? null;
+   return (
+      steps.slice(at + 1).find((s) => s.state === 'yours' && s.pending > 0) ??
+      null
+   );
 }
 
 /**

@@ -13,6 +13,7 @@ import { ProposalList } from '@/components/actions/ProposalList';
 import { StepDone } from '@/components/actions/StepDone';
 import { Stamp } from '@/components/Hand';
 import { TitleRow } from '@/components/TitleRow';
+import { isLive, toSendByOwner } from '@/firm/delivery';
 import { approveAllMessages } from '@/server/actions';
 import {
    asStepId,
@@ -59,6 +60,7 @@ export default async function ActionsPage({
    const justDone = ws.proposals.find((p) => p.id === params.done);
    const sent = Number(params.sent ?? 0);
    const next = nextStepAfter(steps, step);
+   const toSend = toSendByOwner(ws).length;
    return (
       <>
          <TitleRow
@@ -77,8 +79,19 @@ export default async function ActionsPage({
          ) : null}
          {sent > 0 ? (
             <p className="notice done-notice" role="status">
-               <Stamp>Sent</Stamp>
-               <span>{plural(sent, 'message')} approved and sent.</span>
+               <Stamp>Approved</Stamp>
+               <span>
+                  {plural(sent, 'message')} approved.{' '}
+                  {toSend > 0 ? (
+                     <Link href="/suppliers">
+                        {plural(toSend, 'message')} for you to send
+                     </Link>
+                  ) : isLive(ws) ? (
+                     <Link href="/suppliers#sent">See how each one went</Link>
+                  ) : (
+                     'Sending is simulated here.'
+                  )}
+               </span>
             </p>
          ) : null}
          <nav className="tabs" aria-label="Steps">

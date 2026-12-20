@@ -4,13 +4,11 @@
  * Purpose: turn the month's GSTR-3B draft into what is actually due.
  * A monthly filer files it as it is. A quarterly filer (QRMP) pays the
  * month's tax by challan PMT-06 in the first two months of a quarter,
- * and files the quarter's GSTR-3B after the third; the deposits made by
- * PMT-06 are counted against that return's cash.
+ * and files the quarter's GSTR-3B after the third: all three months
+ * added up, less what PMT-06 deposited (see quarter.ts).
  * Simplification (stated in the UI): each month's PMT-06 pays exactly
- * that month's tax after credit, so the quarterly return's cash still
- * due is the last month's.
+ * that month's tax after credit (the self-assessment method).
  */
-import { formatRupees } from '@/domain/gst/format';
 import { daysBetween } from '@/domain/gst/period';
 import {
    formFor,
@@ -20,6 +18,7 @@ import {
    type FilingScheme,
 } from '@/domain/gst/qrmp';
 import type { FilingCheck, Gstr3bDraft } from '@/domain/returns/gstr3b';
+import { quarterDraft, type PaidMonth } from '@/domain/returns/quarter';
 import { plural } from '@/lib/text';
 
 const NAME: Record<FilingForm, string> = {
@@ -51,14 +50,14 @@ function deadlineCheck(daysLeft: number): FilingCheck {
 }
 
 /**
- * Purpose: the draft as due under the scheme. paidEarlier is what the
- * quarter's PMT-06 challans have already deposited.
+ * Purpose: the draft as due under the scheme. `paid` is the quarter's
+ * earlier months: what PMT-06 deposited and the figures behind it.
  */
 export function applyScheme(
    draft: Gstr3bDraft,
    scheme: FilingScheme,
    stateCode: string,
-   paidEarlier: number,
+   paid: PaidMonth[],
    todayIso: string,
 ): Gstr3bDraft {
    const form = formFor(scheme, draft.period);
@@ -66,33 +65,21 @@ export function applyScheme(
    const dueDate = qrmpDueDate(draft.period, stateCode);
    const daysLeft = daysBetween(todayIso, dueDate);
    const quarter = quarterLabel(draft.period);
-   const note: FilingCheck =
-      form === 'PMT06'
-         ? {
-              id: 'qrmp',
-              status: 'pass',
-              message:
-                 'Quarterly filer: this month is paid by challan PMT-06; ' +
-                 `the return is filed for ${quarter}.`,
-           }
-         : {
-              id: 'qrmp',
-              status: 'pass',
-              message:
-                 `Quarterly return for ${quarter}. ` +
-                 `${formatRupees(paidEarlier)} already paid by PMT-06 ` +
-                 'this quarter.',
-           };
    const checks = draft.checks.map((c) =>
       c.id === 'deadline' ? deadlineCheck(daysLeft) : c,
    );
+   const due = { ...draft, form, quarter, dueDate, daysLeft, checks };
+   if (form === 'GSTR3B-Q') return quarterDraft(due, paid);
+   const note: FilingCheck = {
+      id: 'qrmp',
+      status: 'pass',
+      message:
+         'Quarterly filer: this month is paid by challan PMT-06; ' +
+         `the return is filed for ${quarter}.`,
+   };
    return {
-      ...draft,
-      form,
-      quarter,
-      paidEarlier,
-      dueDate,
-      daysLeft,
+      ...due,
+      paidEarlier: paid.reduce((sum, m) => sum + m.cash, 0),
       checks: [...checks, note],
    };
 }

@@ -44,6 +44,12 @@ function stepLink(step: JourneyStep): { href: string; label: string } {
    if (step.id === 'file' && step.state !== 'yours') {
       return { href: '/return', label: 'See the draft return' };
    }
+   // ----- Yours with nothing to decide: approved, left for you to do.
+   if (step.state === 'yours' && step.pending === 0) {
+      return step.id === 'file'
+         ? { href: '/return', label: 'File it' }
+         : { href: '/suppliers#sent', label: 'Send them' };
+   }
    if (step.state === 'yours') {
       return {
          href: `/actions?step=${step.id}`,

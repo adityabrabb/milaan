@@ -2,18 +2,29 @@
  * Suppliers.
  *
  * Purpose: who is holding up credit, how the firm will reach them and
- * how far each follow-up has gone, with every message already sent.
+ * how far each follow-up has gone, the approved messages the owner still
+ * has to send, and every message already sent.
  */
 import { Money, Pill } from '@/components/Money';
 import { RepliesPanel } from '@/components/RepliesPanel';
 import { TitleRow } from '@/components/TitleRow';
 import { latestReply } from '@/firm/replies';
-import type { SupplierReply } from '@/firm/types';
+import { isLive, ownerLink, toSendByOwner } from '@/firm/delivery';
+import type { OutboxMessage, SupplierReply, Workspace } from '@/firm/types';
+import { confirmSent } from '@/server/handover';
 import { replyStamp } from '@/lib/replies';
 import { STAGE_LABEL, formatInstant, plural } from '@/lib/labels';
 import { getFirm } from '@/server/view';
 
 const OUTBOX_SHOWN = 10;
+
+const DELIVERY_LABEL: Record<OutboxMessage['delivery'], string> = {
+   simulated: 'Simulated',
+   queued: 'Waiting to go',
+   emailed: 'Emailed',
+   owner: 'For you to send',
+   'owner-sent': 'Sent by you',
+};
 
 export default async function SuppliersPage({
    searchParams,
@@ -22,6 +33,8 @@ export default async function SuppliersPage({
 }) {
    const { gstin, reply, error } = await searchParams;
    const { ws, run } = await getFirm();
+   const toSend = toSendByOwner(ws);
+   const gone = ws.outbox.filter((m) => m.delivery !== 'owner');
    const total = run.followUps.reduce((s, f) => s + f.creditAtRisk, 0);
    return (
       <>
@@ -114,21 +127,28 @@ export default async function SuppliersPage({
                   </div>
                )}
             </section>
-            <section className="panel span-12" aria-labelledby="sent-title">
+            {toSend.length > 0 ? <ToSend ws={ws} messages={toSend} /> : null}
+            <section
+               className="panel span-12"
+               id="sent"
+               aria-labelledby="sent-title"
+            >
                <header>
                   <h2 id="sent-title">Sent</h2>
-                  <span className="meta">
-                     Delivery is simulated in this demo
-                  </span>
+                  {isLive(ws) ? null : (
+                     <span className="meta">
+                        Simulated: nothing leaves this demo
+                     </span>
+                  )}
                </header>
-               {ws.outbox.length === 0 ? (
+               {gone.length === 0 ? (
                   <p className="empty">
                      No messages yet. Approve a follow-up in Actions to send
                      one.
                   </p>
                ) : (
                   <ul className="rows">
-                     {ws.outbox.slice(0, OUTBOX_SHOWN).map((m) => (
+                     {gone.slice(0, OUTBOX_SHOWN).map((m) => (
                         <li className="row" key={m.id}>
                            <div className="row-main">
                               <div className="row-title">
@@ -136,8 +156,8 @@ export default async function SuppliersPage({
                                     m.supplierGstin}
                               </div>
                               <div className="row-sub">
-                                 {m.channel} ·{' '}
-                                 {m.to ?? 'copied for manual send'}
+                                 {DELIVERY_LABEL[m.delivery]} · {m.channel} ·{' '}
+                                 {m.to ?? 'no contact on file'}
                               </div>
                            </div>
                            <span className="stamp">
@@ -150,6 +170,58 @@ export default async function SuppliersPage({
             </section>
          </div>
       </>
+   );
+}
+
+/**
+ * Purpose: the approved messages the owner sends from their own phone
+ * or mail, one tap each, and the button that says it has gone.
+ */
+function ToSend({
+   ws,
+   messages,
+}: {
+   ws: Workspace;
+   messages: OutboxMessage[];
+}) {
+   return (
+      <section className="panel span-12" aria-labelledby="tosend-title">
+         <header>
+            <h2 id="tosend-title">For you to send</h2>
+            <span className="meta">
+               Opens your own WhatsApp or mail, filled in
+            </span>
+         </header>
+         <ul className="rows">
+            {messages.map((m) => (
+               <li className="row" key={m.id}>
+                  <div className="row-main">
+                     <div className="row-title">
+                        {ws.suppliers[m.supplierGstin]?.name ?? m.supplierGstin}
+                     </div>
+                     <div className="row-sub">
+                        {m.to ?? 'No contact on file: pick them in WhatsApp'}
+                        {m.problem ? ` · Not emailed: ${m.problem}` : ''}
+                     </div>
+                  </div>
+                  <a
+                     className="btn"
+                     href={ownerLink(m)}
+                     target="_blank"
+                     rel="noreferrer"
+                  >
+                     Open message
+                  </a>
+                  <form action={confirmSent}>
+                     <input type="hidden" name="id" value={m.id} />
+                     <button className="btn primary" type="submit">
+                        I sent it
+                     </button>
+                  </form>
+               </li>
+            ))}
+         </ul>
+      </section>
    );
 }
 

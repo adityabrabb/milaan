@@ -203,6 +203,11 @@ tr.total td { font-weight: 600; border-top: 1px solid var(--border); }
 .photo-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 @media (max-width: 860px) { .photo-form { grid-template-columns: minmax(0, 1fr); } }
 
+/* ----- numbered how-to steps */
+.plain-steps { margin: 12px 0; padding-left: 22px; list-style: decimal; }
+.plain-steps li + li { margin-top: 6px; }
+.plain-steps a { text-decoration: underline; }
+
 /* ----- the month in four steps */
 .journey {
    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));

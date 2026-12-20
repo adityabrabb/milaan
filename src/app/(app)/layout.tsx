@@ -12,13 +12,14 @@ import { Icon } from '@/components/Icons';
 import { Tick } from '@/components/Mark';
 import { NavLinks } from '@/components/NavLinks';
 import { periodLabel } from '@/domain/gst/period';
-import { activeClient, DEMO_CLIENT } from '@/server/clients';
+import { isLive } from '@/firm/delivery';
+import { activeClient } from '@/server/clients';
 import { signOut } from '@/server/session-actions';
 import { getFirm } from '@/server/view';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
    const { ws } = await getFirm();
-   const demo = (await activeClient())?.id === DEMO_CLIENT;
+   const demo = (await activeClient())?.demo ?? false;
    const pending = ws.proposals.filter((p) => p.status === 'pending').length;
    return (
       <>
@@ -64,10 +65,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                <NavLinks pending={pending} />
                <p className="sidebar-foot">
                   {demo
-                     ? 'Demo shop with generated bills. '
-                     : 'Your books, under your access code. '}
-                  Sending and filing are simulated.
+                     ? 'Your own demo shop with generated bills. Sending and filing are simulated.'
+                     : isLive(ws)
+                       ? 'Your books, under your access code. You file on the GST portal.'
+                       : 'Sample bills under your name. Sending and filing are simulated.'}
                </p>
+               {isLive(ws) ? null : (
+                  <p className="sidebar-more">
+                     For the real hand-off,{' '}
+                     <Link href="/start">register a business</Link> and upload
+                     your files, or our sample ones.
+                  </p>
+               )}
                <a className="btn menu-toggle" href="#main">
                   <Icon name="close" /> Close menu
                </a>

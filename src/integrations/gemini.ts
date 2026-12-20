@@ -9,11 +9,12 @@
  */
 import { GoogleGenAI } from '@google/genai';
 
-const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 export interface ReadBill {
    supplierGstin: string;
    supplierName: string;
+   buyerGstin: string; // empty when the bill names none
    invoiceNo: string;
    invoiceDate: string; // as printed
    taxable: number;
@@ -32,6 +33,10 @@ const BILL_SCHEMA = {
          description: "Seller's 15-character GSTIN",
       },
       supplierName: { type: 'string' },
+      buyerGstin: {
+         type: 'string',
+         description: "Buyer's (bill to) GSTIN, empty if not printed",
+      },
       invoiceNo: { type: 'string' },
       invoiceDate: { type: 'string', description: 'As printed, day first' },
       taxable: { type: 'number', description: 'Total taxable value in rupees' },
@@ -44,6 +49,7 @@ const BILL_SCHEMA = {
    required: [
       'supplierGstin',
       'supplierName',
+      'buyerGstin',
       'invoiceNo',
       'invoiceDate',
       'taxable',
@@ -56,8 +62,9 @@ const BILL_SCHEMA = {
 } as const;
 
 const PROMPT =
-   'This is an Indian GST tax invoice for a purchase. Read the seller ' +
-   '(supplier) details, not the buyer. Give amounts in rupees as plain ' +
+   'This is an Indian GST tax invoice for a purchase. The supplier is the ' +
+   'seller who issued it; the buyer is who it is billed to. Never swap ' +
+   'their GSTINs. Give amounts in rupees as plain ' +
    'numbers; a tax head that is not on the bill is 0. Do not guess: if ' +
    'a field is unreadable, return an empty string or 0.';
 

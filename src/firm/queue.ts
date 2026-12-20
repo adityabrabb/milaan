@@ -34,9 +34,12 @@ export function enqueue(
    drafts: ProposalDraft[],
    context: { runId: string; proposedBy: string; now: Date },
 ): EnqueueResult {
-   // ----- An undone change may be proposed again.
+   // ----- An undone change may be proposed again, and so may one that
+   // ----- was replaced before anyone decided it.
    const known = new Set(
-      ws.proposals.filter((p) => !p.undoneAt).map((p) => p.key),
+      ws.proposals
+         .filter((p) => !p.undoneAt && p.status !== 'superseded')
+         .map((p) => p.key),
    );
    const fresh = drafts.filter((d) => !known.has(d.key));
    const freshTargets = new Set(fresh.map((d) => d.target));

@@ -5,9 +5,20 @@
  * client's month never touches another's. Writes are atomic (write a
  * temp file, then rename over the old one) and updates to one client
  * are serialised in-process, so two requests never interleave a
- * read-modify-write. The demo client is created on its first read.
+ * read-modify-write. A demo shop is created on its first read, and
+ * every visitor gets their own, so what one visitor uploads is never
+ * shown to another.
  */
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import {
+   mkdir,
+   readdir,
+   readFile,
+   rename,
+   rm,
+   stat,
+   writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { demoWorkspace } from '@/firm/seed';
 import type { Workspace } from '@/firm/types';
@@ -18,14 +29,35 @@ export const DATA_DIR =
    (process.env.VERCEL ? '/tmp/milaan' : path.resolve('.data'));
 const CLIENT_DIR = path.join(DATA_DIR, 'clients');
 
-// ----- The made-up shop anyone can open without registering.
+// ----- The demo shop scripts use (the MCP server, on one's own machine).
+// ----- No web visitor is ever given this one: see demoClientId.
 export const DEMO_CLIENT = 'demo';
+const DEMO_PREFIX = 'demo-';
+const DEMO_ID_LENGTH = 32;
+// ----- A visitor's demo shop is deleted once unopened for this long.
+export const DEMO_KEEP_MS = 24 * 60 * 60 * 1000;
 
 // ----- Client ids are made here (hex); anything else is refused, so an
 // ----- id can never walk out of the data folder.
-const CLIENT_ID = /^(demo|[a-f0-9]{16})$/;
+const CLIENT_ID = /^(demo|demo-[a-f0-9]{32}|[a-f0-9]{16})$/;
 
 const queues = new Map<string, Promise<unknown>>();
+
+/**
+ * Purpose: the demo shop of one visitor, from the secret token in their
+ * cookie. The id is a hash, so an id seen in a log opens nothing.
+ */
+export function demoClientId(token: string): string {
+   const hash = createHash('sha256').update(token).digest('hex');
+   return `${DEMO_PREFIX}${hash.slice(0, DEMO_ID_LENGTH)}`;
+}
+
+/**
+ * Purpose: whether a client id is a demo shop, not a registered client.
+ */
+export function isDemo(client: string): boolean {
+   return client === DEMO_CLIENT || client.startsWith(DEMO_PREFIX);
+}
 
 /**
  * Purpose: the file one client's workspace lives in.
@@ -36,8 +68,8 @@ function fileFor(client: string): string {
 }
 
 /**
- * Purpose: read a client's workspace; the demo client is created if
- * it does not exist yet, any other missing client is an error.
+ * Purpose: read a client's workspace; a demo shop is created if it
+ * does not exist yet, any other missing client is an error.
  */
 export async function loadWorkspace(
    client: string = DEMO_CLIENT,
@@ -46,7 +78,7 @@ export async function loadWorkspace(
       return JSON.parse(await readFile(fileFor(client), 'utf8')) as Workspace;
    } catch (error) {
       const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
-      if (!missing || client !== DEMO_CLIENT) throw error;
+      if (!missing || !isDemo(client)) throw error;
       const fresh = demoWorkspace(new Date());
       await saveWorkspace(client, fresh);
       return fresh;
@@ -90,8 +122,52 @@ export function updateWorkspace<T>(
 }
 
 /**
- * Purpose: replace the demo client with a fresh demo (the Reset button).
+ * Purpose: replace a visitor's demo shop with a fresh one (the Reset
+ * button). Nothing of the old one is kept.
  */
-export function resetDemoWorkspace(): Promise<Workspace> {
-   return updateWorkspace((ws) => Object.assign(ws, demoWorkspace(new Date())));
+export async function resetDemoWorkspace(client: string): Promise<void> {
+   if (!isDemo(client)) throw new Error('Only a demo shop can be reset.');
+   await removeDemo(client);
+   await loadWorkspace(client);
+}
+
+/**
+ * Purpose: delete a demo shop, after any write to it in progress. With
+ * a cut-off, one opened since then is kept.
+ */
+export function removeDemo(
+   client: string,
+   unopenedSince = Infinity,
+): Promise<boolean> {
+   if (!isDemo(client)) throw new Error('Only a demo shop can be deleted.');
+   const before = queues.get(client) ?? Promise.resolve();
+   const next = before.then(async () => {
+      const file = fileFor(client);
+      const seen = await stat(file).catch(() => null);
+      if (!seen || seen.mtimeMs > unopenedSince) return false;
+      await rm(file, { force: true });
+      return true;
+   });
+   const settled = next
+      .catch(() => undefined)
+      .then(() => {
+         if (queues.get(client) === settled) queues.delete(client);
+      });
+   queues.set(client, settled);
+   return next;
+}
+
+/**
+ * Purpose: delete visitors' demo shops nobody has opened for a day, so
+ * files uploaded to one do not stay on the server. Every page view
+ * writes the shop's file, so its age is the time since the last visit.
+ */
+export async function pruneDemos(now: Date): Promise<number> {
+   const files = await readdir(CLIENT_DIR).catch(() => []);
+   const ids = files
+      .map((f) => path.basename(f, '.json'))
+      .filter((id) => id.startsWith(DEMO_PREFIX) && CLIENT_ID.test(id));
+   const cutOff = now.getTime() - DEMO_KEEP_MS;
+   const removed = await Promise.all(ids.map((id) => removeDemo(id, cutOff)));
+   return removed.filter(Boolean).length;
 }

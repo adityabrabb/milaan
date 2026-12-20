@@ -2,22 +2,15 @@
  * Action executor.
  *
  * Purpose: carry out an approved proposal. Book edits change the
- * purchase register for real. Sending and filing are simulated and
- * labelled so: a live version sends through WhatsApp Business / email
- * and files through a GST Suvidha Provider, which need licences.
- * Each idempotency key executes at most once.
+ * purchase register, a follow-up goes to the outbox (see delivery.ts)
+ * and a return is made ready to file (see filing.ts). Each idempotency
+ * key executes at most once.
  */
-import { noRule37 } from '@/domain/returns/rule37';
 import { applyCorrections } from '@/firm/corrections';
-import { shortHash } from '@/firm/hash';
+import { queueMessage } from '@/firm/delivery';
+import { approveFiling } from '@/firm/filing';
 import { plural } from '@/lib/text';
-import type {
-   BookCorrection,
-   FilingPayload,
-   FollowUpPayload,
-   Proposal,
-   Workspace,
-} from '@/firm/types';
+import type { BookCorrection, Proposal, Workspace } from '@/firm/types';
 
 export interface ExecuteOutcome {
    ok: boolean;
@@ -41,42 +34,16 @@ export function execute(
    const payload = proposal.payload;
    switch (payload.kind) {
       case 'SEND_FOLLOWUP':
-         return sendFollowUp(ws, proposal, payload.followUp, now);
+         return {
+            ok: true,
+            message: queueMessage(ws, proposal, payload.followUp, now),
+         };
       case 'FIX_BOOKS':
       case 'BOOK_FROM_2B':
          return editBooks(ws, payload.corrections);
       case 'FILE_GSTR3B':
-         return fileReturn(ws, payload.filing, now);
+         return approveFiling(ws, proposal, payload.filing, now);
    }
-}
-
-/**
- * Purpose: queue the message (simulated delivery) and move the
- * supplier one rung up the ladder.
- */
-function sendFollowUp(
-   ws: Workspace,
-   proposal: Proposal,
-   followUp: FollowUpPayload,
-   now: Date,
-): ExecuteOutcome {
-   ws.outbox.unshift({
-      id: `M-${shortHash([proposal.key, now.toISOString()])}`,
-      proposalId: proposal.id,
-      supplierGstin: followUp.supplierGstin,
-      channel: followUp.channel,
-      to: followUp.to,
-      body: `${followUp.message.en}\n\n${followUp.message.hi}`,
-      sentAt: now.toISOString(),
-      delivery: 'simulated',
-   });
-   const gstin = followUp.supplierGstin;
-   ws.timesAsked[gstin] = (ws.timesAsked[gstin] ?? 0) + 1;
-   const where = followUp.to ? ` to ${followUp.to}` : ' (copy and send)';
-   return {
-      ok: true,
-      message: `Message ready${where} via ${followUp.channel} (simulated).`,
-   };
 }
 
 /**
@@ -98,44 +65,5 @@ function editBooks(
       message:
          `Applied ${plural(result.applied, 'change')} to the register.` +
          skipped,
-   };
-}
-
-/**
- * Purpose: record a simulated filing with a reference number.
- */
-function fileReturn(
-   ws: Workspace,
-   filing: FilingPayload,
-   now: Date,
-): ExecuteOutcome {
-   if (ws.filings.some((f) => f.period === filing.period)) {
-      return { ok: false, message: `${filing.period} is already filed.` };
-   }
-   const reference = `SIM-${filing.period}-${shortHash([filing, now])}`;
-   ws.filings.unshift({
-      period: filing.period,
-      reference,
-      filedAt: now.toISOString(),
-      cashTotal: filing.cashTotal,
-      itcClaimed: filing.itcClaimed,
-      form: filing.draft.form ?? 'GSTR3B',
-      mode: 'simulated',
-   });
-   // ----- Rule 37: keep what this return reversed, mark what it took back.
-   const { reverse, reclaim } = filing.draft.rule37 ?? noRule37();
-   const back = new Set(reclaim.map((r) => r.key));
-   ws.reversals = [
-      ...reverse,
-      ...(ws.reversals ?? []).map((r) =>
-         back.has(r.key) && !r.reclaimedIn
-            ? { ...r, reclaimedIn: filing.period }
-            : r,
-      ),
-   ];
-   const done = filing.draft.form === 'PMT06' ? 'Paid by PMT-06' : 'Filed';
-   return {
-      ok: true,
-      message: `${done} (simulated), reference ${reference}.`,
    };
 }

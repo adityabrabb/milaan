@@ -40,6 +40,7 @@ export interface ProposalInputs {
    corrections: CorrectionPlan;
    draft: Gstr3bDraft;
    suppliers: Record<string, SupplierProfile>;
+   emailFirst?: boolean; // email goes out by itself, so prefer it
 }
 
 /**
@@ -48,7 +49,12 @@ export interface ProposalInputs {
  */
 export function buildProposals(inputs: ProposalInputs): ProposalDraft[] {
    const drafts = inputs.followUps.map((f) =>
-      followUpDraft(inputs.period, f, inputs.suppliers[f.supplierGstin]),
+      followUpDraft(
+         inputs.period,
+         f,
+         inputs.suppliers[f.supplierGstin],
+         inputs.emailFirst ?? false,
+      ),
    );
    const fix = booksDraft(inputs.period, 'FIX_BOOKS', inputs.corrections.fixes);
    const add = booksDraft(
@@ -69,14 +75,14 @@ function followUpDraft(
    period: string,
    f: PlannedFollowUp,
    profile: SupplierProfile | undefined,
+   emailFirst: boolean,
 ): ProposalDraft {
    const invoiceNos = f.bills.map((b) => b.invoiceNo);
-   const channel = profile?.phone
-      ? 'whatsapp'
-      : profile?.email
-        ? 'email'
-        : 'manual';
-   const to = profile?.phone ?? profile?.email ?? null;
+   const phone = profile?.phone ?? null;
+   const email = profile?.email ?? null;
+   const byEmail = email !== null && (emailFirst || phone === null);
+   const channel = byEmail ? 'email' : phone ? 'whatsapp' : 'manual';
+   const to = byEmail ? email : phone;
    return {
       key:
          `followup:${period}:${f.supplierGstin}:${f.stage}:` +

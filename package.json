@@ -11,6 +11,8 @@
       "typecheck": "tsc --noEmit",
       "test": "vitest run",
       "eval": "tsx scripts/eval.ts",
+      "eval:bills": "tsx scripts/eval-bills.ts",
+      "eval:bills:make": "tsx scripts/make-bills.ts",
       "mcp": "tsx scripts/mcp.ts",
       "check": "npm run lint && npm run typecheck && npm run test"
    },
@@ -34,6 +36,7 @@
       "eslint": "^9.39.5",
       "eslint-config-next": "^16.4.6",
       "prettier": "^3.10.2",
+      "sharp": "^0.35.6",
       "tsx": "^4.20.0",
       "typescript": "^6.0.3",
       "vitest": "^5.1.0"

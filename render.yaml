@@ -1,7 +1,7 @@
 # Render blueprint: one free web service. In Render, New > Blueprint,
 # pick this repository, paste the optional keys, deploy.
 # The free plan has no disk, so registered clients reset when the
-# service restarts; the demo shop is rebuilt on its first visit.
+# service restarts; each visitor's demo shop is made when they open it.
 services:
   - type: web
     name: milaan
@@ -21,4 +21,8 @@ services:
       - key: CRUSTDATA_API_KEY
         sync: false
       - key: OLOSTEP_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MILAAN_FROM_EMAIL
         sync: false

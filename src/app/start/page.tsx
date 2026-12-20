@@ -63,8 +63,8 @@ export default async function StartPage({
                ))}
             </ol>
             <p className="start-foot">
-               Nothing is sent, changed or filed without your yes. In this
-               version, sending and filing are simulated.
+               Nothing is sent, changed or filed without your yes. In the demo
+               shop, sending and filing are simulated.
             </p>
             <div className="stitches" aria-hidden="true" />
          </section>

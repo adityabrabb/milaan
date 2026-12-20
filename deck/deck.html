@@ -114,18 +114,18 @@ h2::after {
 /* ----- the ledger strip (through-line) */
 .strip {
    position: absolute; left: var(--m); right: var(--m); bottom: 56px;
-   display: flex; flex-wrap: wrap; gap: 4px; z-index: 1;
+   display: flex; flex-wrap: wrap; gap: 4px 3px; z-index: 1;
 }
-.strip i { width: 22px; height: 30px; border-radius: 3px; background: #cfc7b6; }
+.strip i { width: 9.8px; height: 30px; border-radius: 2px; background: #cfc7b6; }
 .strip i.r { background: var(--red); }
 .strip i.b { background: var(--blue); }
 .strip i.k { background: var(--ink); }
-.strip i.l { background: transparent; box-shadow: inset 0 0 0 2.5px var(--blue); }
+.strip i.l { background: transparent; box-shadow: inset 0 0 0 2px var(--blue); }
 .cloth .strip i { background: rgba(243,238,227,.22); }
 .cloth .strip i.b { background: var(--paper); }
 .cloth .strip i.r { background: rgba(20,20,20,.5); }
 .cloth .strip i.k { background: rgba(20,20,20,.28); }
-.cloth .strip i.l { background: transparent; box-shadow: inset 0 0 0 2.5px var(--paper); }
+.cloth .strip i.l { background: transparent; box-shadow: inset 0 0 0 2px var(--paper); }
 .strip-label {
    position: absolute; left: var(--m); bottom: 140px; z-index: 1;
    font-size: 20px; letter-spacing: .08em; text-transform: uppercase; opacity: .7;
@@ -327,11 +327,11 @@ h2::after {
    <h2>GST credit only counts if your supplier filed the same bill.</h2>
    <div class="match">
       <div class="col">
-         <h3>Your books</h3>
+         <h3>Your books (GST credit)</h3>
          <ul>
-            <li><span>INV/26-27/0071</span><span>₹18,400</span></li>
-            <li><span>JFF-1385</span><span>₹26,232</span></li>
-            <li><span>RPS-6296</span><span>₹9,150</span></li>
+            <li><span>INV/26-27/4527</span><span>₹15,157</span></li>
+            <li><span>JFF-1385</span><span>₹3,491</span></li>
+            <li><span>KPA-5749</span><span>₹16,538</span></li>
             <li><span>MSR 3963</span><span>₹16,026</span></li>
          </ul>
       </div>
@@ -344,8 +344,8 @@ h2::after {
       <div class="col">
          <h3>GSTR-2B (what suppliers filed)</h3>
          <ul>
-            <li><span>71</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
-            <li><span>RPS6296</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
+            <li><span>INV/26-27/04527</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
+            <li><span>KPA-5742</span><span class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>matched</span></li>
             <li class="gone"><span>JFF-1385</span><span>not filed</span></li>
             <li class="gone"><span>MSR 3963</span><span>not filed</span></li>
          </ul>
@@ -378,10 +378,10 @@ h2::after {
       <div><span class="i">1</span><h4>Collect</h4><p>CSV from Tally, Busy or Zoho. 2B JSON. Bill photos read by Gemini.</p><div class="st real">Real</div></div>
       <div><span class="i">2</span><h4>Match</h4><p>Five passes: exact, fuzzy invoice, GSTIN typo, amounts, next month's 2B.</p><div class="st real">Real</div></div>
       <div><span class="i">3</span><h4>Verify</h4><p>GSTIN checksum. Contacts from Crustdata and the web via Olostep.</p><div class="st real">Real</div></div>
-      <div><span class="i">4</span><h4>Chase</h4><p>Ask, remind, hold the GST part of the payment. English and Hindi.</p><div class="st sim">Sending simulated</div></div>
-      <div><span class="i">5</span><h4>Prepare</h4><p>GSTR-1, then GSTR-3B from the same sales. Reverse charge, rule 37, 16(4). PMT-06 for quarterly filers.</p><div class="st real">Real</div></div>
+      <div><span class="i">4</span><h4>Chase</h4><p>Ask, remind, hold the GST part of the payment. English and Hindi.</p><div class="st sim">Demo: simulated</div></div>
+      <div><span class="i">5</span><h4>Prepare</h4><p>GSTR-1, then GSTR-3B from the same sales. Reverse charge, rule 37, 16(4). Quarterly filers: all three months.</p><div class="st real">Real</div></div>
       <div class="you"><span class="i">6</span><h4>Approve</h4><p>The owner says yes or no. Only a person can.</p><div class="st" style="color:var(--red)">You</div></div>
-      <div><span class="i">7</span><h4>File</h4><p>Needs a GST Suvidha Provider licence.</p><div class="st sim">Simulated</div></div>
+      <div><span class="i">7</span><h4>File</h4><p>You upload Milaan's file on the GST portal and enter its ARN.</p><div class="st sim">Demo: simulated</div></div>
    </div>
    <p class="loop-foot"><b>Runs on its own.</b> Every morning it re-runs each client's month, books bills suppliers filed late, and moves each follow-up from ask to remind to hold payment. When a supplier replies, Gemini reads it and the reminders wait, re-check or stop. The owner gets a morning note in English and Hindi.</p>
    <div class="strip"></div>
@@ -495,7 +495,7 @@ h2::after {
             <li><b>Idempotent:</b> a run's id is a hash of its inputs; each action has a key that executes once.</li>
             <li><b>Retries, then fallback:</b> a failed source never fails the month; every step is logged.</li>
             <li><b>Daily run</b> built into the server, for every client; GitHub Actions wakes a sleeping host.</li>
-            <li><b>Clients kept apart:</b> one file each; access codes stored only as a hash.</li>
+            <li><b>Clients kept apart:</b> one file each; every demo visitor gets their own shop.</li>
          </ul>
       </div>
       <div class="lane">
@@ -503,7 +503,7 @@ h2::after {
          <ul>
             <li><b>MCP server:</b> month_summary, list_bills, list_actions, gstr3b_draft, check_again.</li>
             <li><b>No approve tool</b>, and the queue refuses an agent actor anyway.</li>
-            <li>Next.js 16 · TypeScript · 137 tests · no model does tax maths.</li>
+            <li>Next.js 16 · TypeScript · 185 tests · no model does tax maths.</li>
          </ul>
       </div>
    </div>
@@ -521,13 +521,13 @@ h2::after {
          <tr><td>Bill photos (Gemini), supplier lookup (Crustdata, Olostep)</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real, tested live</td></tr>
          <tr><td>Client sign-up, supplier replies (Gemini), daily run</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
          <tr><td>Approval queue, audit trail, MCP server</td><td class="blue"><svg class="tick" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.6 15.6c1.9 1.2 3.9 3.2 5.8 5.6 2.9-5 7.3-10.6 13.2-14.6"/></svg>Real</td></tr>
-         <tr><td>Sending messages to suppliers</td><td><span class="hand red" style="font-size:32px">simulated</span></td></tr>
-         <tr><td>Filing on the GST portal</td><td><span class="hand red" style="font-size:32px">simulated</span></td></tr>
+         <tr><td>Bills in from Gmail, messages out by email</td><td><span class="hand red" style="font-size:32px">built, not live</span></td></tr>
+         <tr><td>GSTR-3B file you upload to the portal</td><td><span class="hand red" style="font-size:32px">built, not live</span></td></tr>
       </table>
       <div class="links">
          <b>Code</b>github.com/adityabrabb/milaan
          <b>Run it</b>npm install, then npm run dev
-         <b>Next</b>Real sending (WhatsApp Business API), filing through a GST Suvidha Provider, credit notes and exports in GSTR-1, real anonymised registers.
+         <b>Next</b>Score Gemini on our 24-bill test set, WhatsApp Business API, filing through a GST Suvidha Provider, credit notes, real anonymised registers.
          <b>Riskiest bet</b>Owners let an agent message suppliers. The approval queue keeps a person in charge.
          <b>Data</b>All demo data is generated. No real business or person.
          <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01
@@ -540,15 +540,18 @@ h2::after {
 <script>
 /* The month's ledger strip, one cell per bill, at each stage of the
    story: unknown → at risk → sorted → claimed. Deterministic. */
-const N = 120;
+const N = 261;
+// Demo month, 6 Dec 2026: 167 clear (b), 40 to fix in the books (k),
+// 10 filed late (l), 44 with no credit yet or at all (r).
+// Checked against the demo by tests/deck.test.ts.
 const STAGES = {
-   cover:    { r: 18 },
+   cover:    { r: 44 },
    unknown:  {},
-   risk:     { r: 22 },
-   work:     { b: 40, r: 22, k: 14 },
-   sorted:   { b: 76, k: 18, r: 18, l: 6 },
-   evidence: { b: 94, r: 16, l: 6 },
-   claimed:  { b: 110, l: 6, r: 4 },
+   risk:     { r: 44 },
+   work:     { b: 84, r: 44, k: 40 },
+   sorted:   { b: 167, k: 40, r: 44, l: 10 },
+   evidence: { b: 207, r: 44, l: 10 },
+   claimed:  { b: 207, r: 44, l: 10 },
 };
 function rand(seed) { return () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648; }
 document.querySelectorAll('.slide').forEach((slide) => {

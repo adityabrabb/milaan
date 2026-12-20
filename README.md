@@ -18,7 +18,7 @@ when the supplier has reported the same bill in GSTR-1 and it shows in
 the buyer's GSTR-2B. Every month the owner or their accountant has to:
 
 1. line up hundreds of purchase bills against the 2B statement, where
-   invoice numbers are typed differently (`INV/26-27/0071` vs `71`),
+   invoice numbers are typed differently (`INV/26-27/4527` vs `INV/26-27/04527`),
    GSTINs have typos, and tax is booked under the wrong head;
 2. find the suppliers who have not filed, and chase them before the
    return is due;
@@ -60,13 +60,14 @@ one step of it. Milaan covers the full monthly cycle:
 | Step | What happens | Real or simulated |
 |---|---|---|
 | Collect | CSV import in Tally, Busy or Zoho layouts (columns found by name); GSTR-2B JSON in both portal layouts; bill photos and PDFs read by Gemini | Real |
+| Arrive | `POST /api/inbox` takes bills and exports with the client's access code; a Gmail script (`connectors/gmail-bills.gs`) sends new bill attachments every hour. A bill is booked once, and only if it is made out to the client's GSTIN | Endpoint real and tested; the Gmail script has not been run on a live mailbox |
 | Match | Five passes: exact → fuzzy invoice number → GSTIN typo → exact with amount differences → next month's 2B. Then duplicates, tax-head mismatches, blocked credit and bills in 2B but not in the books | Real, rule-based |
 | Verify | GSTIN checksum and entity type from the PAN; supplier contacts from Crustdata, then the live web via Olostep | Real (needs keys); falls back to the checksum |
-| Chase | One follow-up per supplier, in English and Hindi, on a three-step ladder: ask, remind, hold the GST part of the payment | Drafts real; sending simulated |
-| Prepare | GSTR-1 (B2B, B2CL, B2CS) from the sales register, as the portal's JSON; GSTR-3B Tables 3.1(a), 3.1(d), 4 and 6.1 from the same sales; reverse charge paid in cash and claimed in 4A(3); credit unpaid after 180 days reversed in 4(B)(2) and claimed back once paid (rule 37); credit past 30 November of the next year left out (s.16(4)); credit set off in the order of CGST Act s.49 and rule 88A; quarterly filers get PMT-06 in months one and two and the quarter's return due the 22nd or 24th by state; due-date extensions found by Olostep | Real |
+| Chase | One follow-up per supplier, in English and Hindi, on a three-step ladder: ask, remind, hold the GST part of the payment | Your own client: emailed through Resend (needs a key), or opened in your WhatsApp or mail for you to send, and counted once you say it went. Demo and sample shops: simulated. Email has not been sent to a live address yet |
+| Prepare | GSTR-1 (B2B, B2CL, B2CS) from the sales register, as the portal's JSON; GSTR-3B Tables 3.1(a), 3.1(d), 4 and 6.1 from the same sales; reverse charge paid in cash and claimed in 4A(3); credit unpaid after 180 days reversed in 4(B)(2) and claimed back once paid (rule 37); credit past 30 November of the next year left out (s.16(4)); credit set off in the order of CGST Act s.49 and rule 88A; quarterly filers get PMT-06 in months one and two, then one return that adds up all three months (and will not file if one is missing), due the 22nd or 24th by state; the claim is checked against 2B bill by bill and head by head, and any excess blocks filing; due-date extensions found by Olostep | Real |
 | Approve | Queue with idempotency keys; a newer proposal for the same target supersedes the old one; an applied book change can be undone, and only a person can undo | Real |
 | Report | A morning note to the owner after the daily run: decisions waiting, credit at risk, days left | Note real; WhatsApp delivery simulated |
-| File | Returns a `SIM-` reference | Simulated (real filing needs a GST Suvidha Provider licence) |
+| File | Your own client: download the approved return in the GST offline tool's layout, file it on the portal, enter the ARN (or the CIN for PMT-06); the month counts as filed only then. Demo and sample shops: a `SIM-` reference | You file. Milaan filing by itself needs a GST Suvidha Provider licence. The file has not been tried on the live portal |
 
 **Where AI is used, and where it is not.** The model reads bill photos,
 reads what suppliers write back, and searches the web. Everything it
@@ -98,6 +99,19 @@ never claimed. Precision is 100% for every kind except
 `MISSING_IN_2B` (95.5%) and `NEXT_PERIOD` (99.4%). Full per-kind tables
 are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
 
+**Bill reading (Gemini).** `npm run eval:bills` has Gemini read the 24
+made-up bills in [`eval/bills`](eval/bills) (a Tally print, a designed
+invoice, a till receipt and a filled-in bill book; clean, photographed,
+poor and scanned PDF) and scores each field, then each bill by what it
+would do to the books: booked right, refused for the owner to look at, or
+**booked wrong**. Four are planted to be refused: a bad GSTIN, a total
+that does not add up, another buyer, no buyer GSTIN. It needs a
+`GEMINI_API_KEY` and has **not been run yet**, so there is no accuracy to
+quote; the Evidence page says the same until it is.
+
+**The deck.** `tests/deck.test.ts` works out every demo and evaluation
+figure in the deck and the video again and fails if one is off.
+
 ## Reliability
 
 - **Idempotent runs.** A run's id is a hash of the period, the inputs,
@@ -119,12 +133,17 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
   write queue; client ids are made by the server and checked before
   any file is opened. Access codes are 60-bit random, stored only as a
   hash. A registered client cannot load a GSTR-2B made out to another
-  GSTIN.
+  GSTIN. Every visitor who opens the demo gets a shop of their own,
+  known only by a random token in their cookie, and deleted when they
+  sign out or after a day unopened.
 - **Bounded cost.** At most 5 supplier lookups per run, largest credit
   first; profiles are reused for 30 days; the due-date check runs once a
   day.
 - **Observability.** Every run logs each step with attempts, timing and
   result (Run log page), and every decision goes to an audit trail.
+- **Nothing sent twice.** An approved email is saved before it is sent
+  and carries its own key, so a retry after a lost answer is harmless;
+  one that cannot be sent goes to the owner with the reason.
 - **Human-only approval.** `decide()` throws for an agent actor, so even
   an added MCP tool could not approve.
 
@@ -136,8 +155,8 @@ are in [`eval/report.md`](eval/report.md) and on the app's Evidence page.
 | Your month | The month as four steps (bring your files, fix your books, chase suppliers, file GSTR-3B), each with its state and one button; the step waiting on you stands out. Under it: today's morning note, credit claimable now, at risk, moving to next month, cash to pay, and every bill as one cell |
 | To approve | One tab per step. The next decision is open with the exact message or register edit; a decision moves on to the next one, and a finished step points to the next. Supplier messages can be approved together; an applied book change has an undo |
 | Bills | Every bill with its status and reason, filterable by group |
-| Suppliers | Supplier replies (paste what they wrote, or tap a sample), each read and stamped with what Milaan will do; who holds up credit, how to reach them, which step of the ladder |
-| GSTR-3B | The draft return (or PMT-06 for a quarterly filer), the set-off, reverse charge, rule 37 reversals, the credit left out and why, and the checks before filing |
+| Suppliers | Supplier replies (paste what they wrote, or tap a sample), each read and stamped with what Milaan will do; who holds up credit, how to reach them, which step of the ladder; approved messages for you to send |
+| GSTR-3B | The draft return (or PMT-06 for a quarterly filer), the set-off, reverse charge, rule 37 reversals, the credit left out and why, and the checks before filing; the quarter month by month; once approved, the file to upload and where to enter the ARN |
 | GSTR-1 | Sales by section, the registered buyers, checks on buyer GSTINs and tax heads, and the JSON to upload on the portal |
 | Run log · Evidence · Your files | Each run step by step; the eval; uploads and samples |
 
@@ -150,8 +169,9 @@ font for Devanagari messages.
 ```bash
 npm install
 npm run dev          # http://localhost:3000: register, or open the demo shop
-npm run check        # lint + typecheck + 137 tests
+npm run check        # lint + typecheck + 185 tests
 npm run eval         # writes eval/report.md and eval/report.json
+npm run eval:bills   # Gemini on 24 bill images (needs a key)
 ```
 
 Copy `.env.example` to `.env.local` to turn on the outside sources. Every
@@ -180,6 +200,19 @@ Tools: `month_summary`, `list_bills`, `list_actions`, `gstr3b_draft`,
 `check_again`. `npx tsx scripts/mcp-smoke.ts` starts it and calls each
 read tool.
 
+**Bills by themselves.** On Your files, download the Gmail script, paste it
+into script.google.com with your Milaan address and access code, and run
+`start`. Or post a file from anything else:
+
+```bash
+curl -H "x-milaan-code: YOUR-CODE" -F from=Tally -F file=@register.csv \
+  https://YOUR-MILAAN/api/inbox
+```
+
+**Real email.** Set `RESEND_API_KEY` and `MILAAN_FROM_EMAIL` (an address on
+a domain verified in Resend). Without them, approved messages wait on the
+Suppliers page for you to send.
+
 **Daily run.** The server runs every client's month once a day after
 07:00 India time on its own. `POST /api/run` with header
 `x-cron-secret` runs them on demand; `.github/workflows/daily-run.yml`
@@ -196,8 +229,9 @@ when the service restarts.
 - Regular scheme (monthly or quarterly), buyer and suppliers in India.
 - The demo client and its bills are synthetic. No real business, GSTIN
   or person is used; demo contacts use the reserved `.test` domain.
-- Sending messages and filing the return are simulated. Everything up to
-  that point is real and runs on uploaded files.
+- In the demo and sample shops, sending and filing are simulated. A
+  sample client becomes a real one once its own purchase register,
+  GSTR-2B and sales are in, and the sample data is dropped.
 - Each client is one JSON file. That keeps a hackathon deploy simple; a
   firm with thousands of clients would move it to a database.
 - Sign-in is an access code, not a password or OTP. The code is shown
@@ -216,22 +250,30 @@ Said plainly, so nobody has to find it:
   credit back when a bill leaves the unpaid list, not part by part.
   GSTR-1 covers B2B, B2CL and B2CS; exports, credit notes and the HSN
   summary are not prepared yet.
-- **Sending and filing.** Messages need the WhatsApp Business API and
-  email sending; filing needs a GST Suvidha Provider. Both are
-  simulated, and everything before them is real.
+- **Bill reading is not scored yet.** The test set is ready; the run
+  needs a Gemini key. Its bills are drawn, and the handwriting is a
+  font, so real photos will be harder.
+- **The last mile.** GSTR-2B is still downloaded by hand and the return
+  is still filed by the owner: both need a GST Suvidha Provider licence
+  to automate. WhatsApp opens for the owner to send, since sending by
+  itself needs the WhatsApp Business API; the morning note is shown in
+  the app, not sent.
+- **Not tried live.** The Gmail script, Resend email and the GSTR-3B file
+  are tested with stand-ins here, not against the live services.
 
 ## Stack
 
 Next.js 16 (server components, server actions), TypeScript, plain CSS,
-Vitest, the MCP TypeScript SDK, Gemini (`@google/genai`), Crustdata and
-Olostep over HTTPS. No client-side state libraries.
+Vitest, the MCP TypeScript SDK, Gemini (`@google/genai`), Crustdata,
+Olostep and Resend over HTTPS. No client-side state libraries.
 
 | Folder | Holds |
 |---|---|
 | `src/domain` | GST rules: GSTIN, invoice numbers, periods, matching, set-off, GSTR-3B, follow-ups |
 | `src/firm` | The firm loop: pipeline, steps with retries, proposals, queue, executor, audit |
 | `src/ingest` | CSV, GSTR-2B JSON and bill-photo parsing |
-| `src/integrations` | Gemini, Crustdata, Olostep clients |
+| `src/integrations` | Gemini, Crustdata, Olostep, Resend clients |
+| `connectors` | The Gmail script that sends bills in |
 | `src/synth`, `src/eval` | Synthetic months with known answers, and scoring |
 | `src/app`, `src/components` | The app |
 | `scripts` | Eval, MCP server, MCP smoke test |

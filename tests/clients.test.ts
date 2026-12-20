@@ -76,6 +76,57 @@ describe('clients', () => {
       );
    });
 
+   it('gives every demo visitor a shop of their own', async () => {
+      const open = async () => {
+         const client = await clients.clientForSession(
+            clients.newDemoSession(),
+         );
+         if (!client) throw new Error('no demo shop');
+         return client.id;
+      };
+      const [a, b] = [await open(), await open()];
+      expect(a).not.toBe(b);
+      await store.updateWorkspace((ws) => {
+         ws.business.legalName = 'Visitor A Private Ltd';
+         ws.inputs.register = ws.inputs.register.slice(0, 1);
+         ws.audit = [];
+      }, a);
+      const other = await store.loadWorkspace(b);
+      expect(other.business.legalName).toBe('Demo Kirana Mart');
+      expect(other.inputs.register.length).toBeGreaterThan(1);
+      // ----- The shop scripts use is untouched too.
+      const shared = await store.loadWorkspace();
+      expect(JSON.stringify(shared)).not.toContain('Visitor A');
+
+      await store.resetDemoWorkspace(a);
+      expect(JSON.stringify(await store.loadWorkspace(a))).not.toContain(
+         'Visitor A',
+      );
+   });
+
+   it('opens nothing for the old shared demo cookie or a made-up one', async () => {
+      for (const cookie of ['demo', 'demo.', 'demo.1234', 'demo.../clients']) {
+         expect(await clients.clientForSession(cookie)).toBeNull();
+      }
+      await expect(store.loadWorkspace('demo-../clients')).rejects.toThrow(
+         'Unknown client',
+      );
+   });
+
+   it('deletes demo shops unopened for a day, and only those', async () => {
+      const id = store.demoClientId('a visitor who left');
+      await store.loadWorkspace(id);
+      expect(await store.pruneDemos(new Date())).toBe(0);
+      const later = new Date(Date.now() + store.DEMO_KEEP_MS + 60_000);
+      expect(await store.pruneDemos(later)).toBeGreaterThan(0);
+      const files = readdirSync(path.join(dataDir, 'clients'));
+      expect(files.some((f) => f.startsWith('demo-'))).toBe(false);
+      // ----- Registered clients and the scripts' demo stay.
+      expect(files).toContain('demo.json');
+      expect(files).toHaveLength(3);
+      expect(() => store.removeDemo('0123456789abcdef')).toThrow('demo shop');
+   });
+
    it('runs every client once a day on its own', async () => {
       const first = await daily.runEveryClient(true);
       expect(first.map((r) => r.status)).toEqual(['ok', 'failed', 'ok']);

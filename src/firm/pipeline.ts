@@ -24,11 +24,14 @@ import type { Finding } from '@/domain/recon/types';
 import { draftGstr3b } from '@/domain/returns/gstr3b';
 import { rule37 } from '@/domain/returns/rule37';
 import { applyScheme } from '@/domain/returns/scheme';
+import type { PaidMonth } from '@/domain/returns/quarter';
 import { quarterOf } from '@/domain/gst/qrmp';
 import { audit } from '@/firm/audit';
 import { planCorrections } from '@/firm/corrections';
+import { isLive } from '@/firm/delivery';
 import { shortHash } from '@/firm/hash';
 import { buildProposals } from '@/firm/proposals';
+import { filingFor, isFiled } from '@/firm/filing';
 import { enqueue } from '@/firm/queue';
 import { replyHolds } from '@/firm/replies';
 import { runStep, type StepResult } from '@/firm/steps';
@@ -49,6 +52,7 @@ export interface PipelineDeps {
    now: () => Date;
    intel: SupplierIntel | null;
    watchDueDate?: DueDateWatcher | null;
+   canEmail?: boolean; // the server can send email itself
    sleep?: (ms: number) => Promise<void>;
 }
 
@@ -71,13 +75,19 @@ export const REMIND_GAP_DAYS = 3;
 const LATE_FILE_BY_DAYS = 3;
 
 /**
- * Purpose: what this quarter's earlier PMT-06 challans deposited.
+ * Purpose: this quarter's earlier months, as paid by PMT-06.
  */
-function paidThisQuarter(ws: Workspace): number {
-   const months = quarterOf(ws.period).filter((p) => p !== ws.period);
+function paidThisQuarter(ws: Workspace): PaidMonth[] {
+   const months = quarterOf(ws.period).filter((p) => p < ws.period);
    return ws.filings
-      .filter((f) => f.form === 'PMT06' && months.includes(f.period))
-      .reduce((sum, f) => sum + f.cashTotal, 0);
+      .filter(
+         (f) => f.form === 'PMT06' && isFiled(f) && months.includes(f.period),
+      )
+      .map((f) => ({
+         period: f.period,
+         cash: f.cashTotal,
+         figures: f.figures ?? null,
+      }));
 }
 
 /**
@@ -146,6 +156,7 @@ export async function runMonth(
             draftGstr3b(
                ws.period,
                findings,
+               portal,
                outward,
                today,
                extendedDue,
@@ -171,7 +182,7 @@ export async function runMonth(
    if (draft) {
       const queued = log(
          await runStep('Queue actions for approval', () =>
-            propose(ws, run.id, findings, followUps, draft, now),
+            propose(ws, run.id, findings, followUps, draft, deps),
          ),
       );
       run.proposalIds = queued ?? [];
@@ -332,8 +343,9 @@ function propose(
    findings: Finding[],
    followUps: PlannedFollowUp[],
    draft: NonNullable<RunRecord['draft']>,
-   now: Date,
+   deps: PipelineDeps,
 ): string[] {
+   const now = deps.now();
    const drafts = buildProposals({
       period: ws.period,
       followUps: dueForMessage(ws, followUps, now),
@@ -344,9 +356,21 @@ function propose(
       ),
       draft,
       suppliers: ws.suppliers,
+      emailFirst: (deps.canEmail ?? false) && isLive(ws),
    });
-   const filed = ws.filings.some((f) => f.period === ws.period);
-   const open = filed ? drafts.filter((d) => d.kind !== 'FILE_GSTR3B') : drafts;
+   const approved = filingFor(ws, ws.period) !== null;
+   const open = approved
+      ? drafts.filter((d) => d.kind !== 'FILE_GSTR3B')
+      : drafts;
+   // ----- A filing queued before something blocked it must not stay
+   // ----- open for a yes.
+   if (!draft.canFile) {
+      for (const p of ws.proposals) {
+         if (p.status === 'pending' && p.kind === 'FILE_GSTR3B') {
+            p.status = 'superseded';
+         }
+      }
+   }
    const result = enqueue(ws, open, {
       runId: id,
       proposedBy: 'pipeline',

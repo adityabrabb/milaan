@@ -189,6 +189,7 @@ export default async function UploadPage({
                      </div>
                   </form>
                </section>
+               {client?.code ? <Arrivals /> : null}
                {client?.code ? (
                   <section className="panel" aria-labelledby="code-title">
                      <header>
@@ -289,5 +290,41 @@ export default async function UploadPage({
             </div>
          </div>
       </>
+   );
+}
+
+/**
+ * Purpose: how to let bills come in without uploading them.
+ */
+function Arrivals() {
+   return (
+      <section className="panel" aria-labelledby="arrive-title">
+         <header>
+            <h2 id="arrive-title">Let bills arrive by themselves</h2>
+         </header>
+         <p className="muted">
+            Suppliers email you most bills. A small Gmail script looks for new
+            ones every hour and sends them here; each is read, checked, and
+            booked only if it is made out to your GSTIN.
+         </p>
+         <ol className="plain-steps">
+            <li>
+               <a href="/samples/gmail-bills.gs" download>
+                  Download the script
+               </a>{' '}
+               and paste it into a new project at script.google.com.
+            </li>
+            <li>Put in this site&rsquo;s address and your access code.</li>
+            <li>
+               Run <span className="mono">start</span> once and allow it to read
+               your mail.
+            </li>
+         </ol>
+         <p className="muted">
+            Accounts software that can post a file on a schedule can send its
+            purchase register or GSTR-2B to the same place. The GST portal has
+            no open door for this: you still download GSTR-2B yourself.
+         </p>
+      </section>
    );
 }

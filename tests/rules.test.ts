@@ -51,7 +51,7 @@ describe('section 16(4) time limit', () => {
       const [late] = reconcile(input, '2026-12-06');
       expect(late).toMatchObject({ kind: 'TIME_BARRED', creditClaimable: 0 });
       expect(late?.reasons[0]).toContain('30 Nov 2026');
-      const draft = draftGstr3b('112026', [late!], SALES, '2026-12-06');
+      const draft = draftGstr3b('112026', [late!], input.portal, SALES, '2026-12-06');
       expect(creditOf(draft.itcAvailable)).toBe(0);
       expect(creditOf(draft.itcIneligible)).toBe(1800);
       expect(draft.checks.find((c) => c.id === 'time-limit')?.status).toBe(
@@ -73,7 +73,7 @@ describe('reverse charge', () => {
          creditClaimable: 1800,
          creditAtRisk: 0,
       });
-      const draft = draftGstr3b('112026', findings, SALES, '2026-12-06');
+      const draft = draftGstr3b('112026', findings, [], SALES, '2026-12-06');
       expect(draft.inwardRcm).toEqual({
          taxable: 10000,
          tax: { igst: 0, cgst: 900, sgst: 900, cess: 0 },

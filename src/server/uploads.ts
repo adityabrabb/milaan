@@ -11,15 +11,18 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { roundRupees } from '@/domain/gst/money';
 import { parseGstr2b } from '@/ingest/gstr2b';
-import { billFromReading } from '@/ingest/photo';
+import { billFromReading, notOurs } from '@/ingest/photo';
 import { parseRegisterCsv } from '@/ingest/register';
 import { parseSalesCsv } from '@/ingest/sales';
 import { readBill } from '@/integrations/gemini';
+import { billKey } from '@/domain/recon/keys';
+import { freeRegisterId } from '@/firm/arrivals';
+import { isLive } from '@/firm/delivery';
 import { replaceInputs, type NewInputs } from '@/firm/inputs';
 import type { InputSource } from '@/firm/types';
-import { activeClient, DEMO_CLIENT, updateActive } from '@/server/clients';
+import { activeClient, updateActive } from '@/server/clients';
+import { BILL_TYPES, MAX_FILE_BYTES } from '@/server/inbox';
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_NAME = 80;
 
 /**
@@ -139,7 +142,7 @@ export async function uploadFiles(form: FormData): Promise<void> {
       const next = await readFiles(form);
       if (next.sources.length === 0)
          throw new Error('Choose at least one file.');
-      const demo = (await activeClient())?.id === DEMO_CLIENT;
+      const demo = (await activeClient())?.demo ?? false;
       await updateActive((ws) => {
          const buyer = next.buyerGstin;
          if (!demo && buyer && buyer !== ws.business.gstin) {
@@ -202,15 +205,6 @@ export async function saveSales(form: FormData): Promise<void> {
    redirect('/upload?done=' + encodeURIComponent('Sales summary saved.'));
 }
 
-const PHOTO_TYPES = [
-   'image/jpeg',
-   'image/png',
-   'image/webp',
-   'application/pdf',
-];
-// ----- Digits in a booked photo's register id: R-0241-P.
-const ID_DIGITS = 4;
-
 /**
  * Purpose: read a bill photo with Gemini and book it, or say exactly
  * which check the reading failed.
@@ -224,7 +218,7 @@ export async function uploadPhoto(form: FormData): Promise<void> {
       }
       const file = await fileText(form, 'photo');
       if (!file) throw new Error('Choose a photo or PDF of the bill.');
-      if (!PHOTO_TYPES.includes(file.type)) {
+      if (!BILL_TYPES.includes(file.type)) {
          throw new Error('Use a JPEG, PNG, WebP or PDF.');
       }
       const bytes = Buffer.from(await file.arrayBuffer());
@@ -233,12 +227,20 @@ export async function uploadPhoto(form: FormData): Promise<void> {
          base64: bytes.toString('base64'),
       });
       message = await updateActive((ws) => {
-         const serial = String(ws.inputs.register.length + 1);
-         const id = `R-${serial.padStart(ID_DIGITS, '0')}-P`;
+         const id = freeRegisterId(ws.inputs.register, '-P');
          const { bill, problems } = billFromReading(reading, id);
          if (!bill) {
             throw new Error(`Could not book it: ${problems.join(' ')}`);
          }
+         const key = billKey(bill);
+         if (ws.inputs.register.some((b) => billKey(b) === key)) {
+            throw new Error(
+               `${bill.invoiceNo} from ${bill.supplierName} is already booked.`,
+            );
+         }
+         // ----- The demo shop's GSTIN is made up, so any bill may try it.
+         const wrong = isLive(ws) && notOurs(reading, ws.business.gstin);
+         if (wrong) throw new Error(wrong);
          replaceInputs(
             ws,
             {

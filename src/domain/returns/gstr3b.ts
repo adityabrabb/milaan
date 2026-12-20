@@ -22,8 +22,9 @@ import {
 } from '@/domain/gst/money';
 import { formatRupees } from '@/domain/gst/format';
 import type { FilingForm } from '@/domain/gst/qrmp';
+import type { MonthFigures } from '@/domain/returns/quarter';
 import { daysBetween, gstr3bDueDate } from '@/domain/gst/period';
-import type { TaxCredit } from '@/domain/gst/types';
+import type { Bill, TaxCredit } from '@/domain/gst/types';
 import type { Finding } from '@/domain/recon/types';
 import { plural } from '@/lib/text';
 import {
@@ -32,6 +33,7 @@ import {
    rupeesOf,
    type Rule37Result,
 } from '@/domain/returns/rule37';
+import { checkOverClaim } from '@/domain/returns/overClaim';
 import { setOff, type SetOffResult } from '@/domain/returns/setoff';
 
 // ----- Outward supplies of the month (from the sales register).
@@ -39,6 +41,9 @@ export interface OutwardSupplies {
    taxable: number;
    tax: TaxCredit;
 }
+
+// ----- Bills an over-claim names before it says "and n more".
+const OVERCLAIM_NAMED = 3;
 
 export type CheckStatus = 'pass' | 'warn' | 'block';
 
@@ -70,14 +75,58 @@ export interface Gstr3bDraft {
    form?: FilingForm;
    quarter?: string; // e.g. "Oct–Dec 2026"
    paidEarlier?: number; // PMT-06 deposits this quarter
+   // ----- On a quarterly return the tables above are the quarter's.
+   months?: MonthFigures[]; // the months added up, first to last
+   quarterCash?: number; // the quarter's cash before PMT-06 deposits
+}
+
+// ----- What the set-off needs, for a month or a quarter.
+export interface ReturnFigures {
+   outward: OutwardSupplies;
+   itcAvailable: TaxCredit;
+   itcRcm: TaxCredit;
+   itcReversed: TaxCredit;
+   itcReclaimed: TaxCredit;
+}
+
+const HEADS = ['igst', 'cgst', 'sgst', 'cess'] as const;
+
+/**
+ * Purpose: net credit, set-off and cash for a return's figures. Rule
+ * 37: unpaid credit comes off, paid-up credit comes back; a head that
+ * goes below zero is paid back in cash. Reverse-charge tax is paid in
+ * cash on top of the set-off.
+ */
+export function settle(f: ReturnFigures): {
+   itcNet: TaxCredit;
+   setOff: SetOffResult;
+   cashTotal: number;
+} {
+   const net = zeroCredit();
+   let payBack = 0;
+   for (const h of HEADS) {
+      const value = f.itcAvailable[h] - f.itcReversed[h] + f.itcReclaimed[h];
+      net[h] = roundRupees(Math.max(0, value));
+      payBack += Math.max(0, -value);
+   }
+   const result = setOff(f.outward.tax, net);
+   return {
+      itcNet: net,
+      setOff: result,
+      cashTotal: roundRupees(
+         creditOf(result.cashPayable) + creditOf(f.itcRcm) + payBack,
+      ),
+   };
 }
 
 /**
- * Purpose: build the draft for one period as of a date.
+ * Purpose: build the draft for one period as of a date. `portal` is the
+ * period's own GSTR-2B, which the claim is checked against.
  */
 export function draftGstr3b(
    period: string,
    findings: Finding[],
+   portal: Bill[],
    outward: OutwardSupplies,
    todayIso: string,
    dueOverride: string | null = null,
@@ -99,21 +148,20 @@ export function draftGstr3b(
          rcmTaxable += finding.taxableValue;
       }
    }
-   // ----- Rule 37: unpaid credit comes off, paid-up credit comes back.
-   // ----- A head that goes below zero is paid back in cash.
-   const reversed = creditOfAll(unpaid.reverse);
-   const reclaimed = creditOfAll(unpaid.reclaim);
-   const heads = ['igst', 'cgst', 'sgst', 'cess'] as const;
-   const net = zeroCredit();
-   let payBack = 0;
-   for (const h of heads) {
-      const value = available[h] - reversed[h] + reclaimed[h];
-      net[h] = roundRupees(Math.max(0, value));
-      payBack += Math.max(0, -value);
-   }
-   const result = setOff(outward.tax, net);
+   const figures = {
+      outward,
+      itcAvailable: available,
+      itcRcm: rcm,
+      itcReversed: creditOfAll(unpaid.reverse),
+      itcReclaimed: creditOfAll(unpaid.reclaim),
+   };
    const dueDate = dueOverride ?? gstr3bDueDate(period);
+   const supplierCredit = zeroCredit(); // 4A without reverse charge
+   for (const h of HEADS) {
+      supplierCredit[h] = roundRupees(available[h] - rcm[h]);
+   }
    const checks = [
+      overClaimCheck(findings, supplierCredit, portal),
       ...filingChecks(findings, dueDate, todayIso),
       ...unpaidChecks(unpaid),
    ];
@@ -121,20 +169,12 @@ export function draftGstr3b(
       period,
       dueDate,
       daysLeft: daysBetween(todayIso, dueDate),
-      outward,
+      ...figures,
+      ...settle(figures),
       inwardRcm: { taxable: roundRupees(rcmTaxable), tax: rcm },
-      itcAvailable: available,
-      itcRcm: rcm,
-      itcReversed: reversed,
-      itcReclaimed: reclaimed,
-      itcNet: net,
       rule37: unpaid,
       itcIneligible: ineligible,
       itcDeferred: roundRupees(deferred),
-      setOff: result,
-      // ----- Reverse-charge tax is paid in cash on top of the set-off.
-      cashTotal:
-         creditOf(result.cashPayable) + creditOf(rcm) + roundRupees(payBack),
       checks,
       canFile: checks.every((c) => c.status !== 'block'),
    };
@@ -169,6 +209,39 @@ function unpaidChecks(unpaid: Rule37Result): FilingCheck[] {
 }
 
 /**
+ * Purpose: whether GSTR-2B backs every rupee claimed. Claiming more is
+ * what draws a DRC-01C notice, so it stops the filing.
+ */
+function overClaimCheck(
+   findings: Finding[],
+   claimed: TaxCredit,
+   portal: Bill[],
+): FilingCheck {
+   const result = checkOverClaim(findings, claimed, portal);
+   if (result.excess <= 0) {
+      return {
+         id: 'no-overclaim',
+         status: 'pass',
+         message:
+            `${formatRupees(result.claimed)} claimed, checked bill by bill ` +
+            `against the ${formatRupees(result.backed)} GSTR-2B allows: no ` +
+            'over-claim.',
+      };
+   }
+   const named = result.invoices.slice(0, OVERCLAIM_NAMED).join(', ');
+   const more = result.invoices.length - OVERCLAIM_NAMED;
+   return {
+      id: 'no-overclaim',
+      status: 'block',
+      message:
+         `Over-claim: ${formatRupees(result.excess)} of credit is not ` +
+         'backed by GSTR-2B and would draw a DRC-01C notice' +
+         (named ? ` (${named}${more > 0 ? ` and ${more} more` : ''})` : '') +
+         '.',
+   };
+}
+
+/**
  * Purpose: what must be true before filing. Blocks stop filing; warns
  * are shown on the approval card.
  */
@@ -186,13 +259,6 @@ export function filingChecks(
    const missing = count('MISSING_IN_2B');
    const daysLeft = daysBetween(todayIso, dueDate);
    return [
-      {
-         id: 'no-overclaim',
-         status: 'pass',
-         message:
-            'Credit claimed never exceeds what GSTR-2B backs (no DRC-01C ' +
-            'over-claim).',
-      },
       {
          id: 'duplicates',
          status: duplicates > 0 ? 'block' : 'pass',

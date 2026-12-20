@@ -57,12 +57,13 @@ describe('draftGstr3b', () => {
       gstin: SUPPLIER_B,
       tax: interstate(2_000),
    });
+   const portal = [
+      onPortal(matched, 'P1'),
+      { ...onPortal(blocked, 'P3'), itcAvailable: false },
+   ];
    const findings = reconcile({
       register: [matched, missing, blocked],
-      portal: [
-         onPortal(matched, 'P1'),
-         { ...onPortal(blocked, 'P3'), itcAvailable: false },
-      ],
+      portal,
       nextPortal: [],
    });
    const outward = {
@@ -71,7 +72,7 @@ describe('draftGstr3b', () => {
    };
 
    it('claims only 2B-backed credit and pays the rest in cash', () => {
-      const d = draftGstr3b('102026', findings, outward, '2026-11-10');
+      const d = draftGstr3b('102026', findings, portal, outward, '2026-11-10');
       expect(d.itcAvailable).toEqual({ ...NO_TAX, cgst: 900, sgst: 900 });
       expect(d.itcIneligible.igst).toBe(360);
       expect(d.cashTotal).toBe(7_200);
@@ -81,7 +82,7 @@ describe('draftGstr3b', () => {
    });
 
    it('warns on missing bills and when late', () => {
-      const d = draftGstr3b('102026', findings, outward, '2026-11-25');
+      const d = draftGstr3b('102026', findings, portal, outward, '2026-11-25');
       const byId = Object.fromEntries(d.checks.map((c) => [c.id, c.status]));
       expect(byId.missing).toBe('warn');
       expect(byId.deadline).toBe('warn');
@@ -94,7 +95,7 @@ describe('draftGstr3b', () => {
          portal: [onPortal(matched, 'P1')],
          nextPortal: [],
       });
-      expect(draftGstr3b('102026', withDup, outward, '2026-11-10').canFile)
+      expect(draftGstr3b('102026', withDup, portal, outward, '2026-11-10').canFile)
          .toBe(false);
    });
 });

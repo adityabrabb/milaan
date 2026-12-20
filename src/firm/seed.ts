@@ -9,7 +9,11 @@
  */
 import { cleanGstin } from '@/domain/gst/gstin';
 import type { Business } from '@/domain/gst/types';
-import { roundRupees } from '@/domain/gst/money';
+import { creditOf, roundRupees } from '@/domain/gst/money';
+import { qrmpDueDate, quarterOf } from '@/domain/gst/qrmp';
+import { reconcile } from '@/domain/recon/reconcile';
+import { draftGstr3b } from '@/domain/returns/gstr3b';
+import { monthFigures } from '@/domain/returns/quarter';
 import {
    periodOfDate,
    previousPeriod,
@@ -19,7 +23,12 @@ import { outwardOf } from '@/domain/returns/gstr1';
 import { demoSales } from '@/firm/demoSales';
 import { demoPayables, ruleBills } from '@/firm/plantedRules';
 import { localProfile } from '@/firm/suppliers';
-import type { MonthInputs, SupplierProfile, Workspace } from '@/firm/types';
+import type {
+   Filing,
+   MonthInputs,
+   SupplierProfile,
+   Workspace,
+} from '@/firm/types';
 import { generateMonth } from '@/synth/generate';
 
 export const DEMO_SEED = 2026;
@@ -81,6 +90,7 @@ export function demoWorkspace(now: Date): Workspace {
    };
    return {
       version: 1,
+      mode: 'demo',
       business: month.business,
       period,
       inputs,
@@ -109,6 +119,7 @@ export function demoWorkspace(now: Date): Workspace {
 export function emptyWorkspace(business: Business, now: Date): Workspace {
    return {
       version: 1,
+      mode: 'live',
       business,
       period: previousPeriod(periodOfDate(todayInIndia(now))),
       inputs: {
@@ -135,6 +146,10 @@ export function emptyWorkspace(business: Business, now: Date): Workspace {
 export function sampleWorkspace(business: Business, now: Date): Workspace {
    const ws = demoWorkspace(now);
    ws.business = business;
+   ws.mode = 'sample';
+   if (business.filing === 'quarterly') {
+      ws.filings = samplePaidMonths(business, ws.period);
+   }
    // ----- Sales made from the client's own state, so GSTR-1 charges the
    // ----- right heads (same taxable total as the demo).
    const sales = demoSales(ws.period, business.stateCode, ws.inputs.outward);
@@ -144,6 +159,46 @@ export function sampleWorkspace(business: Business, now: Date): Workspace {
       'Sample bills under your name, to look around.',
    );
    return ws;
+}
+
+/**
+ * Purpose: the quarter's months before this one for a sample quarterly
+ * client, each generated, matched and paid by PMT-06, so the quarterly
+ * return has three real months to add up. Newest first.
+ */
+function samplePaidMonths(business: Business, period: string): Filing[] {
+   return quarterOf(period)
+      .filter((p) => p < period)
+      .map((p) => {
+         const month = generateMonth({
+            seed: DEMO_SEED + Number(p.slice(0, 2)),
+            period: p,
+            bills: DEMO_BILLS,
+            suppliers: DEMO_SUPPLIERS,
+            mode: 'hard',
+         });
+         const paidOn = qrmpDueDate(p, business.stateCode);
+         const draft = draftGstr3b(
+            p,
+            reconcile(month, paidOn),
+            month.portal,
+            outwardOf(
+               demoSales(p, business.stateCode, salesFor(month.register)),
+            ),
+            paidOn,
+         );
+         return {
+            period: p,
+            reference: `SIM-${p}-SAMPLE`,
+            filedAt: `${paidOn}T06:30:00.000Z`,
+            cashTotal: draft.cashTotal,
+            itcClaimed: creditOf(draft.setOff.creditUsed),
+            form: 'PMT06' as const,
+            figures: monthFigures(draft),
+            mode: 'simulated' as const,
+         };
+      })
+      .reverse();
 }
 
 /**

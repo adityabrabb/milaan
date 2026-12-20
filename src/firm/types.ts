@@ -11,6 +11,7 @@ import type { FollowUpMessage } from '@/domain/chase/messages';
 import type { ReplyReading } from '@/domain/chase/replies';
 import type { OwnerNote } from '@/firm/ownerNote';
 import type { FilingForm } from '@/domain/gst/qrmp';
+import type { MonthFigures } from '@/domain/returns/quarter';
 import type { Sale } from '@/domain/returns/gstr1';
 import type { Reversal } from '@/domain/returns/rule37';
 import type { Bill, Business } from '@/domain/gst/types';
@@ -161,8 +162,12 @@ export interface OutboxMessage {
    channel: FollowUpPayload['channel'];
    to: string | null;
    body: string;
-   sentAt: string;
-   delivery: 'simulated';
+   sentAt: string; // approved at, until it has gone
+   // ----- queued: to be emailed; owner: the owner sends it themselves.
+   delivery: 'simulated' | 'queued' | 'emailed' | 'owner' | 'owner-sent';
+   period?: string; // the month it asks about
+   providerId?: string; // the mail service's id
+   problem?: string; // why it could not be emailed
 }
 
 // ----- A supplier's answer to a follow-up, as Milaan read it.
@@ -178,13 +183,20 @@ export interface SupplierReply extends ReplyReading {
 
 export interface Filing {
    period: string;
-   reference: string;
+   reference: string; // ARN or CIN; empty while only approved
    filedAt: string;
    cashTotal: number;
    itcClaimed: number;
    form?: FilingForm; // absent on filings made before QRMP
-   mode: 'simulated';
+   figures?: MonthFigures; // a PMT-06 month, for the quarter's return
+   mode: 'simulated' | 'portal';
+   proposalId?: string; // the approved action holding the return
 }
+
+// ----- demo: a visitor's made-up shop; sample: a client looking round
+// ----- with made-up bills; live: a client on their own files. Only a
+// ----- live client's messages and returns are real; none set means not.
+export type ClientMode = 'demo' | 'sample' | 'live';
 
 // ----- What the due-date watcher last found for the period.
 export interface DueNotice {
@@ -205,6 +217,7 @@ export interface AuditEntry {
 
 export interface Workspace {
    version: 1;
+   mode?: ClientMode;
    business: Business;
    period: string;
    inputs: MonthInputs;
@@ -222,5 +235,6 @@ export interface Workspace {
    syntheticGstins?: string[];
    replies?: SupplierReply[]; // newest first
    ownerNotes?: OwnerNote[]; // the morning notes sent, newest first
+   arrived?: string[]; // hashes of files connectors sent, newest first
    reversals?: Reversal[]; // credit reversed under rule 37, by filing
 }

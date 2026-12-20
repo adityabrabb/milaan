@@ -10,13 +10,15 @@
  */
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { deliverQueued } from '@/firm/delivery';
 import { runMonth } from '@/firm/pipeline';
+import { configuredMailer } from '@/integrations/resend';
 import { decide } from '@/firm/queue';
 import { undoBookChange } from '@/firm/undo';
 import type { ProposalKind } from '@/firm/types';
 import { STEP_IDS, STEP_KINDS, asStepId, pendingFor } from '@/lib/journey';
 import { pipelineDeps } from '@/server/firm';
-import { activeClient, DEMO_CLIENT, updateActive } from '@/server/clients';
+import { activeClient, updateActive } from '@/server/clients';
 import { resetDemoWorkspace } from '@/server/store';
 
 const OWNER = { kind: 'human' as const, name: 'owner' };
@@ -38,6 +40,16 @@ function stepOf(kind: ProposalKind): string {
 }
 
 /**
+ * Purpose: email what was just approved. A second step on purpose: the
+ * approval is saved before anything leaves.
+ */
+async function sendQueued(): Promise<void> {
+   await updateActive((ws) =>
+      deliverQueued(ws, configuredMailer(), new Date()),
+   );
+}
+
+/**
  * Purpose: approve or reject one action, then show the next one
  * waiting in the same step, with a line on what was just done.
  */
@@ -54,6 +66,7 @@ export async function decideAction(form: FormData): Promise<void> {
    const done = await updateActive((ws) =>
       decide(ws, id, decision, OWNER, note || null, new Date()),
    );
+   if (done.kind === 'SEND_FOLLOWUP') await sendQueued();
    revalidatePath('/', 'layout');
    redirect(`/actions?step=${stepOf(done.kind)}&done=${id}`);
 }
@@ -90,16 +103,18 @@ export async function approveAllMessages(form: FormData): Promise<void> {
       }
       return waiting.length;
    });
+   await sendQueued();
    revalidatePath('/', 'layout');
    redirect(`/actions?step=${step}&sent=${count}`);
 }
 
 /**
- * Purpose: throw the workspace away and start the demo client afresh.
+ * Purpose: throw this visitor's demo shop away and start it afresh.
  */
 export async function resetDemo(): Promise<void> {
-   if ((await activeClient())?.id !== DEMO_CLIENT) redirect('/upload');
-   await resetDemoWorkspace();
+   const client = await activeClient();
+   if (!client?.demo) redirect('/upload');
+   await resetDemoWorkspace(client.id);
    revalidatePath('/', 'layout');
    redirect('/');
 }

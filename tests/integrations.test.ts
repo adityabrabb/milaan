@@ -147,6 +147,7 @@ describe('bill photo', () => {
    const reading = {
       supplierGstin: gstin.toLowerCase(),
       supplierName: 'Jyoti Foods',
+      buyerGstin: '',
       invoiceNo: 'JFF-1401',
       invoiceDate: '14/11/2026',
       taxable: 1000,

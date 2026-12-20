@@ -17,6 +17,23 @@ export interface PhotoResult {
 }
 
 /**
+ * Purpose: why a bill is not this business's purchase, or null. Credit
+ * needs the buyer's own GSTIN on the bill, so one made out to someone
+ * else (or to nobody) must not be booked.
+ */
+export function notOurs(reading: ReadBill, ownGstin: string): string | null {
+   const seller = cleanGstin(reading.supplierGstin ?? '');
+   const buyer = cleanGstin(reading.buyerGstin ?? '');
+   if (seller === ownGstin) {
+      return 'This is a bill you issued, not a purchase.';
+   }
+   if (buyer === ownGstin) return null;
+   return buyer
+      ? `It is made out to ${buyer}, not your GSTIN ${ownGstin}.`
+      : `It does not show your GSTIN ${ownGstin}, so it gives no credit.`;
+}
+
+/**
  * Purpose: a register bill from a reading, or the reasons it is not
  * fit to book.
  */

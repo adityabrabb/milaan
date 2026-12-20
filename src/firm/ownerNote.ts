@@ -9,6 +9,8 @@
 import { formatDateIn, formatRupees } from '@/domain/gst/format';
 import { daysBetween, periodLabel } from '@/domain/gst/period';
 import { latestReply } from '@/firm/replies';
+import { toSendByOwner } from '@/firm/delivery';
+import { filingFor, isFiled } from '@/firm/filing';
 import type { RunRecord, Workspace } from '@/firm/types';
 import { plural } from '@/lib/text';
 
@@ -43,7 +45,7 @@ export function ownerNote(
    const month = periodLabel(ws.period);
    const books = waiting(ws, ['FIX_BOOKS', 'BOOK_FROM_2B']);
    const messages = waiting(ws, ['SEND_FOLLOWUP']);
-   const filing = waiting(ws, ['FILE_GSTR3B']);
+   const toFile = waiting(ws, ['FILE_GSTR3B']);
    const disputes = new Set(
       (ws.replies ?? [])
          .filter((r) => r.period === ws.period)
@@ -55,7 +57,9 @@ export function ownerNote(
    }).length;
    const atRisk = run.summary?.creditAtRisk ?? 0;
    const due = run.draft?.dueDate ?? null;
-   const filed = ws.filings.some((f) => f.period === ws.period);
+   const filing = filingFor(ws, ws.period);
+   const filed = filing !== null && isFiled(filing);
+   const unsent = toSendByOwner(ws).length;
    const base = { at: now.toISOString(), period: ws.period };
    if (filed) {
       return {
@@ -75,9 +79,17 @@ export function ownerNote(
       en.push(`${plural(messages, 'supplier message')} to approve.`);
       hi.push(`सप्लायरों को ${messages} संदेश आपकी हाँ के लिए।`);
    }
-   if (filing) {
+   if (unsent) {
+      en.push(`${plural(unsent, 'approved message')} for you to send.`);
+      hi.push(`${unsent} मंज़ूर संदेश आपको भेजने हैं।`);
+   }
+   if (toFile) {
       en.push('The return is ready for your yes.');
       hi.push('रिटर्न तैयार है, आपकी हाँ चाहिए।');
+   }
+   if (filing) {
+      en.push('You approved the return: file it on the GST portal.');
+      hi.push('आपने रिटर्न मंज़ूर किया: अब GST पोर्टल पर फाइल करें।');
    }
    if (open) {
       en.push(
@@ -85,7 +97,7 @@ export function ownerNote(
       );
       hi.push(`${open} सप्लायर बिल से इनकार कर रहे हैं।`);
    }
-   if (!books && !messages && !filing && !open) {
+   if (!books && !messages && !unsent && !toFile && !filing && !open) {
       en.push('Nothing needs you today.');
       hi.push('आज आपके लिए कोई काम नहीं।');
    }

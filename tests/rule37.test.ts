@@ -70,7 +70,7 @@ describe('rule 37', () => {
 
    it('takes reversed credit off the return and pays back any excess', () => {
       const unpaid = rule37([owed('2026-05-01', 11800)], [], PERIOD);
-      const draft = draftGstr3b(PERIOD, [], SALES, '2026-12-04', null, unpaid);
+      const draft = draftGstr3b(PERIOD, [], [], SALES, '2026-12-04', null, unpaid);
       expect(creditOf(draft.itcReversed)).toBe(1800);
       expect(creditOf(draft.itcNet)).toBe(0);
       // ----- No credit this month: 18,000 tax plus 1,800 paid back.

@@ -6,6 +6,7 @@
  * again; it can never approve, send or file. Those stay with the
  * owner in the app, which is the point of the approval queue.
  */
+import { isFiled } from '@/firm/filing';
 import { groupOf, GROUPS, KIND_LABEL } from '@/lib/labels';
 import type { RunRecord, Workspace } from '@/firm/types';
 
@@ -40,7 +41,7 @@ export function monthSummary(ws: Workspace, run: RunRecord) {
            }
          : null,
       actionsWaitingForOwner: pending.length,
-      filed: ws.filings.some((f) => f.period === ws.period),
+      filed: ws.filings.some((f) => f.period === ws.period && isFiled(f)),
    };
 }
 

@@ -9,11 +9,18 @@
  * /api/run.
  */
 import { todayInIndia } from '@/domain/gst/period';
+import { deliverQueued } from '@/firm/delivery';
 import { keepNote, ownerNote } from '@/firm/ownerNote';
 import { runMonth } from '@/firm/pipeline';
+import { configuredMailer } from '@/integrations/resend';
 import { listClients } from '@/server/clients';
 import { pipelineDeps } from '@/server/firm';
-import { DEMO_CLIENT, loadWorkspace, updateWorkspace } from '@/server/store';
+import {
+   DEMO_CLIENT,
+   loadWorkspace,
+   pruneDemos,
+   updateWorkspace,
+} from '@/server/store';
 
 // ----- Check every hour; run once a day from this hour (India time).
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -51,6 +58,8 @@ async function ranToday(client: string, today: string): Promise<boolean> {
  */
 export async function runEveryClient(onlyOnce: boolean): Promise<ClientRun[]> {
    const today = todayInIndia(new Date());
+   await pruneDemos(new Date());
+   // ----- Visitors' demo shops are left out: they are run when opened.
    const ids = [DEMO_CLIENT, ...(await listClients()).map((c) => c.id)];
    const results: ClientRun[] = [];
    for (const client of ids) {
@@ -66,6 +75,8 @@ export async function runEveryClient(onlyOnce: boolean): Promise<ClientRun[]> {
          }
          const run = await updateWorkspace(async (ws) => {
             const now = new Date();
+            // ----- Anything approved but cut off before it was emailed.
+            await deliverQueued(ws, configuredMailer(), now);
             const done = await runMonth(ws, pipelineDeps(), TRIGGER, true);
             if (done.summary) keepNote(ws, ownerNote(ws, done, now, today));
             return done;
@@ -98,6 +109,7 @@ function hourInIndia(now: Date): number {
  * enough and they have not run yet.
  */
 async function tick(): Promise<void> {
+   await pruneDemos(new Date());
    if (hourInIndia(new Date()) < RUN_FROM_HOUR_IST) return;
    const results = await runEveryClient(true);
    const ran = results.filter((r) => r.status !== 'skipped');

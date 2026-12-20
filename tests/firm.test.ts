@@ -13,6 +13,7 @@ import {
 import { decide } from '@/firm/queue';
 import { demoWorkspace } from '@/firm/seed';
 import { runStep } from '@/firm/steps';
+import { undoBookChange } from '@/firm/undo';
 import type { SupplierIntel } from '@/firm/suppliers';
 import type { Proposal, ProposalKind, Workspace } from '@/firm/types';
 
@@ -91,6 +92,22 @@ describe('month loop', () => {
       expect(ws.proposals.filter((p) => p.kind === 'FILE_GSTR3B')).toHaveLength(
          1,
       );
+   });
+
+   it('withdraws a queued filing when a later check blocks it', async () => {
+      const ws = demoWorkspace(NOW);
+      await runMonth(ws, deps, 'test');
+      const fix = pending(ws, 'FIX_BOOKS');
+      decide(ws, fix.id, 'approve', HUMAN, null, NOW);
+      await runMonth(ws, deps, 'test');
+      expect(pending(ws, 'FILE_GSTR3B').status).toBe('pending');
+      undoBookChange(ws, fix.id, HUMAN, NOW);
+      await runMonth(ws, deps, 'test', true);
+      expect(() => pending(ws, 'FILE_GSTR3B')).toThrow('no pending');
+      // ----- Fixed again, the same filing comes back for a yes.
+      decide(ws, pending(ws, 'FIX_BOOKS').id, 'approve', HUMAN, null, NOW);
+      await runMonth(ws, deps, 'test', true);
+      expect(pending(ws, 'FILE_GSTR3B').status).toBe('pending');
    });
 
    it('books 2B-only bills so they match on the next run', async () => {

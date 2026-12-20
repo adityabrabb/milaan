@@ -8,6 +8,7 @@
 import { todayInIndia } from '@/domain/gst/period';
 import { runId, runMonth, type PipelineDeps } from '@/firm/pipeline';
 import type { RunRecord, Workspace } from '@/firm/types';
+import { configuredMailer } from '@/integrations/resend';
 import { dueDateWatcher, supplierIntel } from '@/server/intel';
 import { DEMO_CLIENT, updateWorkspace } from '@/server/store';
 
@@ -25,6 +26,7 @@ export function pipelineDeps(): PipelineDeps {
       now: () => new Date(),
       intel: supplierIntel(),
       watchDueDate: dueDateWatcher(),
+      canEmail: configuredMailer() !== null,
    };
 }
 

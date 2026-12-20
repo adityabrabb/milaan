@@ -1,0 +1,461 @@
+{
+  "buyerGstin": "27AAQFK8812D1Z4",
+  "cases": [
+    {
+      "file": "bill-01.png",
+      "layout": "Tally print",
+      "quality": "clean",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "27CGNCZ6220R3ZZ",
+        "supplierName": "Jyoti Packaging",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "JPT-7132",
+        "invoiceDate": "2026-10-17",
+        "taxable": 38090.25,
+        "igst": 0,
+        "cgst": 952.26,
+        "sgst": 952.26,
+        "cess": 0,
+        "total": 39994.77
+      }
+    },
+    {
+      "file": "bill-02.jpg",
+      "layout": "Tally print",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "07MTYHM3479U1Z9",
+        "supplierName": "Krishna Spices",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "KSN/3400/26",
+        "invoiceDate": "2026-11-23",
+        "taxable": 87262.3,
+        "igst": 15707.21,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 102969.51
+      }
+    },
+    {
+      "file": "bill-03.jpg",
+      "layout": "Tally print",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "07OTCHK3297O1Z7",
+        "supplierName": "Annapurna Traders",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "4898",
+        "invoiceDate": "2026-10-27",
+        "taxable": 81593.65,
+        "igst": 14686.86,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 96281
+      }
+    },
+    {
+      "file": "bill-04.jpg",
+      "layout": "Tally print",
+      "quality": "poor",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "23XJEPM0675T3ZZ",
+        "supplierName": "Om Stationers",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "INV/26-27/07336",
+        "invoiceDate": "2026-11-16",
+        "taxable": 32775.59,
+        "igst": 1638.78,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 34414.37
+      }
+    },
+    {
+      "file": "bill-05.pdf",
+      "layout": "Tally print",
+      "quality": "scanned PDF",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "19HTJFS0054G2ZX",
+        "supplierName": "Kaveri Suppliers",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "KSW/1504/26",
+        "invoiceDate": "2026-10-15",
+        "taxable": 53919.77,
+        "igst": 2695.99,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 56615.76
+      }
+    },
+    {
+      "file": "bill-06.png",
+      "layout": "Tally print",
+      "quality": "clean",
+      "trap": "the seller’s GSTIN is misprinted (its check digit is wrong)",
+      "truth": {
+        "supplierGstin": "19PHSHI9551U1Z7",
+        "supplierName": "Annapurna Marketing",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "AMJ/7856/26",
+        "invoiceDate": "2026-10-16",
+        "taxable": 25175.58,
+        "igst": 4531.6,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 29707
+      }
+    },
+    {
+      "file": "bill-07.png",
+      "layout": "designed",
+      "quality": "clean",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "27CACPD9013Y3ZY",
+        "supplierName": "Jyoti Wholesale",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "JWJ-5691",
+        "invoiceDate": "2026-11-15",
+        "taxable": 27512.98,
+        "igst": 0,
+        "cgst": 687.82,
+        "sgst": 687.82,
+        "cess": 0,
+        "total": 28888.62
+      }
+    },
+    {
+      "file": "bill-08.jpg",
+      "layout": "designed",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "36SPWHS1095R3ZI",
+        "supplierName": "Jyoti Agencies",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "INV/26-27/06158",
+        "invoiceDate": "2026-10-18",
+        "taxable": 48075.02,
+        "igst": 8653.5,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 56728.52
+      }
+    },
+    {
+      "file": "bill-09.jpg",
+      "layout": "designed",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "19ATKHN0493R1Z7",
+        "supplierName": "Navkar Stationers",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "NSP/4947/26",
+        "invoiceDate": "2026-10-03",
+        "taxable": 26003.53,
+        "igst": 1300.18,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 27303.71
+      }
+    },
+    {
+      "file": "bill-10.jpg",
+      "layout": "designed",
+      "quality": "poor",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "29HYZFC7562B3ZC",
+        "supplierName": "Royal Spices",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "RSL-5341",
+        "invoiceDate": "2026-10-23",
+        "taxable": 9312.79,
+        "igst": 465.64,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 9778.43
+      }
+    },
+    {
+      "file": "bill-11.pdf",
+      "layout": "designed",
+      "quality": "scanned PDF",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "07XUUHI4695O2ZB",
+        "supplierName": "Om Beverages",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "OBJ-4314",
+        "invoiceDate": "2026-11-17",
+        "taxable": 67603.58,
+        "igst": 3380.18,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 70984
+      }
+    },
+    {
+      "file": "bill-12.png",
+      "layout": "designed",
+      "quality": "clean",
+      "trap": "the total does not add up",
+      "truth": {
+        "supplierGstin": "09DTYPF3641R2ZL",
+        "supplierName": "Bharat Marketing",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "BMO-7197",
+        "invoiceDate": "2026-11-14",
+        "taxable": 59876.86,
+        "igst": 2993.84,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 63770.7
+      }
+    },
+    {
+      "file": "bill-13.png",
+      "layout": "till receipt",
+      "quality": "clean",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "27JWBCD1623N2Z5",
+        "supplierName": "Royal Plastics",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "RPS-2129",
+        "invoiceDate": "2026-11-25",
+        "taxable": 28310.19,
+        "igst": 0,
+        "cgst": 707.75,
+        "sgst": 707.75,
+        "cess": 0,
+        "total": 29726
+      }
+    },
+    {
+      "file": "bill-14.jpg",
+      "layout": "till receipt",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "27CPYPA1583Y3ZH",
+        "supplierName": "Vardhman Marketing",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "VMW/7216/26",
+        "invoiceDate": "2026-10-01",
+        "taxable": 21645.15,
+        "igst": 0,
+        "cgst": 1948.06,
+        "sgst": 1948.06,
+        "cess": 0,
+        "total": 25541.27
+      }
+    },
+    {
+      "file": "bill-15.jpg",
+      "layout": "till receipt",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "09UZBHZ5159U2ZX",
+        "supplierName": "Sunrise Stationers",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "SSE/6023/26",
+        "invoiceDate": "2026-10-07",
+        "taxable": 71051.18,
+        "igst": 3552.56,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 74603.74
+      }
+    },
+    {
+      "file": "bill-16.jpg",
+      "layout": "till receipt",
+      "quality": "poor",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "08FEOCJ8427V3ZU",
+        "supplierName": "Vardhman Dairy",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "VDK-1969",
+        "invoiceDate": "2026-10-05",
+        "taxable": 8395.95,
+        "igst": 419.8,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 8815.75
+      }
+    },
+    {
+      "file": "bill-17.pdf",
+      "layout": "till receipt",
+      "quality": "scanned PDF",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "33WVSPV7448A3ZI",
+        "supplierName": "Jyoti Dairy",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "4148",
+        "invoiceDate": "2026-10-17",
+        "taxable": 77331.59,
+        "igst": 13919.69,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 91251
+      }
+    },
+    {
+      "file": "bill-18.png",
+      "layout": "till receipt",
+      "quality": "clean",
+      "trap": "it is made out to another business",
+      "truth": {
+        "supplierGstin": "24MKUHG7233M3ZR",
+        "supplierName": "Mahalaxmi Packaging",
+        "buyerGstin": "33MAQHU8301V1ZS",
+        "invoiceNo": "INV/26-27/07566",
+        "invoiceDate": "2026-11-11",
+        "taxable": 22805.27,
+        "igst": 4104.95,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 26910.22
+      }
+    },
+    {
+      "file": "bill-19.png",
+      "layout": "bill book",
+      "quality": "clean",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "08FTHFG3437S3ZH",
+        "supplierName": "Amrut Enterprises",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "INV/26-27/07479",
+        "invoiceDate": "2026-10-15",
+        "taxable": 78848.85,
+        "igst": 3942.44,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 82791
+      }
+    },
+    {
+      "file": "bill-20.jpg",
+      "layout": "bill book",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "19PNQHR9748R2ZD",
+        "supplierName": "Amrut Dairy",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "INV/26-27/02005",
+        "invoiceDate": "2026-10-13",
+        "taxable": 22335.22,
+        "igst": 4020.34,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 26355.56
+      }
+    },
+    {
+      "file": "bill-21.jpg",
+      "layout": "bill book",
+      "quality": "phone",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "24IKBCU3673Y1ZK",
+        "supplierName": "Siddhi Foods",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "5007",
+        "invoiceDate": "2026-10-21",
+        "taxable": 17864.4,
+        "igst": 893.22,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 18758
+      }
+    },
+    {
+      "file": "bill-22.jpg",
+      "layout": "bill book",
+      "quality": "poor",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "09BZNHI9171M2ZX",
+        "supplierName": "Kaveri Stationers",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "KST/4820/26",
+        "invoiceDate": "2026-11-08",
+        "taxable": 13946.98,
+        "igst": 2510.46,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 16457
+      }
+    },
+    {
+      "file": "bill-23.pdf",
+      "layout": "bill book",
+      "quality": "scanned PDF",
+      "trap": null,
+      "truth": {
+        "supplierGstin": "36GQZCZ1349M3Z5",
+        "supplierName": "Mahalaxmi Foods",
+        "buyerGstin": "27AAQFK8812D1Z4",
+        "invoiceNo": "MFG/1027/26",
+        "invoiceDate": "2026-11-09",
+        "taxable": 55370.24,
+        "igst": 9966.64,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 65337
+      }
+    },
+    {
+      "file": "bill-24.png",
+      "layout": "bill book",
+      "quality": "clean",
+      "trap": "it does not name the buyer’s GSTIN",
+      "truth": {
+        "supplierGstin": "23RBNCZ2974F1ZG",
+        "supplierName": "Shree Marketing",
+        "buyerGstin": "",
+        "invoiceNo": "SMD-3727",
+        "invoiceDate": "2026-11-16",
+        "taxable": 60609.32,
+        "igst": 3030.47,
+        "cgst": 0,
+        "sgst": 0,
+        "cess": 0,
+        "total": 63640
+      }
+    }
+  ]
+}

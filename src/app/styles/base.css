@@ -94,6 +94,8 @@ a { color: inherit; }
    margin-top: auto; padding: 12px 8px 0;
    color: var(--faint); font-size: var(--fs-small);
 }
+.sidebar-more { padding: 4px 8px 0; color: var(--faint); font-size: var(--fs-small); }
+.sidebar-more a { text-decoration: underline; }
 /* the page: ruled like a khata, under opaque panels */
 .canvas {
    min-width: 0; padding: var(--pad) var(--pad) var(--pad) calc(var(--pad) + 8px);

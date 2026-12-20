@@ -6,6 +6,8 @@
  * opens its books on any device. Only a hash of each code is kept.
  * The browser remembers the codes it has opened, so an accountant
  * sees every client they serve on their own machine and no one else's.
+ * A visitor who opens the demo shop gets one of their own, known only
+ * by a random token in their cookie.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
@@ -17,12 +19,12 @@ import { emptyWorkspace, sampleWorkspace } from '@/firm/seed';
 import type { Workspace } from '@/firm/types';
 import {
    DATA_DIR,
-   DEMO_CLIENT,
+   demoClientId,
+   isDemo,
+   removeDemo,
    saveWorkspace,
    updateWorkspace,
 } from '@/server/store';
-
-export { DEMO_CLIENT };
 
 export interface ClientRecord {
    id: string;
@@ -35,13 +37,17 @@ export interface ClientRecord {
 // ----- What a page needs to know about the client it is serving.
 export interface ActiveClient {
    id: string;
-   code: string | null; // null for the demo shop
+   code: string | null; // null for a demo shop
+   demo: boolean;
 }
 
 const INDEX_FILE = path.join(DATA_DIR, 'clients.json');
 const SESSION_COOKIE = 'milaan_session';
 const DEVICE_COOKIE = 'milaan_device';
 const DEMO_SESSION = 'demo';
+// ----- A demo session cookie: 'demo.' and a 128-bit random token.
+const DEMO_COOKIE = /^demo\.([a-f0-9]{32})$/;
+const DEMO_TOKEN_BYTES = 16;
 const COOKIE_MAX_AGE_S = 60 * 60 * 24 * 365;
 const MAX_DEVICE_CLIENTS = 24;
 const MAX_NAME = 80;
@@ -167,7 +173,9 @@ export async function registerClient(
 /**
  * Purpose: the client an access code opens, or null.
  */
-async function clientForCode(code: string): Promise<ClientRecord | null> {
+export async function clientForCode(
+   code: string,
+): Promise<ClientRecord | null> {
    const canonical = formatCode(code);
    if (!canonical) return null;
    const hash = hashCode(canonical);
@@ -175,19 +183,34 @@ async function clientForCode(code: string): Promise<ClientRecord | null> {
 }
 
 /**
+ * Purpose: a session cookie for a new visitor's own demo shop.
+ */
+export function newDemoSession(): string {
+   return `${DEMO_SESSION}.${randomBytes(DEMO_TOKEN_BYTES).toString('hex')}`;
+}
+
+/**
+ * Purpose: the client a session cookie opens, or null. The bare 'demo'
+ * cookie of earlier versions opened one shop shared by every visitor;
+ * it opens nothing now.
+ */
+export async function clientForSession(
+   session: string | undefined,
+): Promise<ActiveClient | null> {
+   if (!session) return null;
+   const token = DEMO_COOKIE.exec(session)?.[1];
+   if (token) return { id: demoClientId(token), code: null, demo: true };
+   const client = await clientForCode(session);
+   return client
+      ? { id: client.id, code: formatCode(session), demo: false }
+      : null;
+}
+
+/**
  * Purpose: the client this browser is signed in to, or null.
  */
 export async function activeClient(): Promise<ActiveClient | null> {
-   let session: string | undefined;
-   try {
-      session = (await cookies()).get(SESSION_COOKIE)?.value;
-   } catch {
-      return { id: DEMO_CLIENT, code: null }; // outside a request
-   }
-   if (!session) return null;
-   if (session === DEMO_SESSION) return { id: DEMO_CLIENT, code: null };
-   const client = await clientForCode(session);
-   return client ? { id: client.id, code: formatCode(session) } : null;
+   return clientForSession((await cookies()).get(SESSION_COOKIE)?.value);
 }
 
 /**
@@ -243,13 +266,17 @@ function cookieOptions() {
 }
 
 /**
- * Purpose: sign in with an access code (or to the demo shop) and
- * remember the code on this browser. False when the code is wrong.
+ * Purpose: sign in with an access code (or to this visitor's own demo
+ * shop) and remember the code on this browser. False when the code is
+ * wrong.
  */
 export async function startSession(code: string | 'demo'): Promise<boolean> {
    const jar = await cookies();
    if (code === DEMO_SESSION) {
-      jar.set(SESSION_COOKIE, DEMO_SESSION, cookieOptions());
+      // ----- A visitor already in their demo shop goes back to it.
+      if (!DEMO_COOKIE.test(jar.get(SESSION_COOKIE)?.value ?? '')) {
+         jar.set(SESSION_COOKIE, newDemoSession(), cookieOptions());
+      }
       return true;
    }
    const client = await clientForCode(code);
@@ -277,10 +304,13 @@ export async function resumeSession(id: string): Promise<boolean> {
 
 /**
  * Purpose: sign out; with forget, this browser also drops every code
- * it remembers.
+ * it remembers. A demo shop is deleted with its session: its token is
+ * gone, so nobody could open it again.
  */
 export async function endSession(forget: boolean): Promise<void> {
    const jar = await cookies();
+   const client = await activeClient();
+   if (client && isDemo(client.id)) await removeDemo(client.id);
    jar.delete(SESSION_COOKIE);
    if (forget) jar.delete(DEVICE_COOKIE);
 }
