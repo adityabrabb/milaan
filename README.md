@@ -88,10 +88,10 @@ the matcher and scores each bill.
 20 months per mode, 428 bills each (400 in the register plus planted
 duplicates and unbooked 2B bills), 8,560 bills per mode:
 
-| Mode | Accuracy | Credit at risk found vs truth | Time per month |
+| Mode | Accuracy | Credit flagged at risk (truly at risk) | Time per month |
 |---|---:|---|---:|
-| Clean (light typing noise) | **100.0%** | ₹1,32,43,121 of ₹1,32,43,121 (0.0% error) | 10.5 ms |
-| Hard (half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise) | **99.6%** | ₹1,35,20,184 of ₹1,32,43,121 (2.1% error) | 11.0 ms |
+| Clean (light typing noise) | **100.0%** | ₹1,32,43,121 (₹1,32,43,121; over by 0.0%) | 10.5 ms |
+| Hard (half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise) | **99.6%** | ₹1,35,20,184 (₹1,32,43,121; over by 2.1%) | 11.0 ms |
 
 In hard mode every miss is on the safe side: a retyped invoice that
 cannot be matched is flagged "supplier has not filed" (and chased),
