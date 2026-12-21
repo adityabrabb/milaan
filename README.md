@@ -105,9 +105,22 @@ invoice, a till receipt and a filled-in bill book; clean, photographed,
 poor and scanned PDF) and scores each field, then each bill by what it
 would do to the books: booked right, refused for the owner to look at, or
 **booked wrong**. Four are planted to be refused: a bad GSTIN, a total
-that does not add up, another buyer, no buyer GSTIN. It needs a
-`GEMINI_API_KEY` and has **not been run yet**, so there is no accuracy to
-quote; the Evidence page says the same until it is.
+that does not add up, another buyer, no buyer GSTIN.
+
+Measured on 21 December 2026 with `gemini-3.5-flash-lite`:
+
+| Outcome | Bills |
+|---|---:|
+| **Booked wrong** | **0** |
+| Booked right | 19 of 20 |
+| Refused, for the owner to look at | 1 of 20 |
+| Bad bills caught | 4 of 4 |
+
+The refused one is a poor photo of a till receipt whose GSTIN it misread;
+the checks stopped it. That is one run on 24 drawn bills, so it shows the
+checks work, not how often a real photo will be read right. Every reading
+is in [`eval/bills-readings.json`](eval/bills-readings.json) and the full
+score in [`eval/bills-report.md`](eval/bills-report.md).
 
 **The deck.** `tests/deck.test.ts` works out every demo and evaluation
 figure in the deck and the video again and fails if one is off.
@@ -169,7 +182,7 @@ font for Devanagari messages.
 ```bash
 npm install
 npm run dev          # http://localhost:3000: register, or open the demo shop
-npm run check        # lint + typecheck + 185 tests
+npm run check        # lint + typecheck + 192 tests
 npm run eval         # writes eval/report.md and eval/report.json
 npm run eval:bills   # Gemini on 24 bill images (needs a key)
 ```
@@ -250,9 +263,8 @@ Said plainly, so nobody has to find it:
   credit back when a bill leaves the unpaid list, not part by part.
   GSTR-1 covers B2B, B2CL and B2CS; exports, credit notes and the HSN
   summary are not prepared yet.
-- **Bill reading is not scored yet.** The test set is ready; the run
-  needs a Gemini key. Its bills are drawn, and the handwriting is a
-  font, so real photos will be harder.
+- **Bill reading is scored on drawn bills only.** There are 24, and the
+  handwriting is a font, so real photos will be harder.
 - **The last mile.** GSTR-2B is still downloaded by hand and the return
   is still filed by the owner: both need a GST Suvidha Provider licence
   to automate. WhatsApp opens for the owner to send, since sending by

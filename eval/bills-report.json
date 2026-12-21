@@ -1,1 +1,352 @@
-{ "measured": null }
+{
+  "measured": {
+    "model": "gemini-3.5-flash-lite",
+    "readAt": "2026-12-21T04:05:12.652Z",
+    "bills": 24,
+    "outcomes": {
+      "right": 19,
+      "refused": 1,
+      "wrong": 0,
+      "caught": 4,
+      "failed": 0
+    },
+    "fields": [
+      {
+        "field": "supplierGstin",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "supplierName",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "buyerGstin",
+        "right": 23,
+        "of": 24
+      },
+      {
+        "field": "invoiceNo",
+        "right": 23,
+        "of": 24
+      },
+      {
+        "field": "invoiceDate",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "taxable",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "igst",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "cgst",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "sgst",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "cess",
+        "right": 24,
+        "of": 24
+      },
+      {
+        "field": "total",
+        "right": 24,
+        "of": 24
+      }
+    ],
+    "byQuality": [
+      {
+        "name": "clean",
+        "bills": 4,
+        "right": 4,
+        "refused": 0,
+        "wrong": 0
+      },
+      {
+        "name": "phone",
+        "bills": 8,
+        "right": 8,
+        "refused": 0,
+        "wrong": 0
+      },
+      {
+        "name": "poor",
+        "bills": 4,
+        "right": 3,
+        "refused": 1,
+        "wrong": 0
+      },
+      {
+        "name": "scanned PDF",
+        "bills": 4,
+        "right": 4,
+        "refused": 0,
+        "wrong": 0
+      }
+    ],
+    "byLayout": [
+      {
+        "name": "Tally print",
+        "bills": 5,
+        "right": 5,
+        "refused": 0,
+        "wrong": 0
+      },
+      {
+        "name": "designed",
+        "bills": 5,
+        "right": 5,
+        "refused": 0,
+        "wrong": 0
+      },
+      {
+        "name": "till receipt",
+        "bills": 5,
+        "right": 4,
+        "refused": 1,
+        "wrong": 0
+      },
+      {
+        "name": "bill book",
+        "bills": 5,
+        "right": 5,
+        "refused": 0,
+        "wrong": 0
+      }
+    ],
+    "scores": [
+      {
+        "file": "bill-01.png",
+        "layout": "Tally print",
+        "quality": "clean",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-02.jpg",
+        "layout": "Tally print",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-03.jpg",
+        "layout": "Tally print",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-04.jpg",
+        "layout": "Tally print",
+        "quality": "poor",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-05.pdf",
+        "layout": "Tally print",
+        "quality": "scanned PDF",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-06.png",
+        "layout": "Tally print",
+        "quality": "clean",
+        "trap": "the seller’s GSTIN is misprinted (its check digit is wrong)",
+        "outcome": "caught",
+        "wrongFields": [],
+        "note": "GSTIN \"19PHSHI9551U1Z7\" fails its checksum."
+      },
+      {
+        "file": "bill-07.png",
+        "layout": "designed",
+        "quality": "clean",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-08.jpg",
+        "layout": "designed",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-09.jpg",
+        "layout": "designed",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-10.jpg",
+        "layout": "designed",
+        "quality": "poor",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-11.pdf",
+        "layout": "designed",
+        "quality": "scanned PDF",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-12.png",
+        "layout": "designed",
+        "quality": "clean",
+        "trap": "the total does not add up",
+        "outcome": "caught",
+        "wrongFields": [],
+        "note": "Taxable value and tax add up to 62870.70, but the bill says 63770.7."
+      },
+      {
+        "file": "bill-13.png",
+        "layout": "till receipt",
+        "quality": "clean",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-14.jpg",
+        "layout": "till receipt",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-15.jpg",
+        "layout": "till receipt",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-16.jpg",
+        "layout": "till receipt",
+        "quality": "poor",
+        "trap": null,
+        "outcome": "refused",
+        "wrongFields": [
+          "buyerGstin",
+          "invoiceNo"
+        ],
+        "note": "It is made out to 27AAQPK8812D134, not your GSTIN 27AAQFK8812D1Z4."
+      },
+      {
+        "file": "bill-17.pdf",
+        "layout": "till receipt",
+        "quality": "scanned PDF",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-18.png",
+        "layout": "till receipt",
+        "quality": "clean",
+        "trap": "it is made out to another business",
+        "outcome": "caught",
+        "wrongFields": [],
+        "note": "It is made out to 33MAQHU8301V1ZS, not your GSTIN 27AAQFK8812D1Z4."
+      },
+      {
+        "file": "bill-19.png",
+        "layout": "bill book",
+        "quality": "clean",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-20.jpg",
+        "layout": "bill book",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-21.jpg",
+        "layout": "bill book",
+        "quality": "phone",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-22.jpg",
+        "layout": "bill book",
+        "quality": "poor",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-23.pdf",
+        "layout": "bill book",
+        "quality": "scanned PDF",
+        "trap": null,
+        "outcome": "right",
+        "wrongFields": [],
+        "note": ""
+      },
+      {
+        "file": "bill-24.png",
+        "layout": "bill book",
+        "quality": "clean",
+        "trap": "it does not name the buyer’s GSTIN",
+        "outcome": "caught",
+        "wrongFields": [],
+        "note": "It does not show your GSTIN 27AAQFK8812D1Z4, so it gives no credit."
+      }
+    ]
+  }
+}
