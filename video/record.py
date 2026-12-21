@@ -22,7 +22,7 @@ window.addEventListener('DOMContentLoaded', () => {
    #cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
      max-width:1100px;background:#141414;color:#fff;padding:14px 22px;
      border-radius:10px;font:500 22px/1.35 system-ui,sans-serif;z-index:99999;
-     box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .25s}
+     box-shadow:0 10px 30px rgba(0,0,0,.25)}
    #cap b{color:#ff8a8a;font-weight:600}
    #cur{position:fixed;width:22px;height:22px;border-radius:50%;
      background:rgba(196,36,42,.85);border:3px solid #fff;z-index:99998;
@@ -36,7 +36,9 @@ window.addEventListener('DOMContentLoaded', () => {
   if (last) { const [x, y] = JSON.parse(last); k.style.left = x + 'px'; k.style.top = y + 'px'; }
 });
 window.__cap = (html) => { const c = document.getElementById('cap');
-  if (!html) { c.style.opacity = 0; return; } c.innerHTML = html; c.style.opacity = 1; };
+  if (!html) { c.style.opacity = 0; return; } c.innerHTML = html; c.style.opacity = 1;
+  // The screencast can drop a page's last paint: paint twice more.
+  for (const ms of [150, 400]) setTimeout(() => { c.style.opacity = ms < 200 ? 0.995 : 1; }, ms); };
 window.__cur = (x, y) => { const k = document.getElementById('cur');
   k.style.left = x + 'px'; k.style.top = y + 'px'; sessionStorage.setItem('cur', JSON.stringify([x, y])); };
 """
@@ -160,7 +162,7 @@ async def main():
         await point(page, page.get_by_text('Reverse charge on purchases'))
         await say(page, 'return')
         foot = await page.locator('#leftout-title').locator('xpath=../..').locator('.table-foot').inner_text()
-        amount = foot.split('over-claim ')[1].split(' ')[0]
+        amount = foot.split('over-claimed ')[1].split(' ')[0]
         await point(page, page.locator('#leftout-title'))
         await say(page, 'overclaim', amount=amount)
 
@@ -224,6 +226,8 @@ async def main():
                         '-filter_complex', graph, '-map', '0:v', '-map', '[aout]',
                         '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '20',
                         '-c:a', 'aac', '-b:a', '160k',
+                        # ----- concat holds the last frame twice: cut there.
+                        '-t', f'{warp(end - t0):.3f}',
                         '-movflags', '+faststart', str(out)],
                        check=True)
         print(len(frames), 'frames ->', out)

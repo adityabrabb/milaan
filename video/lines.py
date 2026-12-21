@@ -53,8 +53,10 @@ LINES = {
     ),
     'evidence': (
         'Tested on seventeen thousand bills with known answers, it is '
-        'ninety nine point six percent accurate on messy data.',
-        'Tested on 17,120 bills: <b>99.6%</b> accurate on messy data.',
+        'ninety nine point six percent accurate on messy data. '
+        'And Gemini, on twenty four test bills, booked none wrong.',
+        '17,120 bills: <b>99.6%</b> accurate on messy data. '
+        'Gemini on 24 test bills: <b>none booked wrong</b>.',
     ),
     'close': (
         'Milaan does the month\'s GST work. The owner only approves.',
