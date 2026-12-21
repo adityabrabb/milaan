@@ -457,6 +457,7 @@ h2::after {
          <div class="pair"><div><div class="big2 blue num">100.0%</div><p>clean months</p></div><div><div class="big2 num"><span class="ringed blue">99.6%<svg class="ring" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M38 14C96 2 236 4 284 30c22 13 8 44-36 56-66 17-186 14-226-8C-6 62 6 30 40 18c30-10 92-14 150-10"/></svg></span></div><p>messy months</p></div></div>
          <p class="ev-note">20 seeded months per mode, 428 bills each. Messy = half the invoice numbers retyped, 30% GSTIN typos, date and rounding noise.</p>
          <p class="ev-note"><span class="hand red" style="font-size:34px">every miss is on the safe side</span><br><b class="red">Where it errs:</b> a retyped invoice it cannot match is flagged "not filed" and chased, never claimed. Credit at risk is over-stated by 2.1%, never under.</p>
+         <p class="ev-note"><b>Gemini on bill photos:</b> 19 of 20 booked right, 1 refused, <b class="blue">0 booked wrong</b>; all 4 bad bills caught (our 24-bill test set, drawn bills).</p>
       </div>
       <table class="kinds">
          <thead><tr><th>Messy months</th><th>Bills</th><th>Precision</th><th>Recall</th></tr></thead>
@@ -503,7 +504,7 @@ h2::after {
          <ul>
             <li><b>MCP server:</b> month_summary, list_bills, list_actions, gstr3b_draft, check_again.</li>
             <li><b>No approve tool</b>, and the queue refuses an agent actor anyway.</li>
-            <li>Next.js 16 · TypeScript · 185 tests · no model does tax maths.</li>
+            <li>Next.js 16 · TypeScript · 192 tests · no model does tax maths.</li>
          </ul>
       </div>
    </div>
@@ -527,7 +528,7 @@ h2::after {
       <div class="links">
          <b>Code</b>github.com/adityabrabb/milaan
          <b>Run it</b>npm install, then npm run dev
-         <b>Next</b>Score Gemini on our 24-bill test set, WhatsApp Business API, filing through a GST Suvidha Provider, credit notes, real anonymised registers.
+         <b>Next</b>Score Gemini on real bill photos, WhatsApp Business API, filing through a GST Suvidha Provider, credit notes, real anonymised registers.
          <b>Riskiest bet</b>Owners let an agent message suppliers. The approval queue keeps a person in charge.
          <b>Data</b>All demo data is generated. No real business or person.
          <b>Team</b>Null Protocol · Homingo Hack Days Ed. 01
