@@ -34,6 +34,21 @@ describe('undo', () => {
       expect(pendingFor(ws, 'books').length).toBe(2);
    });
 
+   it('brings back every deleted bill, whatever was booked since', async () => {
+      const ws = demoWorkspace(NOW);
+      await runMonth(ws, deps, 'test');
+      const count = ws.inputs.register.length;
+      const fixes = pendingFor(ws, 'books');
+      for (const p of fixes) decide(ws, p.id, 'approve', HUMAN, null, NOW);
+      const fix = fixes.find((p) => p.kind === 'FIX_BOOKS');
+      const add = fixes.find((p) => p.kind === 'BOOK_FROM_2B');
+      if (add?.payload.kind !== 'BOOK_FROM_2B' || !fix) throw new Error('none');
+      undoBookChange(ws, fix.id, HUMAN, NOW);
+      const rows = ws.inputs.register;
+      expect(rows).toHaveLength(count + add.payload.corrections.length);
+      expect(new Set(rows.map((b) => b.id)).size).toBe(rows.length);
+   });
+
    it('refuses an agent, and a second undo', async () => {
       const ws = demoWorkspace(NOW);
       await runMonth(ws, deps, 'test');

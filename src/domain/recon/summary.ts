@@ -30,17 +30,21 @@ export interface ReconSummary {
    creditAtRisk: number;
    creditDeferred: number;
    creditUnbooked: number; // in 2B, never booked
-   overClaimIfFromBooks: number; // DRC-01C exposure of a naive claim
+   // ----- DRC-01C exposure of claiming from the books as first brought.
+   overClaimIfFromBooks: number;
    suppliersToChase: number;
 }
 
 /**
- * Purpose: roll findings and source bills up into the summary.
+ * Purpose: roll findings and source bills up into the summary. `brought`
+ * is the register before any fix Milaan made, so the over-claim it was
+ * spared does not move as fixes are approved.
  */
 export function summarise(
    findings: Finding[],
    register: Bill[],
    portal: Bill[],
+   brought: Bill[] = register,
 ): ReconSummary {
    const counts = Object.fromEntries(
       FINDING_KINDS.map((kind) => [kind, 0]),
@@ -74,7 +78,7 @@ export function summarise(
       creditAtRisk: roundRupees(atRisk),
       creditDeferred: roundRupees(deferred),
       creditUnbooked: roundRupees(unbooked),
-      overClaimIfFromBooks: roundRupees(Math.max(0, inBooks - in2B)),
+      overClaimIfFromBooks: roundRupees(Math.max(0, sumCredit(brought) - in2B)),
       suppliersToChase: chase.size,
    };
 }

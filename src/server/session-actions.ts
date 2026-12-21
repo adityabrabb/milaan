@@ -40,7 +40,12 @@ export async function registerBusiness(form: FormData): Promise<void> {
          new Date(),
       ));
    } catch (error) {
-      backWith(error instanceof Error ? error.message : 'Could not register.');
+      // ----- A system error (it has a code) is for the log, not the owner.
+      if (!(error instanceof Error) || 'code' in error) {
+         console.error('[milaan] registration failed', error);
+         backWith('Could not register just now. Please try again.');
+      }
+      backWith(error.message);
    }
    await startSession(code);
    revalidatePath('/', 'layout');

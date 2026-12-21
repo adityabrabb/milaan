@@ -122,7 +122,7 @@ export const STAGE_LABEL = {
    'hold-payment': 'Holding GST payment',
 } as const;
 
-export { plural } from '@/lib/text';
+export { dueInWords, plural } from '@/lib/text';
 
 /**
  * Purpose: an ISO date as "4 Dec 2026".

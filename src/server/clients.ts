@@ -10,7 +10,7 @@
  * by a random token in their cookie.
  */
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -22,6 +22,7 @@ import {
    demoClientId,
    isDemo,
    removeDemo,
+   replaceFile,
    saveWorkspace,
    updateWorkspace,
 } from '@/server/store';
@@ -109,9 +110,7 @@ function updateIndex<T>(change: (list: ClientRecord[]) => T): Promise<T> {
       const list = await listClients();
       const result = change(list);
       await mkdir(DATA_DIR, { recursive: true });
-      const temp = `${INDEX_FILE}.${process.pid}.tmp`;
-      await writeFile(temp, JSON.stringify(list), 'utf8');
-      await rename(temp, INDEX_FILE);
+      await replaceFile(INDEX_FILE, JSON.stringify(list));
       return result;
    });
    indexQueue = next.catch(() => undefined);

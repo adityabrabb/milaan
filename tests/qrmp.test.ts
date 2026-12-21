@@ -8,6 +8,7 @@ import {
    formFor,
    qrmpDueDate,
    quarterLabel,
+   quarterlySalesDue,
    quarterOf,
 } from '@/domain/gst/qrmp';
 import { creditOf } from '@/domain/gst/money';
@@ -40,6 +41,14 @@ describe('QRMP dates', () => {
       expect(qrmpDueDate('112026', '27')).toBe('2026-12-25');
       expect(qrmpDueDate('122026', '27')).toBe('2027-01-22');
       expect(qrmpDueDate('122026', '09')).toBe('2027-01-24');
+   });
+
+   it('puts the quarter’s GSTR-1 on the 13th, with IFF before it', () => {
+      expect(quarterlySalesDue('112026')).toEqual({
+         iff: '2026-12-13',
+         gstr1: '2027-01-13',
+      });
+      expect(quarterlySalesDue('122026').iff).toBeNull();
    });
 
    it('names the quarter', () => {

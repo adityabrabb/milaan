@@ -16,7 +16,7 @@ import { creditOf } from '@/domain/gst/money';
 import { periodLabel } from '@/domain/gst/period';
 import type { TaxCredit } from '@/domain/gst/types';
 import { approvedReturn, filingFor, isFiled } from '@/firm/filing';
-import { formatDate, formatInstant, plural } from '@/lib/labels';
+import { dueInWords, formatDate, formatInstant } from '@/lib/labels';
 import { getFirm } from '@/server/view';
 
 const HEADS: { key: keyof TaxCredit; label: string }[] = [
@@ -72,7 +72,7 @@ export default async function ReturnPage({
    ].filter((a) => a.value > 0);
    const status = filed
       ? `${filed.form === 'PMT06' ? 'Paid' : 'Filed'} ${formatInstant(filed.filedAt)}${filed.mode === 'simulated' ? ' (simulated)' : ''}, reference ${filed.reference}.`
-      : `Due ${formatDate(draft.dueDate)}, ${plural(Math.max(0, draft.daysLeft), 'day')} left.`;
+      : `Due ${formatDate(draft.dueDate)}, ${dueInWords(draft.daysLeft)}.`;
    return (
       <>
          <TitleRow
@@ -197,7 +197,7 @@ export default async function ReturnPage({
                               <td className="n" colSpan={3} />
                            </tr>
                         ))}
-                        {draft.paidEarlier ? (
+                        {draft.form === 'GSTR3B-Q' && draft.paidEarlier ? (
                            <tr>
                               <td>
                                  Less: already paid by PMT-06

@@ -118,7 +118,10 @@ export function buildJourney(
          `${referenceName(filed)} here.`;
    } else if (filed) {
       fileState = 'done';
-      fileLine = 'Filed for the month.';
+      fileLine =
+         filed.form === 'PMT06'
+            ? 'Paid for the month.'
+            : 'Filed for the month.';
    } else if (filing > 0) {
       fileState = 'yours';
       fileLine = 'The return is drafted and ready for your yes.';

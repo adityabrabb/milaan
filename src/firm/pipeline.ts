@@ -35,6 +35,7 @@ import { filingFor, isFiled } from '@/firm/filing';
 import { enqueue } from '@/firm/queue';
 import { replyHolds } from '@/firm/replies';
 import { runStep, type StepResult } from '@/firm/steps';
+import { booksAsBrought } from '@/firm/undo';
 import {
    enrichedProfile,
    localProfile,
@@ -122,7 +123,7 @@ export async function runMonth(
    if (!findings) return record(ws, id, trigger, now, steps, null);
    const summary = log(
       await runStep('Summarise credit', () =>
-         summarise(findings, register, portal),
+         summarise(findings, register, portal, booksAsBrought(ws)),
       ),
    );
    const chase = planFollowUps(findings, ws.timesAsked);

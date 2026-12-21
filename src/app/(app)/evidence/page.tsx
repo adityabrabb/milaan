@@ -51,10 +51,13 @@ export default function EvidencePage() {
                         <dd className="num">{pct(m.score.accuracy)}</dd>
                      </div>
                      <div>
-                        <dt>Credit at risk found</dt>
+                        <dt>Credit flagged at risk</dt>
                         <dd>
-                           <Money value={m.score.creditAtRiskFound} /> of{' '}
-                           <Money value={m.score.creditAtRiskTrue} />
+                           <Money value={m.score.creditAtRiskFound} />
+                           <div className="row-sub">
+                              <Money value={m.score.creditAtRiskTrue} /> truly
+                              at risk
+                           </div>
                         </dd>
                      </div>
                      <div>

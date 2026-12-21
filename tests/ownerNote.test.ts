@@ -24,6 +24,33 @@ describe('morning note', () => {
       expect(note.hi).toContain('सुप्रभात');
    });
 
+   it('says a missed date is late, never "-1 days left"', async () => {
+      const ws = demoWorkspace(NOW);
+      const run = await runMonth(ws, deps, 'test');
+      const late = ownerNote(ws, run, NOW, '2026-12-21');
+      expect(late.en).toContain('Due 20 Dec 2026 (1 day late)');
+      expect(late.hi).toContain('1 दिन की देरी');
+      const last = ownerNote(ws, run, NOW, '2026-12-20');
+      expect(last.en).toContain('(due today)');
+   });
+
+   it('says a PMT-06 month is paid, not filed', async () => {
+      const ws = demoWorkspace(NOW);
+      const run = await runMonth(ws, deps, 'test');
+      ws.filings.push({
+         period: ws.period,
+         reference: 'SIM-1',
+         filedAt: NOW.toISOString(),
+         cashTotal: 0,
+         itcClaimed: 0,
+         form: 'PMT06',
+         mode: 'simulated',
+      });
+      const note = ownerNote(ws, run, NOW, '2026-12-04').en;
+      expect(note).toContain('tax is paid by PMT-06');
+      expect(note).not.toContain('return is filed');
+   });
+
    it('says nothing is needed once the month is filed', async () => {
       const ws = demoWorkspace(NOW);
       const run = await runMonth(ws, deps, 'test');

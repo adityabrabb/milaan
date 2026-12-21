@@ -85,6 +85,30 @@ export async function loadWorkspace(
    }
 }
 
+// ----- Windows refuses to rename over a file someone is reading.
+const BUSY = new Set(['EPERM', 'EACCES', 'EBUSY']);
+const REPLACE_TRIES = 6;
+const REPLACE_WAIT_MS = 25;
+
+/**
+ * Purpose: put new text in a file in one step, so a reader sees the old
+ * file or the new one, never half. Waits out a reader on Windows.
+ */
+export async function replaceFile(file: string, text: string): Promise<void> {
+   const temp = `${file}.${process.pid}.tmp`;
+   await writeFile(temp, text, 'utf8');
+   for (let tries = 1; ; tries += 1) {
+      try {
+         await rename(temp, file);
+         return;
+      } catch (error) {
+         const code = (error as NodeJS.ErrnoException).code ?? '';
+         if (!BUSY.has(code) || tries === REPLACE_TRIES) throw error;
+         await new Promise((done) => setTimeout(done, REPLACE_WAIT_MS * tries));
+      }
+   }
+}
+
 /**
  * Purpose: write a client's workspace atomically.
  */
@@ -94,9 +118,7 @@ export async function saveWorkspace(
 ): Promise<void> {
    const file = fileFor(client);
    await mkdir(CLIENT_DIR, { recursive: true });
-   const temp = `${file}.${process.pid}.tmp`;
-   await writeFile(temp, JSON.stringify(ws), 'utf8');
-   await rename(temp, file);
+   await replaceFile(file, JSON.stringify(ws));
 }
 
 /**

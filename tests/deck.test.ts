@@ -6,10 +6,12 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import report from '../eval/report.json';
+import billReport from '../eval/bills-report.json';
 import billSet from '../eval/bills/answers.json';
 import type { Finding, FindingKind } from '@/domain/recon/types';
 import { formatRupees } from '@/domain/gst/format';
 import { runMonth } from '@/firm/pipeline';
+import { decide } from '@/firm/queue';
 import { demoWorkspace } from '@/firm/seed';
 import type { RunRecord, Workspace } from '@/firm/types';
 
@@ -89,6 +91,25 @@ describe('the deck matches the demo', () => {
       );
    });
 
+   it('keeps the over-claim figure as the owner approves fixes', async () => {
+      const day = demoWorkspace(DECK_DAY);
+      const deps = { now: () => DECK_DAY, intel: null };
+      const opening = (await runMonth(day, deps, 'test')).summary;
+      for (const kind of ['FIX_BOOKS', 'BOOK_FROM_2B']) {
+         const next = day.proposals.find(
+            (p) => p.status === 'pending' && p.kind === kind,
+         );
+         if (!next) throw new Error(`no ${kind} to approve`);
+         const owner = { kind: 'human' as const, name: 'owner' };
+         decide(day, next.id, 'approve', owner, null, DECK_DAY);
+         const after = (await runMonth(day, deps, 'test')).summary;
+         expect(after?.creditInBooks).not.toBe(opening?.creditInBooks);
+         expect(after?.overClaimIfFromBooks).toBe(
+            opening?.overClaimIfFromBooks,
+         );
+      }
+   });
+
    it('draws one strip cell for each bill, coloured by its finding', () => {
       const counts = run.summary?.counts;
       if (!counts) throw new Error('no summary');
@@ -139,6 +160,21 @@ describe('the deck matches the demo', () => {
       ]);
       expect(shown).toHaveLength(8);
       for (const row of shown) expect(measured).toContainEqual(row);
+   });
+
+   it('quotes the Gemini score as it was measured', () => {
+      const { outcomes: o, bills } = billReport.measured;
+      const traps = billReport.measured.scores.filter((s) => s.trap).length;
+      const good = `${o.right} of ${bills - traps}`;
+      expect(o.caught).toBe(traps);
+      expect(deck).toContain(`${good} booked right, ${o.refused} refused`);
+      expect(deck).toContain(`${o.wrong} booked wrong`);
+      expect(deck).toContain(`all ${traps} bad bills caught`);
+      expect(readFileSync('README.md', 'utf8')).toContain(
+         `| Booked right | ${good} |`,
+      );
+      expect(o.wrong).toBe(0); // the video says "none wrong"
+      expect(video).toContain(`${bills} test bills`);
    });
 
    it('says the same lakhs in the video', () => {

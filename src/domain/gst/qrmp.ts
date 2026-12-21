@@ -8,7 +8,7 @@
  * 22nd or the 24th, depending on its state. This module says which of
  * the two a month is and when it is due.
  */
-import { MONTH_NAMES, parsePeriod } from '@/domain/gst/period';
+import { dueInNextMonth, MONTH_NAMES, parsePeriod } from '@/domain/gst/period';
 
 export type FilingScheme = 'monthly' | 'quarterly';
 export type FilingForm = 'GSTR3B' | 'PMT06' | 'GSTR3B-Q';
@@ -35,6 +35,7 @@ const DUE_22_STATES = new Set([
 const DUE_DAY_EARLY = 22;
 const DUE_DAY_LATE = 24;
 const PMT06_DUE_DAY = 25;
+const SALES_DUE_DAY = 13;
 const MONTHS_IN_QUARTER = 3;
 const MONTHS_IN_YEAR = 12;
 
@@ -82,6 +83,23 @@ export function quarterOf(period: string): string[] {
    return [1, 2, 3].map(
       (k) => `${String(first + k).padStart(2, '0')}${parsed.year}`,
    );
+}
+
+/**
+ * Purpose: when a quarterly filer's sales returns are due: the optional
+ * Invoice Furnishing Facility for this month's B2B bills (null in the
+ * quarter's last month) and the quarter's GSTR-1, both on the 13th.
+ */
+export function quarterlySalesDue(period: string): {
+   iff: string | null;
+   gstr1: string;
+} {
+   const months = quarterOf(period);
+   const last = months[months.length - 1] ?? period;
+   return {
+      iff: period === last ? null : dueInNextMonth(period, SALES_DUE_DAY),
+      gstr1: dueInNextMonth(last, SALES_DUE_DAY),
+   };
 }
 
 /**

@@ -80,13 +80,10 @@ export function applyCorrections(
    let rows = register.map((b) => ({ ...b }));
    let applied = 0;
    const skipped: string[] = [];
-   let nextId = highestId(rows) + 1;
    for (const c of corrections) {
       if (c.change === 'add') {
          if (!c.after) continue;
-         const id = `R-${String(nextId).padStart(4, '0')}`;
-         nextId += 1;
-         rows.push({ ...c.after, id });
+         rows.push({ ...c.after, id: nextRegisterId(rows) });
          applied += 1;
          continue;
       }
@@ -101,6 +98,13 @@ export function applyCorrections(
       applied += 1;
    }
    return { register: rows, applied, skipped };
+}
+
+/**
+ * Purpose: a register id above every one in use.
+ */
+export function nextRegisterId(rows: Bill[]): string {
+   return `R-${String(highestId(rows) + 1).padStart(4, '0')}`;
 }
 
 /**

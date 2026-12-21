@@ -12,7 +12,7 @@ import { latestReply } from '@/firm/replies';
 import { toSendByOwner } from '@/firm/delivery';
 import { filingFor, isFiled } from '@/firm/filing';
 import type { RunRecord, Workspace } from '@/firm/types';
-import { plural } from '@/lib/text';
+import { dueInHindi, dueInWords, plural } from '@/lib/text';
 
 export interface OwnerNote {
    at: string;
@@ -62,10 +62,18 @@ export function ownerNote(
    const unsent = toSendByOwner(ws).length;
    const base = { at: now.toISOString(), period: ws.period };
    if (filed) {
+      // ----- A PMT-06 pays the month; the return comes after the quarter.
+      const paid = filing.form === 'PMT06';
       return {
          ...base,
-         en: `Good morning. Your ${month} return is filed. Nothing needs you today.`,
-         hi: `सुप्रभात। आपका ${month} का रिटर्न फाइल हो चुका है। आज आपके लिए कोई काम नहीं।`,
+         en:
+            `Good morning. Your ${month} ` +
+            `${paid ? 'tax is paid by PMT-06' : 'return is filed'}. ` +
+            'Nothing needs you today.',
+         hi:
+            `सुप्रभात। आपका ${month} का ` +
+            `${paid ? 'टैक्स PMT-06 से भर दिया गया है' : 'रिटर्न फाइल हो चुका है'}। ` +
+            'आज आपके लिए कोई काम नहीं।',
          delivery: 'simulated',
       };
    }
@@ -107,10 +115,10 @@ export function ownerNote(
    }
    if (due) {
       const left = daysBetween(today, due);
-      en.push(
-         `Due ${formatDateIn(due, 'en-IN')} (${plural(left, 'day')} left).`,
+      en.push(`Due ${formatDateIn(due, 'en-IN')} (${dueInWords(left)}).`);
+      hi.push(
+         `आख़िरी तारीख ${formatDateIn(due, 'hi-IN')} (${dueInHindi(left)})।`,
       );
-      hi.push(`आख़िरी तारीख ${formatDateIn(due, 'hi-IN')} (${left} दिन बाकी)।`);
    }
    return {
       ...base,

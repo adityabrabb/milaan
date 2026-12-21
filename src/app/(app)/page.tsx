@@ -60,10 +60,13 @@ export default async function MonthPage({
    const steps = buildJourney(ws, summary, draft);
    const now = currentStep(steps);
    const decisions = steps.reduce((n, s) => n + s.pending, 0);
-   const sub = now
-      ? `${plural(decisions, 'decision')} between you and filing. ` +
-        `Start with “${now.title}”.`
-      : `Nothing needs you right now. Due ${formatDate(draft.dueDate)}.`;
+   const sub = !now
+      ? 'Nothing needs you right now.'
+      : decisions > 0
+        ? `${plural(decisions, 'decision')} between you and filing. ` +
+          `Start with “${now.title}”.`
+        : `Nothing left to decide. Next: “${now.title}”, ` +
+          `due ${formatDate(draft.dueDate)}.`;
    return (
       <>
          <TitleRow title={`Your ${periodLabel(ws.period)} return`} sub={sub}>
@@ -97,9 +100,9 @@ export default async function MonthPage({
          </div>
          {summary.overClaimIfFromBooks > 0 ? (
             <p className="table-foot">
-               Filing straight from your books would over-claim{' '}
-               {formatRupees(summary.overClaimIfFromBooks)}. Milaan claims only
-               what GSTR-2B backs.
+               Filing straight from the books you brought would have
+               over-claimed {formatRupees(summary.overClaimIfFromBooks)}. Milaan
+               claims only what GSTR-2B backs.
             </p>
          ) : null}
       </>

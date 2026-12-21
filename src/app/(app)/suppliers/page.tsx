@@ -134,7 +134,9 @@ export default async function SuppliersPage({
                aria-labelledby="sent-title"
             >
                <header>
-                  <h2 id="sent-title">Sent</h2>
+                  <h2 id="sent-title">
+                     Sent{gone.length > 0 ? ` (${gone.length})` : ''}
+                  </h2>
                   {isLive(ws) ? null : (
                      <span className="meta">
                         Simulated: nothing leaves this demo
@@ -167,6 +169,11 @@ export default async function SuppliersPage({
                      ))}
                   </ul>
                )}
+               {gone.length > OUTBOX_SHOWN ? (
+                  <p className="table-foot">
+                     Latest {OUTBOX_SHOWN} of {gone.length}.
+                  </p>
+               ) : null}
             </section>
          </div>
       </>

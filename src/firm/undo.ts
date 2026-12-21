@@ -8,6 +8,7 @@
  */
 import type { Bill } from '@/domain/gst/types';
 import { audit } from '@/firm/audit';
+import { nextRegisterId } from '@/firm/corrections';
 import type { Actor } from '@/firm/queue';
 import type { BookCorrection, Proposal, Workspace } from '@/firm/types';
 import { plural } from '@/lib/text';
@@ -31,11 +32,15 @@ function reverse(rows: Bill[], c: BookCorrection): boolean {
       return true;
    }
    if (c.change === 'remove') {
-      if (!c.before || rows.some((b) => b.id === c.before?.id)) return false;
+      const removed = c.before;
+      if (!removed) return false;
+      const holder = rows.find((b) => b.id === removed.id);
+      if (holder && sameExceptId(holder, removed)) return false;
+      // ----- A bill booked since may have taken the id: use a new one.
+      const id = holder ? nextRegisterId(rows) : removed.id;
       // ----- Back in its old place: rows are kept in id order.
-      const id = c.before.id;
       const at = rows.findIndex((b) => b.id.localeCompare(id) > 0);
-      rows.splice(at < 0 ? rows.length : at, 0, { ...c.before });
+      rows.splice(at < 0 ? rows.length : at, 0, { ...removed, id });
       return true;
    }
    const at = rows.findIndex((b) => b.id === c.registerId);
@@ -44,6 +49,33 @@ function reverse(rows: Bill[], c: BookCorrection): boolean {
    if (JSON.stringify(current) !== JSON.stringify(c.after)) return false;
    rows[at] = { ...c.before };
    return true;
+}
+
+/**
+ * Purpose: the register as the owner brought it: the fixes approved since
+ * the last register came in, taken back, newest first. The workspace is
+ * not changed.
+ */
+export function booksAsBrought(ws: Workspace): Bill[] {
+   const rows = [...ws.inputs.register];
+   const brought = ws.inputs.sources.find(
+      (s) => s.kind === 'register' || s.kind === 'demo',
+   );
+   const fixes = ws.proposals
+      .filter(
+         (p) =>
+            p.status === 'executed' &&
+            !p.undoneAt &&
+            (p.decidedAt ?? '') >= (brought?.at ?? ''),
+      )
+      .sort((a, b) => (b.decidedAt ?? '').localeCompare(a.decidedAt ?? ''));
+   for (const { payload } of fixes) {
+      if (payload.kind !== 'FIX_BOOKS' && payload.kind !== 'BOOK_FROM_2B') {
+         continue;
+      }
+      for (const c of [...payload.corrections].reverse()) reverse(rows, c);
+   }
+   return rows;
 }
 
 /**

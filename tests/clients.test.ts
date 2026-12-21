@@ -3,6 +3,7 @@
  * the checks that keep one client's books apart from another's.
  */
 import { mkdtempSync, readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -125,6 +126,15 @@ describe('clients', () => {
       expect(files).toContain('demo.json');
       expect(files).toHaveLength(3);
       expect(() => store.removeDemo('0123456789abcdef')).toThrow('demo shop');
+   });
+
+   it('replaces a file while others are reading it', async () => {
+      const file = path.join(dataDir, 'busy.json');
+      await store.replaceFile(file, '0');
+      const reads = Array.from({ length: 40 }, () => readFile(file, 'utf8'));
+      await store.replaceFile(file, '1');
+      await Promise.all(reads);
+      expect(await readFile(file, 'utf8')).toBe('1');
    });
 
    it('runs every client once a day on its own', async () => {

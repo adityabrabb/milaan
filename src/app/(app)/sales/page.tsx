@@ -10,6 +10,7 @@ import { Money } from '@/components/Money';
 import { TitleRow } from '@/components/TitleRow';
 import { creditOf } from '@/domain/gst/money';
 import { gstr1DueDate, periodLabel } from '@/domain/gst/period';
+import { quarterLabel, quarterlySalesDue } from '@/domain/gst/qrmp';
 import { summariseGstr1 } from '@/domain/returns/gstr1';
 import { formatDate, plural } from '@/lib/labels';
 import { getFirm } from '@/server/view';
@@ -20,13 +21,21 @@ export default async function SalesPage() {
    const { ws } = await getFirm();
    const sales = ws.inputs.sales ?? [];
    const month = periodLabel(ws.period);
-   const due = formatDate(gstr1DueDate(ws.period));
+   const quarterly =
+      ws.business.filing === 'quarterly' ? quarterlySalesDue(ws.period) : null;
+   const due = formatDate(quarterly?.gstr1 ?? gstr1DueDate(ws.period));
+   const dueLine = !quarterly
+      ? `Due ${due}.`
+      : `Quarterly filer: GSTR-1 for ${quarterLabel(ws.period)} is due ${due}` +
+        (quarterly.iff
+           ? `; this month’s B2B invoices can go early by IFF until ${formatDate(quarterly.iff)}.`
+           : '.');
    if (sales.length === 0) {
       return (
          <>
             <TitleRow
                title={`GSTR-1 for ${month}`}
-               sub={`Due ${due}. Your sales return.`}
+               sub={`${dueLine} Your sales return.`}
             />
             <section className="panel">
                <p className="empty">
@@ -60,8 +69,8 @@ export default async function SalesPage() {
    return (
       <>
          <TitleRow
-            title={`GSTR-1 for ${month}`}
-            sub={`Due ${due}. ${plural(sales.length, 'invoice')} from your sales register.`}
+            title={`${quarterly ? 'Sales' : 'GSTR-1'} for ${month}`}
+            sub={`${dueLine} ${plural(sales.length, 'invoice')} from your sales register.`}
          >
             <a className="btn primary" href="/sales/gstr1.json" download>
                Download GSTR-1 JSON

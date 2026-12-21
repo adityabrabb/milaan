@@ -72,11 +72,13 @@ export function LeftOut({
                </li>
             ))}
          </ul>
-         <p className="table-foot">
-            Claiming straight from your books would over-claim{' '}
-            {formatRupees(summary.overClaimIfFromBooks)} against 2B: the
-            mismatch the department flags with a DRC-01C notice.
-         </p>
+         {summary.overClaimIfFromBooks > 0 ? (
+            <p className="table-foot">
+               Claiming straight from the books you brought would have
+               over-claimed {formatRupees(summary.overClaimIfFromBooks)} against
+               2B: the mismatch the department flags with a DRC-01C notice.
+            </p>
+         ) : null}
       </section>
    );
 }
